@@ -1,5 +1,6 @@
 import SemanticActions.SemanticAction;
 import SymbolTable.SymbolTable;
+import Token.Token;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,83 +12,87 @@ public class LexicalAnalyzer {
     private int[][] stateTransitionMatrix;
     private SemanticAction[][] semanticActionMatrix;
     private SymbolTable symbolTable; //la tabla de simbolos proviene de afuera, debe compartirse entre el AL y el A.S
-    private int lineCounter = 0; //debemos tener contador de lineas para imprimir errores
+    private int lineCounter = 1; //debemos tener contador de lineas para imprimir errores
     private String file;
     private int indexRead;
 
     private LexicalAnalyzer() {
-        stateTransitionMatrix = new int[16][27];
-        semanticActionMatrix = new SemanticAction[16][27];
+        stateTransitionMatrix = new int[17][27];
+        semanticActionMatrix = new SemanticAction[17][27];
     }
 
     public void setSymbolTable(SymbolTable symbolTable) {
-        synchronized(symbolTable) {
-            this.symbolTable = symbolTable;
-        }
+        this.symbolTable = symbolTable;
     }
 
-    public void setFile(String pathFile) {
-        synchronized(file) {
-            // Leer el contenido del archivo completo y guardarlo en un string
-            String contenido = null;
-            try {
-                contenido = Files.readString(Path.of(pathFile));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-
-            // Normalizar: reemplazar \r\n (Windows) o \r (Mac viejo) por \n
-            String normalizado = contenido.replace("\r\n", "\n")
-                                          .replace("\r", "\n");
-
-            // Guardo el contenido del archivo normalizado
-            file = normalizado;
-
-            // Fijo el índice de lectura en el comienzo
-            indexRead = 0;
+    public void setFile(String pathFile) throws IOException {
+        // Leer el contenido del archivo completo y guardarlo en un string
+        String contenido = null;
+        try {
+            contenido = Files.readString(Path.of(pathFile));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
+
+        // Normalizar: reemplazar \r\n (Windows) o \r (Mac viejo) por \n
+        String normalizado = contenido.replace("\r\n", "\n")
+                                      .replace("\r", "\n");
+
+        // Guardo el contenido del archivo normalizado
+        file = normalizado;
+
+        // Fijo el índice de lectura en el comienzo
+        indexRead = 0;
     }
 
     public LexicalAnalyzer getInstance(){
         return instance;
     }
 
-    public int getToken(Character c){
+    public Token getToken(){
         int state = 0;
         int columnIndex = 0;
-        String currentString;
-        while(state >= 0){
-            columnIndex = mapper.getColumIndexFromChar(c);
+        Token token = null;
+        StringBuilder currentString = new StringBuilder();
+        Character lastChar = file.charAt(indexRead);
+        while (state >= 0 && lastChar != '$') {
+            indexRead++;
+            columnIndex = EntryMapper.getColumIndexFromChar(lastChar);
+            state = stateTransitionMatrix[state][columnIndex];
+            token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , lineCounter, symbolTable);
+            lastChar = file.charAt(indexRead);
         }
+        return token;
     }
 
-    private class EntryMapper {
-        private static HashMap<Character, Integer> symbolMap;
-        private EntryMapper(){
-            symbolMap = new HashMap<>();
-            symbolMap.put('%',2);
-            symbolMap.put('/',4);
-            symbolMap.put('*',5);
-            symbolMap.put('+',6);
-            symbolMap.put('-',7);
-            symbolMap.put('=',8);
-            symbolMap.put('<',9);
-            symbolMap.put('>',10);
-            symbolMap.put('!',11);
-            symbolMap.put(':',12);
-            symbolMap.put('&',13);
-            symbolMap.put('@',14);
-            symbolMap.put('.',15);
-            symbolMap.put('_',16);
-            symbolMap.put('(',17);
-            symbolMap.put(')',18);
-            symbolMap.put('{',19);
-            symbolMap.put('}',20);
-            symbolMap.put(';',21);
-            symbolMap.put('$',26);
+    private static class EntryMapper {
+        private static HashMap<Character, Integer> symbolMap = createMapper();
+        private static HashMap<Character, Integer> createMapper() {
+            HashMap<Character, Integer> mapa = new HashMap<>();
+            mapa.put('%',2);
+            mapa.put('/',4);
+            mapa.put('*',5);
+            mapa.put('+',6);
+            mapa.put('-',7);
+            mapa.put('=',8);
+            mapa.put('<',9);
+            mapa.put('>',10);
+            mapa.put('!',11);
+            mapa.put(':',12);
+            mapa.put('&',13);
+            mapa.put('@',14);
+            mapa.put('.',15);
+            mapa.put('_',16);
+            mapa.put('(',17);
+            mapa.put(')',18);
+            mapa.put('{',19);
+            mapa.put('}',20);
+            mapa.put(';',21);
+            mapa.put('$',26);
+            return mapa;
         }
 
-        public int getColumIndexFromChar(Character c) {
+        public static int getColumIndexFromChar(Character c) {
             int ret = symbolMap.getOrDefault(c, -1);
             if (ret == -1) {
                 if (Character.isLowerCase(c)) {
