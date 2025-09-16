@@ -1,20 +1,16 @@
 package SemanticActions;
 
-public class SemanticActionIdentifiers implements SemanticAction{
-    public SemanticActionIdentifiers(){
-    }
+import SymbolTable.SymbolTable;
 
+public abstract class SemanticActionIdentifiers implements SemanticAction{
     @Override
-    public void applyAction(String currentLexem, Character lastChar, int currentLine, SymbolTable symbolTable) {
-        if(currentLexem.length()>20){
+    public void applyAction(String currentLexeme, Character lastChar, int currentLine, SymbolTable symbolTable) {
+        if(currentLexeme.length()>20){
             //
-            String supposedLexeme = currentLexem + lastChar;
+            String supposedLexeme = currentLexeme + lastChar;
             //truncar a 20 char
-            currentLexem = currentLexem.substring(0,20);
-            System.out.println("Warning: the identifier " + supposedLexeme + "was truncated to: "+ currentLexem);
+            currentLexeme = currentLexeme.substring(0,20);
+            System.out.println("Warning: the identifier " + supposedLexeme + "was truncated to: "+ currentLexeme);
         }
-        int lastKey = symbolTable.getLastTokenNumber();
-        Symbol nuevoIdentificador =
-        symbolTable.addSymbol
     }
 }

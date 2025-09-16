@@ -1,6 +1,6 @@
 package SemanticActions;
+import SymbolTable.SymbolTable;
 
-import java.util.concurrent.ExecutionException;
 
 public class SemanticActionCharNotRecognized implements SemanticAction {
     public SemanticActionCharNotRecognized() {}

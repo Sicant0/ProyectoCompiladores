@@ -1,5 +1,7 @@
 package SemanticActions;
+import SymbolTable.SymbolTable;
+import Token.*;
 
 public interface SemanticAction {
-    void applyAction(String currentLexem, Character lastChar, int currentLine, SymbolTable symbolTable);
+    Token applyAction(String currentLexeme, Character lastChar, int currentLine, SymbolTable symbolTable);
 }
