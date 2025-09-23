@@ -20,6 +20,7 @@ public enum TokenType {
     FORWARD_SLASH,
     PERCENTAGE,
     ASSIGN,
+    WALRUS_ASSIGN,
     EQUALS,
     NOT_EQUALS,
     LESS_THAN,

@@ -6,7 +6,7 @@ import Token.*;
 
 public abstract class SemanticActionIdentifiers implements SemanticAction {
     @Override
-    public Token applyAction(StringBuilder currentLexeme, Character lastChar, int currentLine, SymbolTable symbolTable) {
+    public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         //llega un nuevo char que no es lmayus, %, digit; chequeo longitud
         String correctLexeme;
         if(currentLexeme.length()>20){
@@ -17,8 +17,8 @@ public abstract class SemanticActionIdentifiers implements SemanticAction {
         } else {
             correctLexeme = currentLexeme.toString();
         }
-        //HACE FALTA AGREGAR EL lastChar AL STRING (ARCHIVO) nuevamente
-        //AGREGAR EL IDENTIFICADOR A LA TABLA DE SIMBOLOS
-        return new Token(TokenType.IDENTIFIER, correctLexeme);
+        currentIndex[0]--;//decrementamos el indice de lectura, devolviendo el lastChar a la lectura
+        //AGREGAR EL IDENTIFICADOR A LA TABLA DE SIMBOLOS y CREAR SU SIMBOLO
+        return new Token(TokenType.IDENTIFIER, correctLexeme); //DETERMINAR CODIGO DE ERROR YAAAAA AHI
     }
 }

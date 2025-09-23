@@ -2,11 +2,13 @@ package SemanticActions.Numbers;
 
 import SemanticActions.SemanticAction;
 import SymbolTable.SymbolTable;
-import Token.Token;
+import Token.*;
 
-public class SemanticActionFloatWithNoExponent implements SemanticAction {
-    private float lowerbound = ;
-    private float upperbound;
+public class SemanticActionFloat implements SemanticAction {
+    private float minPosBound = 1.17549435e-38f;;
+    private float maxPosBound = 3.40282347e38f;
+    private float minNegBound = -3.40282347e38f;
+    private float maxNegBound = -1.17549435e-38f;
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         //devolver char a string
@@ -15,21 +17,23 @@ public class SemanticActionFloatWithNoExponent implements SemanticAction {
         if (lastChar == '\n') {
             currentLine[0]++;
         }
-        int indexMan = currentLexeme.indexOf(".");
-        String beforeDot = currentLexeme.substring(0, indexDot);
-        String afterDot = currentLexeme.substring(indexDot+1);
-        String floatString;
-        if (beforeDot == null && afterDot != null) { //.digit
-            floatString = "0." + afterDot;
-        } else if (beforeDot != null && afterDot == null) {
-            floatString = beforeDot + ".0";
+        int indexSeparation = currentLexeme.indexOf("F");
+        double doubleValue;
+        if (indexSeparation != -1) {
+            //hay parte con exponente
+            float mantisse = Float.parseFloat(currentLexeme.substring(0, indexSeparation));
+            int exponent =  Integer.parseInt(currentLexeme.substring(indexSeparation + 1));
+            doubleValue = Math.pow(mantisse, (double) exponent);
         } else {
-
+            //no hay parte con exponente
+            doubleValue = Float.parseFloat(currentLexeme.toString());
         }
-        if ()
-        float floatValue = Float.parseFloat(currentLexeme.toString());
-        // 1.0, .0, 1.
-
-        return null;
+        //check bounds ONLY OF POSITIVE SIDE, AS NO SIGN CAN BE RECOGNIZED, I HAVE TO DISCUSS THIS, SHOULD I DISCARD THE MINUS AND ONLY GET THE POSITIVE VALUE?
+        if (!((doubleValue>= minPosBound && doubleValue <= maxPosBound)||(doubleValue >= minNegBound && doubleValue <= maxNegBound)||(doubleValue == 0.0))) {
+            throw new RuntimeException("Error in line: "+ currentLine[0]+". The value " + doubleValue + " is out of bounds.");
+        }
+        float floatValue = (float) doubleValue;
+        //generar simbol y agregarlo a la tabla de simbolos
+        return new Token(TokenType.FLOAT_CONST, currentLexeme.toString());
     }
 }

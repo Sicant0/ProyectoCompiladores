@@ -12,13 +12,15 @@ public class LexicalAnalyzer {
     private int[][] stateTransitionMatrix;
     private SemanticAction[][] semanticActionMatrix;
     private SymbolTable symbolTable; //la tabla de simbolos proviene de afuera, debe compartirse entre el AL y el A.S
-    private int lineCounter = 1; //debemos tener contador de lineas para imprimir errores
+    private int[] lineCounter; //debemos tener contador de lineas para imprimir errores
+    private int[] indexRead;
     private String file;
-    private int indexRead;
 
     private LexicalAnalyzer() {
         stateTransitionMatrix = new int[17][27];
         semanticActionMatrix = new SemanticAction[17][27];
+        lineCounter = new int[1];
+        indexRead = new int[1];
     }
 
     public void setSymbolTable(SymbolTable symbolTable) {
@@ -42,7 +44,7 @@ public class LexicalAnalyzer {
         file = normalizado;
 
         // Fijo el índice de lectura en el comienzo
-        indexRead = 0;
+        indexRead[0] = 0;
     }
 
     public LexicalAnalyzer getInstance(){
@@ -54,14 +56,18 @@ public class LexicalAnalyzer {
         int columnIndex = 0;
         Token token = null;
         StringBuilder currentString = new StringBuilder();
-        Character lastChar = file.charAt(indexRead);
+        Character lastChar = file.charAt(indexRead[0]);
         while (state >= 0 && lastChar != '$') {
-            indexRead++;
+            indexRead[0]++;
             columnIndex = EntryMapper.getColumIndexFromChar(lastChar);
             state = stateTransitionMatrix[state][columnIndex];
-            token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , lineCounter, symbolTable);
-            lastChar = file.charAt(indexRead);
+            token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , lineCounter, indexRead, symbolTable);
+            lastChar = file.charAt(indexRead[0]);
+            if (!token.isValid()){
+                state = 0;
+            }
         }
+        //
         return token;
     }
 
@@ -88,7 +94,8 @@ public class LexicalAnalyzer {
             mapa.put('{',19);
             mapa.put('}',20);
             mapa.put(';',21);
-            mapa.put('$',26);
+            mapa.put('$',27);
+            mapa.put(',', 26);
             return mapa;
         }
 
