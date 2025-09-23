@@ -1,7 +1,7 @@
 package SemanticActions.Identifier;
 
 import SemanticActions.SemanticAction;
-import SymbolTable.SymbolTable;
+import SymbolTable.*;
 import Token.*;
 
 public abstract class SemanticActionIdentifiers implements SemanticAction {
@@ -18,7 +18,7 @@ public abstract class SemanticActionIdentifiers implements SemanticAction {
             correctLexeme = currentLexeme.toString();
         }
         currentIndex[0]--;//decrementamos el indice de lectura, devolviendo el lastChar a la lectura
-        //AGREGAR EL IDENTIFICADOR A LA TABLA DE SIMBOLOS y CREAR SU SIMBOLO
-        return new Token(TokenType.IDENTIFIER, correctLexeme); //DETERMINAR CODIGO DE ERROR YAAAAA AHI
+        symbolTable.putSymbol(correctLexeme, new Symbol(correctLexeme)); //add symbol to symbol table
+        return new Token(276, correctLexeme, true);
     }
 }

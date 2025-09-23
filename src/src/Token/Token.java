@@ -5,11 +5,6 @@ public class Token {
     private String lexeme;
     private boolean valid;
 
-    public Token(int type, String lexeme) {
-        this.type = type;
-        this.lexeme = lexeme;
-    }
-
     public Token(int type, String lexeme, boolean valid) {
         this.type = type;
         this.lexeme = lexeme;

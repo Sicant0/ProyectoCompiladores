@@ -1,8 +1,38 @@
 package SymbolTable;
 
 public class Symbol {
-    public String lexeme;
-    public int intValue;
-    public double floatValue;
-    public Object object;
+    private String lexeme;
+    private float numericValue;
+    private boolean isInt;
+    private String stringValue;
+    //constructors
+    public Symbol(String lexeme) {
+        this.lexeme = lexeme;
+    }
+
+    public Symbol(String lexeme, String stringValue) {
+        this.lexeme = lexeme;
+        this.stringValue = stringValue;
+    }
+
+    public Symbol(String lexeme, float numericValue, boolean isInt) {
+        this.lexeme = lexeme;
+    }
+    //getters
+    public String getLexeme() {
+        return lexeme;
+    }
+    public boolean isInt() {
+        return isInt;
+    }
+    public int getInt(){
+        return (int)numericValue;
+    }
+    public float getFloat() {
+        return numericValue;
+    }
+
+    public String getStringValue() {
+        return stringValue;
+    }
 }

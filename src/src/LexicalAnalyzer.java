@@ -94,29 +94,19 @@ public class LexicalAnalyzer {
             mapa.put('{',19);
             mapa.put('}',20);
             mapa.put(';',21);
-            mapa.put('$',27);
-            mapa.put(',', 26);
+            mapa.put(',', 22);
+            mapa.put('\n', 23);
+            mapa.put('\t', 24);
+            mapa.put(' ', 25);
+            //mapa.put('$',27); ver si lo dejamos, yo lo sacaria ya que nunca llega a esto
+
             return mapa;
         }
 
         public static int getColumIndexFromChar(Character c) {
             int ret = symbolMap.getOrDefault(c, -1);
             if (ret == -1) {
-                if (Character.isLowerCase(c)) {
-                    return 0;
-                } else if (Character.isUpperCase(c)) {
-                    return 1;
-                }else if (Character.isDigit(c)) {
-                    return 3;
-                } else if(c == ' '){
-                    return 24;
-                } else if(c == '\t'){
-                    return 23;
-                } else if (c == '\n'){
-                    return 22;
-                } else {
-                    return 26;
-                }
+                return 26; //return 'Otro' column index
             }
             return ret;
         }

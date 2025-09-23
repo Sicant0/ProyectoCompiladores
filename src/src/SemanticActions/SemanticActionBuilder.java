@@ -7,10 +7,8 @@ import Token.Token;
 public class SemanticActionBuilder implements SemanticAction {
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
-        //actualizar el currentLexeme como currentLexeme + lastChar
         currentLexeme.append(lastChar);
-        //si viene salto de línea, lo registro con la accion semantica correspondiente
-        if (lastChar == '\n') { //PREGUNTAR SI PODEMOS LLAMAR LINEFEED_ACTION
+        if (lastChar == '\n') {
             currentLine[0]++;
         }
         return null;

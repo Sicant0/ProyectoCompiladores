@@ -3,12 +3,11 @@ package SemanticActions.CharactersAndKeywords;
 import SemanticActions.SemanticAction;
 import SymbolTable.SymbolTable;
 import Token.Token;
-import Token.TokenType;
 
 import java.util.HashMap;
 import java.util.Iterator;
 
-public class SemanticActionStringBuilder implements SemanticAction {
+public class SemanticActionKeywordBuilder implements SemanticAction {
         private static class KeywordTable {
             private static HashMap<String, Integer> keywords = createKeywordMap();
             private static HashMap<String, Integer> createKeywordMap(){
