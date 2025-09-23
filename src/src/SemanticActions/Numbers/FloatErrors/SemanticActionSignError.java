@@ -8,7 +8,9 @@ import Token.Token;
 public class SemanticActionSignError implements SemanticAction {
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
-        System.out.println("Error in line: "+ currentLine[0]+". '+' or '-' expected, found '"+lastChar+"' found. The float value will be taken as having no exponent value");
+        System.out.println("Error in line: "+ currentLine[0]+". '+' or '-' expected, found '"+lastChar+"' found. The float value will be taken as having exponent value equal to 1");
+        currentIndex[0]--;
+        currentLexeme.append("+1.0");
         return SemanticActionFloat(currentLexeme, lastChar, currentIndex, currentLine, symbolTable);
     }
 }
