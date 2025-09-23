@@ -13,17 +13,17 @@ public class SemanticActionStringBuilder implements SemanticAction {
             private static HashMap<String, Integer> keywords = createKeywordMap();
             private static HashMap<String, Integer> createKeywordMap(){
                 HashMap<String, Integer> map = new HashMap<>();
-                map.put("if", 267);
-                map.put("else", 268);
-                map.put("endif", 269);
-                map.put("print", 270);
-                map.put("return", 271);
-                map.put("for", 272);
-                map.put("from", 273);
-                map.put("to", 274);
-                map.put("lambda", 275);
-                map.put("int", 276);
-                map.put("cvr", 277);
+                map.put("if", 263);
+                map.put("else", 264);
+                map.put("endif", 265);
+                map.put("print", 266);
+                map.put("return", 267);
+                map.put("for", 268);
+                map.put("from", 269);
+                map.put("to", 270);
+                map.put("lambda", 271);
+                map.put("int", 272);
+                map.put("cvr", 273);
                 return map;
             }
 
@@ -58,7 +58,7 @@ public class SemanticActionStringBuilder implements SemanticAction {
             } else if (lexemeContent == 0) {
                 return null;
             } else {
-                return new Token(lexemeContent, currentLexeme.toString());
+                return new Token(lexemeContent, currentLexeme.toString(), true);
             }
         }
 }
