@@ -30,7 +30,7 @@ public class SemanticActionSimpleCharacters implements SemanticAction {
             return keywords.get(keyword);
         }
     }
-
+    public SemanticActionSimpleCharacters() {}
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         Integer tokenType = SemanticActionSimpleCharacters.KeywordTable.getTokenType(lastChar.toString());

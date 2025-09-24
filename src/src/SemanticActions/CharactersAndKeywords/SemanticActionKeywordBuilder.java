@@ -45,6 +45,7 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
                 return -1; //Esto implica que el lexema actual no esta contenido en ninguna palabra reservada, por lo cual se debe tomar una acción.
             }
         }
+        public SemanticActionKeywordBuilder() {}
 
         @Override
         public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
