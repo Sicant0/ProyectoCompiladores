@@ -4,6 +4,7 @@ import SymbolTable.*;
 import Token.*;
 
 public class SemanticActionMultilineString implements SemanticAction {
+    public SemanticActionMultilineString() {}
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         //no hay que devolver char al string, hay que consumir el &

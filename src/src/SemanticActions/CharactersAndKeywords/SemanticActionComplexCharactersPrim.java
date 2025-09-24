@@ -6,7 +6,8 @@ import Token.*;
 
 import java.util.HashMap;
 
-public abstract class SemanticActionComplexCharactersPrim implements SemanticAction {
+public class SemanticActionComplexCharactersPrim implements SemanticAction {
+    public SemanticActionComplexCharactersPrim() {}
     private static class CharactersTable {
         private static HashMap<String, Integer> chars = createKeywordMap();
         private static HashMap<String, Integer> createKeywordMap(){

@@ -6,6 +6,7 @@ import Token.Token;
 import java.util.HashMap;
 
 public class SemanticActionComplexCharactersSec {
+    public SemanticActionComplexCharactersSec() {}
     private static class CharactersTable {
         private static HashMap<String, Integer> chars = createKeywordMap();
         private static HashMap<String, Integer> createKeywordMap(){
@@ -25,7 +26,7 @@ public class SemanticActionComplexCharactersSec {
 
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         currentLexeme.append(lastChar.toString()); //agrego el char
-        currentIndex[0]--; //agrego el char devuelta
+        //currentIndex[0]--; //agrego el char devuelta
         return new Token(CharactersTable.getTokenType(currentLexeme.toString()),null, true);
     }
 }

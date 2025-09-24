@@ -7,6 +7,7 @@ import Token.*;
 public class SemanticActionFloat implements SemanticAction {
     private float minPosBound = 1.17549435e-38f;;
     private float maxPosBound = 3.40282347e38f;
+    public SemanticActionFloat() {}
 
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {

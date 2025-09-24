@@ -4,7 +4,8 @@ import SemanticActions.SemanticAction;
 import SymbolTable.*;
 import Token.*;
 
-public abstract class SemanticActionIdentifiers implements SemanticAction {
+public class SemanticActionIdentifiers implements SemanticAction {
+    public SemanticActionIdentifiers() {}
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         //llega un nuevo char que no es lmayus, %, digit; chequeo longitud
