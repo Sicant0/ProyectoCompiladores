@@ -57,17 +57,16 @@ public class LexicalAnalyzer {
         Token token = null;
         StringBuilder currentString = new StringBuilder();
         Character lastChar = file.charAt(indexRead[0]);
-        while (state >= 0 && lastChar != '$') {
+        while (state >= 0 && lastChar != '$') { //aca deberiamos controlar solo que el indice este dentro de los bounds del file nada mas
             indexRead[0]++;
             columnIndex = EntryMapper.getColumIndexFromChar(lastChar);
             state = stateTransitionMatrix[state][columnIndex];
             token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , lineCounter, indexRead, symbolTable);
             lastChar = file.charAt(indexRead[0]);
-            if (!token.isValid()){
+            if ((token != null) && (!token.isValid())){
                 state = 0;
             }
         }
-        //
         return token;
     }
 

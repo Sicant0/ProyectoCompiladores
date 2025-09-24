@@ -26,7 +26,6 @@ public class SemanticActionComplexCharactersSec {
 
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         currentLexeme.append(lastChar.toString()); //agrego el char
-        //currentIndex[0]--; //agrego el char devuelta
         return new Token(CharactersTable.getTokenType(currentLexeme.toString()),null, true);
     }
 }

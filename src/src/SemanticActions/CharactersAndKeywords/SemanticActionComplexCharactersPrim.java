@@ -12,11 +12,11 @@ public class SemanticActionComplexCharactersPrim implements SemanticAction {
         private static HashMap<String, Integer> chars = createKeywordMap();
         private static HashMap<String, Integer> createKeywordMap(){
             HashMap<String, Integer> map = new HashMap<>();
-            map.put(".", 46); //llega cualquier cosa, lo mando aca, descarto el otro char (que no sea digito o F)
-            map.put("-", 45); //llega cualquier cosa q no es lo mando aca, descarto el otro char
-            map.put("=", 61); //llega cualquier cosa q no es lo mando aca, descarto el otro char
-            map.put(">", 62); //llega cualquier cosa lo mando aca, descarto el otro char
-            map.put("<", 60); //llega cualquier cosa lo mando aca, descarto el otro char
+            map.put(".", 46); //llega cualquier cosa, lo mando aca, devuelvo el otro char (que no sea digito o F)
+            map.put("-", 45); //llega cualquier cosa q no es lo mando aca, devuelvo el otro char
+            map.put("=", 61); //llega cualquier cosa q no es lo mando aca, devuelvo el otro char
+            map.put(">", 62); //llega cualquier cosa lo mando aca, devuelvo el otro char
+            map.put("<", 60); //llega cualquier cosa lo mando aca, devuelvo el otro char
             return map;
         }
         public static Integer getTokenType(String keyword){
