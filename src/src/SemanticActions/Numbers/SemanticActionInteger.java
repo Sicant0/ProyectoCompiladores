@@ -14,9 +14,6 @@ public class SemanticActionInteger implements SemanticAction {
             //si no es I, devuelvo char
             currentIndex[0]--;
             System.out.println("Error in line "+ currentLine[0] + ". Expected 'I', found: '"+ lastChar + "'. The integer value will be recognized as if an 'I' character was typed in.");
-        } else {
-            //si es I, consumo char
-            currentIndex[0]++;
         }
         //controlo los bounds
         int intNum = Integer.parseInt(currentLexeme.toString());

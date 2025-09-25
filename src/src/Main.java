@@ -4,36 +4,28 @@ import SemanticActions.SemanticActionLineFeed;
 import SymbolTable.SymbolTable;
 import Token.Token;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        int[] index = new int[1];
-        int[] currLine = new int[1];
-        Token token = null;
+        LexicalAnalyzer lexer = new LexicalAnalyzer();
         SymbolTable symbolTable = new SymbolTable();
-        StringBuilder stringBuilder = new StringBuilder();
-        //test para builder en general
-        /*SemanticActionBuilder builder =  new SemanticActionBuilder();
-        String text = "@esto es un comentario de una linea\n";
-        while (index[0] < text.length()) {
-            char c = text.charAt(index[0]);
-            builder.applyAction(stringBuilder,c,index,currLine,symbolTable);
-            index[0]++;
+        try {
+            lexer.setFile(args[0]);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
-        System.out.println(stringBuilder.toString());*/
-        //test para todos los automaticamente reconocibles / WORKS AS INTENDED
-        String text = "+/*%(){};_";
+        lexer.setSymbolTable(symbolTable);
         List<Token> tokens = new ArrayList<>();
-        SemanticActionSimpleCharacters action = new SemanticActionSimpleCharacters();
-        while (index[0] < text.length()) {
-            char c = text.charAt(index[0]);
-            tokens.add(action.applyAction(stringBuilder,c,index,currLine,symbolTable));
-            index[0]++;
+        Token t = new Token(300, null, false); //esto es un token q no vale de nada
+        while(t != null && t.getType() != 0){ //0 es el nro de token de error
+            t = lexer.getToken();
+            tokens.add(t);
         }
-        for(Token t: tokens){
-            System.out.println("Tipo Identificador: " + t.getType() + ". Lexema: " + t.getLexeme());
+        for(Token token : tokens){
+            System.out.println("Nro Token: " + token.getType() + ". Lexema: " + token.getLexeme());
         }
     }
 }

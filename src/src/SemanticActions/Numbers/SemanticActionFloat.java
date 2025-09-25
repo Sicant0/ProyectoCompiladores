@@ -25,7 +25,7 @@ public class SemanticActionFloat implements SemanticAction {
             doubleValue = Float.parseFloat(currentLexeme.toString());
         }
         //check bounds ONLY OF POSITIVE SIDE, AS NO SIGN CAN BE RECOGNIZED, I HAVE TO DISCUSS THIS, SHOULD I DISCARD THE MINUS AND ONLY GET THE POSITIVE VALUE?
-        if(doubleValue < minPosBound){
+        if (doubleValue < minPosBound && doubleValue != 0.0) {
             System.out.println("Error in line: "+ currentLine[0]+". The value " + doubleValue + " is out of bounds. The float constant will be recognized as having minimum positive value");
             doubleValue = minPosBound;
         } else if (doubleValue > maxPosBound){
