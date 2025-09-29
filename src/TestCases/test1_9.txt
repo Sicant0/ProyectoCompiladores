@@ -1,0 +1,3 @@
+& Esto es una cadena multilinea
+y se puede extender por varias lineas. Esto deberia quedar
+en una sola linea en la tabla de simbolos! &

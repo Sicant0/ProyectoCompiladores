@@ -133,7 +133,7 @@ public class LexicalAnalyzer {
         /*Fill SA Matrix*/
         //Builder (CHECK)
         fillerSA(0, new int[]{0,1,3,7,8,9,10,12,13,14,15}, B);
-        fillerSA(5, new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26}, B);
+        fillerSA(5, new int[]{0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,24,25,26}, B);
         fillerSA(8, new int[]{1,2,3}, B);
         fillerSA(9, new int[]{3,15}, B);
         fillerSA(10, new int[]{3}, B);
@@ -148,6 +148,7 @@ public class LexicalAnalyzer {
 
         //Line feed (CHECK)
         fillerSA(0, new int[]{23}, LF);
+        fillerSA(5, new int[]{23}, LF);
         fillerSA(6, new int[]{23}, LF);
 
         //ComplexCharPrim (CHECK)
@@ -264,8 +265,12 @@ public class LexicalAnalyzer {
             token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , indexRead, lineCounter, symbolTable);
             state = stateTransitionMatrix[state][columnIndex];
             indexRead[0]++;
-            if ((token != null) && (token.isValid())){
-                return token;
+            if (token != null) {
+                if (token.isValid()){
+                    return token;
+                } else {
+                    state = 0;
+                }
             }
         }
         return new Token(0, null, false);

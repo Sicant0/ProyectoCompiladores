@@ -25,7 +25,13 @@ public class Main {
             tokens.add(t);
         }
         for(Token token : tokens){
-            System.out.println("Nro Token: " + token.getType() + ". Lexema: " + token.getLexeme());
+            if (token.getType() == 274){
+                System.out.println("Nro Token: " + token.getType() + ". Lexema: " + token.getLexeme() + ". Valor integer: " + symbolTable.getSymbol(token.getLexeme()).getInt());
+            } else if (token.getType() == 275){
+                System.out.println("Nro Token: " + token.getType() + ". Lexema: " + token.getLexeme() + ". Valor float: " + symbolTable.getSymbol(token.getLexeme()).getFloat());
+            } else {
+                System.out.println("Nro Token: " + token.getType() + ". Lexema: " + token.getLexeme());
+            }
         }
     }
 }

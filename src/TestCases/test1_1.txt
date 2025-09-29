@@ -1,0 +1,8 @@
+@Valores al principio y al final del rango valido para float e integers
+-32768I
+32767I
+1.17549435F-38
+3.40282347F+38
+-3.40282347F+38
+-1.17549435F-38
+0.0

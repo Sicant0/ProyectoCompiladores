@@ -1,0 +1,7 @@
+@Primeros valores fuera del rango de float e integers
+-32769I
+32768I
+1.17549436F-38
+3.40282348F+38
+-3.40282348F+38
+-1.17549436F-38

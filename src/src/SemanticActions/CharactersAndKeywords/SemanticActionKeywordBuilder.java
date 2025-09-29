@@ -39,7 +39,7 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
         Iterator<String> iterator = this.keywords.keySet().iterator();
         while(iterator.hasNext()){
             keyword = iterator.next();
-            if (keyword.contains(lexeme)) {
+            if (keyword.startsWith(lexeme)) {
                 if (keyword.equals(lexeme)) {
                     return this.keywords.get(keyword);
                 }
@@ -52,10 +52,12 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         currentLexeme.append(lastChar);
+        System.out.println(currentLexeme.toString());
         int lexemeContent = isLexemeContent(currentLexeme.toString());
         if (lexemeContent == -1) {
-            currentLexeme.setLength(0); //Tomamos la acción de borrar el contenido del lexema actual.
             System.out.println("Error in line: " + currentLine[0] + ". Current lexeme " + currentLexeme.toString() + " does not match with any keyword. Characters will be discarded");
+            currentIndex[0]--;
+            currentLexeme.setLength(0); //Tomamos la acción de borrar el contenido del lexema actual.
             return new Token(-1, "", false);
         } else if (lexemeContent == 0) {
             return null;

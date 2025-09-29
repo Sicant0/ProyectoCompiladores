@@ -17,6 +17,8 @@ public class Symbol {
 
     public Symbol(String lexeme, float numericValue, boolean isInt) {
         this.lexeme = lexeme;
+        this.numericValue = numericValue;
+        this.isInt = isInt;
     }
     //getters
     public String getLexeme() {

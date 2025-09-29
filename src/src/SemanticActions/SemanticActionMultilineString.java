@@ -8,6 +8,7 @@ public class SemanticActionMultilineString implements SemanticAction {
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         //deberia crear symbol y agregarlo a tabla de simbolos
+        currentLexeme.append(lastChar);
         String lexemeString = currentLexeme.toString();
         symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, lexemeString));
         return new Token(276, lexemeString, true); //determinar codigo asociado
