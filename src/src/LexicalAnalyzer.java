@@ -280,6 +280,10 @@ public class LexicalAnalyzer {
         return new Token(0, null, false);
     }
 
+    public int getLineNumber(){
+        return lineCounter[0];
+    }
+
     private static class EntryMapper {
         private static HashMap<Character, Integer> symbolMap = createMapper();
         private static HashMap<Character, Integer> createMapper() {
