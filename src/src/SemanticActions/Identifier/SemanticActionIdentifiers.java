@@ -20,6 +20,6 @@ public class SemanticActionIdentifiers implements SemanticAction {
         }
         currentIndex[0]--;//decrementamos el indice de lectura, devolviendo el lastChar a la lectura
         symbolTable.putSymbol(correctLexeme, new Symbol(correctLexeme)); //add symbol to symbol table
-        return new Token(277, correctLexeme, true);
+        return new Token(277, correctLexeme, true, currentLine[0]);
     }
 }

@@ -30,6 +30,6 @@ public class SemanticActionComplexCharactersSec implements SemanticAction {
 
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         currentLexeme.append(lastChar.toString()); //agrego el char
-        return new Token(getTokenType(currentLexeme.toString()),null, true);
+        return new Token(getTokenType(currentLexeme.toString()),null, true, currentLine[0]);
     }
 }

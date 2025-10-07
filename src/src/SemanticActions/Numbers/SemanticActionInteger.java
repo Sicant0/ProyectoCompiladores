@@ -24,6 +24,6 @@ public class SemanticActionInteger implements SemanticAction {
         currentLexeme.append('I'); //agrego la 'I' siempre, sea porque llego por input o agrego por error de input
         String lexemeString = currentLexeme.toString();
         symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, (float) intNum, true));
-        return new Token(274, lexemeString, true);
+        return new Token(274, lexemeString, true, currentLine[0]);
     }
 }

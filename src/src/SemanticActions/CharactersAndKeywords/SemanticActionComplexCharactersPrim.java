@@ -31,6 +31,6 @@ public class SemanticActionComplexCharactersPrim implements SemanticAction {
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         currentIndex[0]--; //agrego el char devuelta
         Integer tokenType = getTokenType(currentLexeme.toString());
-        return new Token(tokenType, null, true); //cambiar por el registry
+        return new Token(tokenType, null, true, currentLine[0]); //cambiar por el registry
     }
 }

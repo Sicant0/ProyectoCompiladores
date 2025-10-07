@@ -42,6 +42,6 @@ public class SemanticActionSimpleCharacters implements SemanticAction {
             }
             return null;
         }
-        return new Token(tokenType, null, true); //cambiar por el registry
+        return new Token(tokenType, null, true, currentLine[0]); //cambiar por el registry
     }
 }

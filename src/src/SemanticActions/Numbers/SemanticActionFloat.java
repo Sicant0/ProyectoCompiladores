@@ -45,6 +45,6 @@ public class SemanticActionFloat implements SemanticAction {
         float floatValue = (float) doubleValue;
         String lexemeString = currentLexeme.toString();
         symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, floatValue, false));
-        return new Token(275, lexemeString,true);
+        return new Token(275, lexemeString,true, currentLine[0]);
     }
 }
