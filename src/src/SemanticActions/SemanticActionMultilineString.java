@@ -11,6 +11,6 @@ public class SemanticActionMultilineString implements SemanticAction {
         currentLexeme.append(lastChar);
         String lexemeString = currentLexeme.toString();
         symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, lexemeString));
-        return new Token(276, lexemeString, true); //determinar codigo asociado
+        return new Token(276, lexemeString, true, currentLine[0]); //determinar codigo asociado
     }
 }
