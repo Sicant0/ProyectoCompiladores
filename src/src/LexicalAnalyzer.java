@@ -45,6 +45,7 @@ public class LexicalAnalyzer {
         SemanticActionExponentError EE = new SemanticActionExponentError(FL);
         SemanticActionSignError SE = new SemanticActionSignError(FL);
         SemanticActionWalrusAssignmentError EW = new SemanticActionWalrusAssignmentError();
+        SemanticActionMultilineStringLF MLF = new SemanticActionMultilineStringLF();
 
         /*Fill StateTransition Matrix*/
         //State 0 (CHECK)
@@ -211,6 +212,9 @@ public class LexicalAnalyzer {
         fillerSA(14, new int[]{27}, D);
         fillerSA(15, new int[]{27}, D);
         fillerSA(16, new int[]{27}, D);
+
+        //MultilineStringLF
+        fillerSA(5, new int[]{23}, MLF);
 
         indexRead[0] = 0;
         lineCounter[0] = 1;

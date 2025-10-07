@@ -1,6 +1,0 @@
-if 15I > 13J then
-    int IDENTIF%1 := 169I
-endif
-
-@probar palabras clave q no existen,integers mal escritos, float mal escritos (error de F sin parte entera ni decimal, error de F teniendo parte decimal o entero o ambas, error de exponente, error de signo), caracteres q no pertenecen al lenguaje, operadores
-@simbolos q no pertenecen al lenguaje
