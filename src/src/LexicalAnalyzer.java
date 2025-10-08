@@ -249,7 +249,7 @@ public class LexicalAnalyzer {
         file = contenido.replace("\r\n", "\n")
                 .replace("\r", "\n") + '$';
 
-        System.out.print(file);
+        //System.out.print(file);
     }
 
     /*public LexicalAnalyzer getInstance(){
@@ -265,7 +265,7 @@ public class LexicalAnalyzer {
         while (indexRead[0] < file.length()) { //aca deberiamos controlar solo que el indice este dentro de los bounds del file nada mas
             lastChar = file.charAt(indexRead[0]);
             columnIndex = EntryMapper.getColumIndexFromChar(lastChar);
-            System.out.println(lastChar + " " + columnIndex);
+            //System.out.println(lastChar + " " + columnIndex);
             token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , indexRead, lineCounter, symbolTable);
             state = stateTransitionMatrix[state][columnIndex];
             indexRead[0]++;
@@ -277,7 +277,7 @@ public class LexicalAnalyzer {
                 }
             }
         }
-        return new Token(0, null, false);
+        return new Token(0, null, false, 0);
     }
 
     public int getLineNumber(){

@@ -13,4 +13,7 @@ public class SymbolTable {
     public void putSymbol(String symbolName, Symbol symbol) {
         table.put(symbolName, symbol);
     }
+    public boolean existSymbol(String symbolName) {
+        return table.containsKey(symbolName);
+    }
 }
