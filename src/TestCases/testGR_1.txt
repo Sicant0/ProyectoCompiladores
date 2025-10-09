@@ -1,0 +1,28 @@
+ P1 {
+    int VAR1, VAR2, VAR3 ;
+    
+    VAR1, VAR2, VAR3 = 125I, 25I, -122I ;
+    
+    if (VAR1 > VAR2) {
+        VAR1 := 23I ;
+    } else {
+        print(&hola esto es una impresion!&);
+    } endif ;
+
+    int FUNC1 (int A, lambda B){
+        B(A) ;
+        print(A + 22I);
+        return (A + B(A));
+    }
+
+    for ( ITERADOR from 0I to 50I ) {
+        FUNC1(ITERADOR -> A, (int C){if ( A*200I > 1600I ) { print(&se cumplio la condicion del if dentro de la func lambda&)} endif;});
+    }
+
+    int VAR4 ;
+    VAR4 := VAR1 * -22I + VAR2 / VAR3 - 250I ;
+    VAR1, VAR2 = 220I, 240.22F+20;
+    VAR1, VAR2 = 220I 240.22F+20;
+}
+
+@PROGRAM, DECL_VAR, IF, ASIGNACION SIMPLE, ASIGNACION MULTIPLE, DECLARACION FUNCION, DECLARACION DE LAMBDA, USO DE LAMBDA, USO DE FUNC, FOR

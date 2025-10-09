@@ -1,15 +1,13 @@
-import SemanticActions.CharactersAndKeywords.SemanticActionSimpleCharacters;
-import SemanticActions.SemanticActionBuilder;
-import SemanticActions.SemanticActionLineFeed;
-import SymbolTable.SymbolTable;
-import Token.Token;
-
+import lexer.symboltable.*;
+import lexer.lexicalanalyzer.LexicalAnalyzer;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import lexer.token.Token;
 
 public class Main {
     public static void main(String[] args) {
+        System.out.println("Inicio de compilacion...");
         LexicalAnalyzer lexer = new LexicalAnalyzer();
         SymbolTable symbolTable = new SymbolTable();
         try {
@@ -18,8 +16,11 @@ public class Main {
             throw new RuntimeException(e);
         }
         lexer.setSymbolTable(symbolTable);
+        Parser parser = new Parser (lexer, symbolTable);
+        parser.run();
+        System.out.println("Fin de compilacion");
         List<Token> tokens = new ArrayList<>();
-        Token t = new Token(300, null, false); //esto es un token q no vale de nada
+        Token t = new Token(300, null, false, 0); //esto es un token q no vale de nada
         while(t != null && t.getType() != 0){ //0 es el nro de token de error
             t = lexer.getToken();
             tokens.add(t);
