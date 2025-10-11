@@ -5,6 +5,7 @@ public class Symbol {
     private float numericValue;
     private boolean isInt;
     private String stringValue;
+    private int numberOfInstances;
     //constructors
     public Symbol(String lexeme) {
         this.lexeme = lexeme;
@@ -13,6 +14,7 @@ public class Symbol {
     public Symbol(String lexeme, String stringValue) {
         this.lexeme = lexeme;
         this.stringValue = stringValue;
+        this.numberOfInstances = 1;
     }
 
     public Symbol(String lexeme, float numericValue, boolean isInt) {
@@ -36,5 +38,17 @@ public class Symbol {
 
     public String getStringValue() {
         return stringValue;
+    }
+
+    public int getNumberOfInstances() {
+        return numberOfInstances;
+    }
+
+    public void incrementNumberOfInstances() {
+        this.numberOfInstances++;
+    }
+
+    public void decrementNumberOfInstances() {
+        this.numberOfInstances--;
     }
 }

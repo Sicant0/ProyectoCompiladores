@@ -237,9 +237,35 @@ expr            : expr operador_expr term
     }
 
     public void check_integer_const_bounds(String intLexeme, int line){
+        private static final double lowerbound = -(Math.pow(2, 15) - 1);
+        //chequear si agregando el - adelante y sacandole el I (construir un nuevo entero negativo), si esta fuera de rango
+        StringBuilder newNegativeIntLexeme = "-" + intLexeme
+        newNegativeIntLexeme.replace("I", "");
+        int negIntValue = Integer.parseInt(newNegativeIntLexeme);
+        if (negIntValue < lowerbound){
+            {System.out.println("Linea " + line + ": Error: constante entera fuera de rango");}
+        } else {
+            //hay que hacer algo aca...
+        }
     }
 
     public void check_float_const_bounds(String floatLexeme, int line){
+        private static final mantisseMin = -3.40282347 ;
+        private static final mantisseMax = -1.17549435 ;
+        private static final minExponent = -38;
+        private static final maxExponent = 38;
+        StringBuilder floatBuilt = floatLexeme; //hay q importar StringBuilder
+        floatBuilt.insert(0, "-"); //le agrego el negativo
+        int indexSeparation = floatBuilt.indexOf("F");
+        double mantisse = Double.parseDouble(floatBuilt.substring(0, indexSeparation));
+        int exponent =  Integer.parseInt(floatBuilt.substring(indexSeparation + 1));
+        if (exponent < minExponent && mantisse < mantisseMin){
+            System.out.println();
+        } else if (exponent > maxExponent && mantisse > mantisseMax){
+            System.out.println()
+        } else {
+            //hay q hacer algo aca...
+        }
     }
 
     public void yyerror(String s){
