@@ -1,0 +1,33 @@
+P1 {
+    @sentencia con error, implementado con token error
+    VAR1 := 22I;
+
+    @sentencia con error, implementado sin token error
+    VAR1 VAR2 = 22I 224I; 
+
+    @sentencia con error, implementado con token error
+    VAR1 := 22I
+
+    @sentencia con error, implementado sin token error
+    VAR1 VAR2 = 22I 224I;
+
+    @sentencia de asignacion multiple con errores en l_var y l_const
+    VAR1, VAR2 = 22I, 224I
+
+    @sentencia con error, implementado sin token error
+    VAR1 VAR2 = 22I 224I;
+
+    if(22I 220I){
+        print(&solo un ejemplo&);
+    } endif;
+
+    @sentencia con error, implementado sin token error
+    VAR1 VAR2 = 22I 224I;
+
+    @sentencia de asignacion multiple con errores en l_var y l_const
+    VAR1, VAR2 = 22I, 224I
+
+    @sentencia con error, implementado sin token error
+    VAR1 VAR2 = 22I 224I
+}
+

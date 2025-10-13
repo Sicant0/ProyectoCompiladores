@@ -1,0 +1,7 @@
+P1 {
+    @error con token de error (se ven dos errores, el particular del error, y el emitido generico de yyerror())
+    VAR1 := 22I
+
+    @error sin token error (solo se ve el error particular)
+    VAR1 VAR1 = 22I, 225I;
+}

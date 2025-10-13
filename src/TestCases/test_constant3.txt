@@ -1,0 +1,12 @@
+P1 {
+    @se pasan por mucho (negativo y positivo)
+    VAR1 := -36000I;
+    VAR3 := 32800I;
+
+    @se pasan por poco (negativo y positivo)
+    VAR2 := 32768I;
+    VAR1 := -32769I;
+
+    @esta dentro del rango
+    VAR4 := 1200I;
+}

@@ -30,9 +30,14 @@ public class SemanticActionInteger implements SemanticAction {
                 currentLexeme = new StringBuilder(""+ intNum);
             }
             currentLexeme.append('I'); //agrego la 'I' siempre, sea porque llego por input o agrego por error de input
-            String lexemeString = currentLexeme.toString();
-            symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, null, (float)intNum));
-            return new Token(274, lexemeString, true, currentLine[0]); 
+            //como el lexema puede haber cambiado, chequeo nuevamente
+            existingSymbol = symbolTable.getSymbol(currentLexeme.toString());
+            if (existingSymbol != null){
+                existingSymbol.incrementNumberOfInstances();
+            } else {
+                symbolTable.putSymbol(currentLexeme.toString(), new Symbol(currentLexeme.toString(), null, (float)intNum));
+            }
+            return new Token(274, currentLexeme.toString(), true, currentLine[0]); 
         }
     }
 }

@@ -1,6 +1,7 @@
 P2 {
-    VAR1 := 3.40282349F+38; @mayor al maximo positivo
-    VAR2 := 1.17549433F-38; @menor al positivo mínimo
-    VAR3 := -3.40282349F+38; @menor al máximo negativo
-    VAR4 := -1.17549433F-38; @mayor al mínimo negativo
+    VAR1 := 3.40282349F+38 + 3.40282347F+39 + 1.0F+40 ;
+    VAR2 := 1.17549433F-38 + 1.17549435F-39;
+    VAR3 := 1.0F-40 + 1.5F-39 + -3.40282349F+38;
+    VAR4 := -3.40282347F+39 + -1.0F+40;
+    VAR5 := -1.17549433F-38 + -1.17549435F-39 + -1.0F-39 + -1.5F-39;
 }

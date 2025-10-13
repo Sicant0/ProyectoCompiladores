@@ -52,6 +52,7 @@ public class SemanticActionFloat implements SemanticAction {
                 //no hay parte con exponente
                 doubleValue = Float.parseFloat(currentLexeme.toString());
             }
+            //como puede haber cambiado de lexema, vuelvo a chequear
             existingSymbol = symbolTable.getSymbol(currentLexeme.toString());
             if (existingSymbol != null){
                 existingSymbol.incrementNumberOfInstances();

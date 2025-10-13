@@ -5,9 +5,6 @@ TEST%VAR%DECL {
     @declaracion de variables incorrecta (falta de ';')
     int VAR1, VAR2
 
-    @esta sentencia se ignora, ya que se usa de sincronizacion el ';' de ella
-    print(&esto va a ser ignorado&);
-
     @declaracion de variables con falta de ',' entre variables
     int VAR3 VAR4;
 }

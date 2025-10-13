@@ -1,0 +1,6 @@
+P1 {
+    VAR1 := 224I
+    if (22I > 2I){
+        print(&h&);
+    } endif ;
+}

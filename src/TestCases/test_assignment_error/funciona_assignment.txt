@@ -1,0 +1,23 @@
+P1 {
+    @assign correctamente definido (ID)
+    VAR1 := 22I;
+
+    @assign correctamente definido (prefix_var)
+    P1.VAR1 := 220I;
+
+    @assign (ID) con ';' faltante, seguido de un assign_mult correctamente definido
+    VAR1 := 224I
+    VAR1, VAR2 = 22I, 25I;
+
+    @assign (prefix_var) con ';' faltante, seguido de un assign_mult correctamente definido
+    P1.VAR1 := 224I
+    VAR1, VAR2 = 22I, 25I;
+
+    @assign (ID) con ';' faltante, seguido de un assign_mult mal definido (falta de ';')
+    VAR1 := 224I
+    VAR1, VAR2 = 22I, 25I
+
+    @assign (prefix_var) con ';' faltante, seguido de un assign_mult mal definido (falta de ';')
+    P1.VAR1 := 224I
+    VAR1, VAR2 = 22I, 25I
+}

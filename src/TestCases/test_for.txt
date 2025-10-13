@@ -4,6 +4,11 @@ TEST%FOR {
         print(&esto es una impresion dentro del cuerpo de un for&);
     }
 
+    @for correcto (con alguna constante entera negativa)
+    for (IDENTIFICADOR from -5I to 120I) {
+        print(&este for tiene una constante negativa en su condicion&);
+    }
+
     @for con falta de primer parentesis
     for IDENTIFICADOR from 0I to 120I) {
       print(&esto es una impresion dentro del cuerpo de un for&);
@@ -49,7 +54,12 @@ TEST%FOR {
         print(&esto es una impresion dentro del cuerpo de un for&)
     }
 
-    @for correcto
+    @for con falta de cuerpo de sentencias
     for (IDENTIFICADOR from 0I to 120I) {
+    }
+
+    @for con una constante flotante (error generico)
+    for (IDENTIFICADOR from 2.5F to 2.6F-2) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
     }
 }

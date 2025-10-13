@@ -84,13 +84,14 @@ l_exec_sent     : l_exec_sent exec_sent
                 | exec_sent
                 ;
 
-assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion");}
-                | prefix_var WA_ASSIGN expr ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion");}
+assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": sentencia de asignacion");}
+                | prefix_var WA_ASSIGN expr ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": sentencia de asignacion");}
+                | ID WA_ASSIGN expr error {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
+                | prefix_var WA_ASSIGN expr error {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
                 ;
 
-
-m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion multiple");}
-                | l_var '=' l_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia multiple_assign");}
+m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de asignacion multiple");}
+                | l_var '=' l_const {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": Error: falta de ';' en sentencia multiple_assign");}
                 ;
 
 if_stmt         : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia IF con rama ELSE");}
@@ -112,8 +113,7 @@ if_stmt         : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' E
                 ;
 
 cond            : expr comparator expr
-                | expr comparator error ')'{System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de segundo operando en condicion de if");}
-                | expr error ')' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de comparador entre expresiones en condicion de if");}
+                | expr term_simple {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de operador de condicion de if");}
                 ;
 
 comparator      : EQ 
@@ -160,7 +160,8 @@ lambda_decl     : '(' def_param ')' '{' l_exec_sent '}' {System.out.println("Lin
 lamb_func_call  : ID '(' ID ')' 
                 | ID '(' prefix_var ')'
                 | ID '(' int_const ')'
-                | ID '(' fl_const ')'
+                | ID '(' neg_fl_const ')'
+                | ID '(' FL_CONST ')'
                 ;
 
 lambda_stmt     : lamb_func_call ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
@@ -191,18 +192,18 @@ prefix_var      : ID '.' ID
                 ;
 
 int_const       : INT_CONST
-                | '-' INT_CONST {check_integer_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
+                | neg_i_const
                 ;
 
-fl_const        : FL_CONST
-                | '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
+neg_fl_const    : '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
                 ;
 
-factor          : int_const
-                | fl_const
-                | ID
-                | prefix_var
-                | n_func_call
+neg_i_const     : '-' INT_CONST {check_integer_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
+                ;
+
+factor          : neg_fl_const
+                | neg_i_const
+                | factor_simple
                 ;
 
 operador_term   : '*'
@@ -214,16 +215,26 @@ operador_expr   : '+'
                 ;
 
 term            : term operador_term factor
-                | term operador_term error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+                | term operador_term error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");} 
                 | factor
                 ;
 
 expr            : expr operador_expr term
-                | expr error ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
+                | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");} 
                 | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
                 | term
                 ;
 
+term_simple     : term_simple operador_term factor_simple
+                | factor_simple
+                ;
+
+factor_simple   : INT_CONST
+                | FL_CONST
+                | ID
+                | prefix_var
+                | n_func_call
+                ;
 %%
 
     private LexicalAnalyzer lexer;

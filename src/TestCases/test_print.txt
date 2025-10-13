@@ -1,0 +1,13 @@
+TEST%PRINT {
+    @correcta con multiline string
+    print(&esto es una cadena multilinea&);
+
+    @correcta con expr
+    print(22I+15I);
+
+    @incorrecta con multiline string (falta de ';')
+    print(&esto es una cadena multilinea&)
+
+    @incorrecta con expr (falta de ';')
+    print(22I+15I)
+}

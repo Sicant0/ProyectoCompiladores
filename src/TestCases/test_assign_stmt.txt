@@ -14,8 +14,8 @@ TEST%ASSIGN {
     print(&esto va a ser ignorado&);
 
     @asignacion incorrecta con variable prefijada (falta de ';')
-    @F1.VAR2 := 22I
+    F1.VAR2 := 22I
 
     @esta sentencia se ignora, ya que se usa de sincronizacion el ';' de ella
-    @print(&esto va a ser ignorado&);
+    print(&esto va a ser ignorado&);
 }

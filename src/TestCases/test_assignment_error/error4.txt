@@ -1,0 +1,6 @@
+P1 {
+    VAR1 := 224I
+    int F1(int A){
+        print(&hola&);
+    }
+}

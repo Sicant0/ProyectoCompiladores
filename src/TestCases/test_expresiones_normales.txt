@@ -8,11 +8,6 @@ TEST%EXPRESION {
     @incorrecto (falta de operando, mas anidado)
     VAR1 := 222I - 20I / ;
 
-    if (22I > 22I *){
-        print(&hola&);
-    } endif;
-
-    if (22I* > ){
-        print(&hola&);
-    } endif;
+    @incorrecto (falta de operador)
+    VAR1 := 222I 20I;
 }
