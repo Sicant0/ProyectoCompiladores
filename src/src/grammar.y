@@ -1,5 +1,4 @@
 %{
-    import java.io.*;
     import lexer.lexicalanalyzer.LexicalAnalyzer;
     import lexer.symboltable.*;
     import lexer.token.Token;

@@ -1,9 +1,6 @@
 import lexer.symboltable.*;
 import lexer.lexicalanalyzer.LexicalAnalyzer;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import lexer.token.Token;
 
 public class Main {
     public static void main(String[] args) {
