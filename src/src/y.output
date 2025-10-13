@@ -61,122 +61,118 @@
 
   43  assign_stmt : ID WA_ASSIGN expr ';'
   44              | prefix_var WA_ASSIGN expr ';'
-  45              | ID WA_ASSIGN error_terminal
-  46              | prefix_var WA_ASSIGN error_terminal
 
-  47  error_terminal : expr error ';'
+  45  m_assign_stmt : l_var '=' l_const ';'
+  46                | l_var '=' l_const
 
-  48  m_assign_stmt : l_var '=' l_const ';'
-  49                | l_var '=' l_const
+  47  if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
+  48          | IF '(' cond ')' '{' l_exec_sent '}' ENDIF ';'
+  49          | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF
+  50          | IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
+  51          | IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
+  52          | IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
+  53          | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'
+  54          | IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'
+  55          | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'
+  56          | IF '(' cond ')' '{' l_exec_sent '}' ENDIF
+  57          | IF '(' cond ')' '{' '}' ELSE '{' '}' ENDIF ';'
+  58          | IF cond '{' l_exec_sent '}' ENDIF ';'
+  59          | IF '(' cond '{' l_exec_sent '}' ENDIF ';'
+  60          | IF cond ')' '{' l_exec_sent '}' ENDIF ';'
+  61          | IF '(' cond ')' '{' l_exec_sent '}' ';'
+  62          | IF '(' cond ')' '{' '}' ENDIF ';'
 
-  50  if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
-  51          | IF '(' cond ')' '{' l_exec_sent '}' ENDIF ';'
-  52          | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF
-  53          | IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
-  54          | IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
-  55          | IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'
-  56          | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'
-  57          | IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'
-  58          | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'
-  59          | IF '(' cond ')' '{' l_exec_sent '}' ENDIF
-  60          | IF '(' cond ')' '{' '}' ELSE '{' '}' ENDIF ';'
-  61          | IF cond '{' l_exec_sent '}' ENDIF ';'
-  62          | IF '(' cond '{' l_exec_sent '}' ENDIF ';'
-  63          | IF cond ')' '{' l_exec_sent '}' ENDIF ';'
-  64          | IF '(' cond ')' '{' l_exec_sent '}' ';'
-  65          | IF '(' cond ')' '{' '}' ENDIF ';'
+  63  cond : expr comparator expr
+  64       | expr comparator error ')'
+  65       | expr error ')'
 
-  66  cond : expr comparator expr
-  67       | expr comparator error ')'
-  68       | error_terminal
+  66  comparator : EQ
+  67             | N_EQ
+  68             | LT_OR_EQ
+  69             | GT_OR_EQ
+  70             | '>'
+  71             | '<'
 
-  69  comparator : EQ
-  70             | N_EQ
-  71             | LT_OR_EQ
-  72             | GT_OR_EQ
-  73             | '>'
-  74             | '<'
+  72  l_var : l_var ',' ID
+  73        | l_var ID
+  74        | ID
 
-  75  l_var : l_var ',' ID
-  76        | l_var ID
-  77        | ID
+  75  l_const : l_const ',' int_const
+  76          | l_const int_const
+  77          | int_const
 
-  78  l_const : l_const ',' int_const
-  79          | l_const int_const
-  80          | int_const
+  78  func_call_stmt : ID '(' l_real_param ')' ';'
+  79                 | ID '(' l_real_param ')'
 
-  81  func_call_stmt : ID '(' l_real_param ')' ';'
-  82                 | ID '(' l_real_param ')'
+  80  n_func_call : ID '(' l_real_param ')'
 
-  83  n_func_call : ID '(' l_real_param ')'
+  81  l_real_param : l_real_param ',' real_param
+  82               | real_param
 
-  84  l_real_param : l_real_param ',' real_param
-  85               | real_param
+  83  real_param : expr ARROW ID
+  84             | lambda_decl ARROW ID
+  85             | expr ARROW
+  86             | lambda_decl ARROW
 
-  86  real_param : expr ARROW ID
-  87             | lambda_decl ARROW ID
-  88             | expr ARROW
-  89             | lambda_decl ARROW
+  87  lambda_decl : '(' def_param ')' '{' l_exec_sent '}'
+  88              | '(' def_param ')' '{' l_exec_sent
+  89              | '(' def_param ')' l_exec_sent '}'
+  90              | '(' def_param ')' l_exec_sent
 
-  90  lambda_decl : '(' def_param ')' '{' l_exec_sent '}'
-  91              | '(' def_param ')' '{' l_exec_sent
-  92              | '(' def_param ')' l_exec_sent '}'
-  93              | '(' def_param ')' l_exec_sent
+  91  lamb_func_call : ID '(' ID ')'
+  92                 | ID '(' prefix_var ')'
+  93                 | ID '(' int_const ')'
+  94                 | ID '(' fl_const ')'
 
-  94  lamb_func_call : ID '(' ID ')'
-  95                 | ID '(' prefix_var ')'
-  96                 | ID '(' int_const ')'
-  97                 | ID '(' fl_const ')'
+  95  lambda_stmt : lamb_func_call ';'
+  96              | lamb_func_call
 
-  98  lambda_stmt : lamb_func_call ';'
-  99              | lamb_func_call
+  97  print_stmt : PRINT '(' expr ')' ';'
+  98             | PRINT '(' M_STRING ')' ';'
+  99             | PRINT '(' expr ')'
+ 100             | PRINT '(' M_STRING ')'
+ 101             | PRINT '(' ')' ';'
 
- 100  print_stmt : PRINT '(' expr ')' ';'
- 101             | PRINT '(' M_STRING ')' ';'
- 102             | PRINT '(' expr ')'
- 103             | PRINT '(' M_STRING ')'
- 104             | PRINT '(' ')' ';'
+ 102  for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}'
+ 103           | FOR ID FROM int_const TO int_const '{' l_exec_sent '}'
+ 104           | FOR '(' ID FROM int_const TO int_const '{' l_exec_sent '}'
+ 105           | FOR ID FROM int_const TO int_const ')' '{' l_exec_sent '}'
+ 106           | FOR '(' ID FROM int_const TO int_const ')' '{' '}'
+ 107           | FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent '}'
+ 108           | FOR '(' ID int_const TO int_const ')' '{' l_exec_sent '}'
+ 109           | FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent '}'
+ 110           | FOR '(' ID FROM TO int_const ')' '{' l_exec_sent '}'
+ 111           | FOR '(' ID FROM int_const TO ')' '{' l_exec_sent '}'
+ 112           | FOR '(' ID FROM TO ')' '{' l_exec_sent '}'
 
- 105  for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}'
- 106           | FOR ID FROM int_const TO int_const '{' l_exec_sent '}'
- 107           | FOR '(' ID FROM int_const TO int_const '{' l_exec_sent '}'
- 108           | FOR ID FROM int_const TO int_const ')' '{' l_exec_sent '}'
- 109           | FOR '(' ID FROM int_const TO int_const ')' '{' '}'
- 110           | FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent '}'
- 111           | FOR '(' ID int_const TO int_const ')' '{' l_exec_sent '}'
- 112           | FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent '}'
- 113           | FOR '(' ID FROM TO int_const ')' '{' l_exec_sent '}'
- 114           | FOR '(' ID FROM int_const TO ')' '{' l_exec_sent '}'
- 115           | FOR '(' ID FROM TO ')' '{' l_exec_sent '}'
+ 113  prefix_var : ID '.' ID
 
- 116  prefix_var : ID '.' ID
+ 114  int_const : INT_CONST
+ 115            | '-' INT_CONST
 
- 117  int_const : INT_CONST
- 118            | '-' INT_CONST
+ 116  fl_const : FL_CONST
+ 117           | '-' FL_CONST
 
- 119  fl_const : FL_CONST
- 120           | '-' FL_CONST
+ 118  factor : int_const
+ 119         | fl_const
+ 120         | ID
+ 121         | prefix_var
+ 122         | n_func_call
 
- 121  factor : int_const
- 122         | fl_const
- 123         | ID
- 124         | prefix_var
- 125         | n_func_call
+ 123  operador_term : '*'
+ 124                | '/'
 
- 126  operador_term : '*'
- 127                | '/'
+ 125  operador_expr : '+'
+ 126                | '-'
 
- 128  operador_expr : '+'
- 129                | '-'
+ 127  term : term operador_term factor
+ 128       | term operador_term error
+ 129       | factor
 
- 130  term : term operador_term factor
- 131       | term operador_term error
- 132       | factor
-
- 133  expr : expr operador_expr term
- 134       | error_terminal
- 135       | expr operador_expr error
- 136       | term
+ 130  expr : expr operador_expr term
+ 131       | expr error ')'
+ 132       | expr operador_expr error
+ 133       | term
 
 state 0
 	$accept : . program $end  (0)
@@ -251,22 +247,22 @@ state 3
 
 
 state 4
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ENDIF ';'  (51)
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF . cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (53)
-	if_stmt : IF . '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
-	if_stmt : IF . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (55)
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF . '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ENDIF  (59)
-	if_stmt : IF . '(' cond ')' '{' '}' ELSE '{' '}' ENDIF ';'  (60)
-	if_stmt : IF . cond '{' l_exec_sent '}' ENDIF ';'  (61)
-	if_stmt : IF . '(' cond '{' l_exec_sent '}' ENDIF ';'  (62)
-	if_stmt : IF . cond ')' '{' l_exec_sent '}' ENDIF ';'  (63)
-	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ';'  (64)
-	if_stmt : IF . '(' cond ')' '{' '}' ENDIF ';'  (65)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ENDIF ';'  (48)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF . cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
+	if_stmt : IF . '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (51)
+	if_stmt : IF . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (52)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF . '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ENDIF  (56)
+	if_stmt : IF . '(' cond ')' '{' '}' ELSE '{' '}' ENDIF ';'  (57)
+	if_stmt : IF . cond '{' l_exec_sent '}' ENDIF ';'  (58)
+	if_stmt : IF . '(' cond '{' l_exec_sent '}' ENDIF ';'  (59)
+	if_stmt : IF . cond ')' '{' l_exec_sent '}' ENDIF ';'  (60)
+	if_stmt : IF . '(' cond ')' '{' l_exec_sent '}' ';'  (61)
+	if_stmt : IF . '(' cond ')' '{' '}' ENDIF ';'  (62)
 
 	INT_CONST  shift 25
 	FL_CONST  shift 26
@@ -277,41 +273,40 @@ state 4
 
 	expr  goto 30
 	prefix_var  goto 31
-	error_terminal  goto 32
-	cond  goto 33
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
+	cond  goto 32
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
 
 
 state 5
-	print_stmt : PRINT . '(' expr ')' ';'  (100)
-	print_stmt : PRINT . '(' M_STRING ')' ';'  (101)
-	print_stmt : PRINT . '(' expr ')'  (102)
-	print_stmt : PRINT . '(' M_STRING ')'  (103)
-	print_stmt : PRINT . '(' ')' ';'  (104)
+	print_stmt : PRINT . '(' expr ')' ';'  (97)
+	print_stmt : PRINT . '(' M_STRING ')' ';'  (98)
+	print_stmt : PRINT . '(' expr ')'  (99)
+	print_stmt : PRINT . '(' M_STRING ')'  (100)
+	print_stmt : PRINT . '(' ')' ';'  (101)
 
-	'('  shift 39
+	'('  shift 38
 	.  error
 
 
 state 6
-	for_stmt : FOR . '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR . ID FROM int_const TO int_const '{' l_exec_sent '}'  (106)
-	for_stmt : FOR . '(' ID FROM int_const TO int_const '{' l_exec_sent '}'  (107)
-	for_stmt : FOR . ID FROM int_const TO int_const ')' '{' l_exec_sent '}'  (108)
-	for_stmt : FOR . '(' ID FROM int_const TO int_const ')' '{' '}'  (109)
-	for_stmt : FOR . '(' FROM int_const TO int_const ')' '{' l_exec_sent '}'  (110)
-	for_stmt : FOR . '(' ID int_const TO int_const ')' '{' l_exec_sent '}'  (111)
-	for_stmt : FOR . '(' ID FROM int_const int_const ')' '{' l_exec_sent '}'  (112)
-	for_stmt : FOR . '(' ID FROM TO int_const ')' '{' l_exec_sent '}'  (113)
-	for_stmt : FOR . '(' ID FROM int_const TO ')' '{' l_exec_sent '}'  (114)
-	for_stmt : FOR . '(' ID FROM TO ')' '{' l_exec_sent '}'  (115)
+	for_stmt : FOR . '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR . ID FROM int_const TO int_const '{' l_exec_sent '}'  (103)
+	for_stmt : FOR . '(' ID FROM int_const TO int_const '{' l_exec_sent '}'  (104)
+	for_stmt : FOR . ID FROM int_const TO int_const ')' '{' l_exec_sent '}'  (105)
+	for_stmt : FOR . '(' ID FROM int_const TO int_const ')' '{' '}'  (106)
+	for_stmt : FOR . '(' FROM int_const TO int_const ')' '{' l_exec_sent '}'  (107)
+	for_stmt : FOR . '(' ID int_const TO int_const ')' '{' l_exec_sent '}'  (108)
+	for_stmt : FOR . '(' ID FROM int_const int_const ')' '{' l_exec_sent '}'  (109)
+	for_stmt : FOR . '(' ID FROM TO int_const ')' '{' l_exec_sent '}'  (110)
+	for_stmt : FOR . '(' ID FROM int_const TO ')' '{' l_exec_sent '}'  (111)
+	for_stmt : FOR . '(' ID FROM TO ')' '{' l_exec_sent '}'  (112)
 
-	ID  shift 40
-	'('  shift 41
+	ID  shift 39
+	'('  shift 40
 	.  error
 
 
@@ -321,27 +316,26 @@ state 7
 	func_decl : INT_TYPE . ID '(' l_form_param ')' '{' func_body '}'  (14)
 	func_decl : INT_TYPE . '(' l_form_param ')' '{' func_body '}'  (15)
 
-	ID  shift 42
-	'('  shift 43
+	ID  shift 41
+	'('  shift 42
 	.  error
 
-	l_var  goto 44
+	l_var  goto 43
 
 
 state 8
 	assign_stmt : ID . WA_ASSIGN expr ';'  (43)
-	assign_stmt : ID . WA_ASSIGN error_terminal  (45)
-	l_var : ID .  (77)
-	func_call_stmt : ID . '(' l_real_param ')' ';'  (81)
-	func_call_stmt : ID . '(' l_real_param ')'  (82)
-	prefix_var : ID . '.' ID  (116)
+	l_var : ID .  (74)
+	func_call_stmt : ID . '(' l_real_param ')' ';'  (78)
+	func_call_stmt : ID . '(' l_real_param ')'  (79)
+	prefix_var : ID . '.' ID  (113)
 
-	WA_ASSIGN  shift 45
-	'('  shift 46
-	'.'  shift 47
-	ID  reduce 77
-	','  reduce 77
-	'='  reduce 77
+	WA_ASSIGN  shift 44
+	'('  shift 45
+	'.'  shift 46
+	ID  reduce 74
+	','  reduce 74
+	'='  reduce 74
 
 
 state 9
@@ -355,7 +349,7 @@ state 9
 	ID  shift 8
 	.  error
 
-	l_sent  goto 48
+	l_sent  goto 47
 	sent  goto 11
 	exec_sent  goto 12
 	decl_sent  goto 13
@@ -381,10 +375,10 @@ state 10
 	FOR  shift 6
 	INT_TYPE  shift 7
 	ID  shift 8
-	'}'  shift 49
+	'}'  shift 48
 	$end  reduce 5
 
-	sent  goto 50
+	sent  goto 49
 	exec_sent  goto 12
 	decl_sent  goto 13
 	var_decl  goto 14
@@ -430,14 +424,14 @@ state 15
 
 
 state 16
-	m_assign_stmt : l_var . '=' l_const ';'  (48)
-	m_assign_stmt : l_var . '=' l_const  (49)
-	l_var : l_var . ',' ID  (75)
-	l_var : l_var . ID  (76)
+	m_assign_stmt : l_var . '=' l_const ';'  (45)
+	m_assign_stmt : l_var . '=' l_const  (46)
+	l_var : l_var . ',' ID  (72)
+	l_var : l_var . ID  (73)
 
-	ID  shift 51
-	','  shift 52
-	'='  shift 53
+	ID  shift 50
+	','  shift 51
+	'='  shift 52
 	.  error
 
 
@@ -479,9 +473,8 @@ state 22
 
 state 23
 	assign_stmt : prefix_var . WA_ASSIGN expr ';'  (44)
-	assign_stmt : prefix_var . WA_ASSIGN error_terminal  (46)
 
-	WA_ASSIGN  shift 54
+	WA_ASSIGN  shift 53
 	.  error
 
 
@@ -494,10 +487,10 @@ state 24
 	FOR  shift 6
 	INT_TYPE  shift 7
 	ID  shift 8
-	'}'  shift 55
+	'}'  shift 54
 	.  error
 
-	sent  goto 50
+	sent  goto 49
 	exec_sent  goto 12
 	decl_sent  goto 13
 	var_decl  goto 14
@@ -513,54 +506,54 @@ state 24
 
 
 state 25
-	int_const : INT_CONST .  (117)
+	int_const : INT_CONST .  (114)
 
-	.  reduce 117
+	.  reduce 114
 
 
 state 26
-	fl_const : FL_CONST .  (119)
+	fl_const : FL_CONST .  (116)
 
-	.  reduce 119
+	.  reduce 116
 
 
 state 27
-	n_func_call : ID . '(' l_real_param ')'  (83)
-	prefix_var : ID . '.' ID  (116)
-	factor : ID .  (123)
+	n_func_call : ID . '(' l_real_param ')'  (80)
+	prefix_var : ID . '.' ID  (113)
+	factor : ID .  (120)
 
-	'('  shift 56
-	'.'  shift 47
-	error  reduce 123
-	EQ  reduce 123
-	N_EQ  reduce 123
-	LT_OR_EQ  reduce 123
-	GT_OR_EQ  reduce 123
-	ARROW  reduce 123
-	'{'  reduce 123
-	';'  reduce 123
-	')'  reduce 123
-	'>'  reduce 123
-	'<'  reduce 123
-	'-'  reduce 123
-	'*'  reduce 123
-	'/'  reduce 123
-	'+'  reduce 123
+	'('  shift 55
+	'.'  shift 46
+	error  reduce 120
+	EQ  reduce 120
+	N_EQ  reduce 120
+	LT_OR_EQ  reduce 120
+	GT_OR_EQ  reduce 120
+	ARROW  reduce 120
+	'{'  reduce 120
+	';'  reduce 120
+	')'  reduce 120
+	'>'  reduce 120
+	'<'  reduce 120
+	'-'  reduce 120
+	'*'  reduce 120
+	'/'  reduce 120
+	'+'  reduce 120
 
 
 state 28
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ENDIF ';'  (51)
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' . cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' . cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ENDIF  (59)
-	if_stmt : IF '(' . cond ')' '{' '}' ELSE '{' '}' ENDIF ';'  (60)
-	if_stmt : IF '(' . cond '{' l_exec_sent '}' ENDIF ';'  (62)
-	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ';'  (64)
-	if_stmt : IF '(' . cond ')' '{' '}' ENDIF ';'  (65)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ENDIF ';'  (48)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' . cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (51)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' . cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ENDIF  (56)
+	if_stmt : IF '(' . cond ')' '{' '}' ELSE '{' '}' ENDIF ';'  (57)
+	if_stmt : IF '(' . cond '{' l_exec_sent '}' ENDIF ';'  (59)
+	if_stmt : IF '(' . cond ')' '{' l_exec_sent '}' ';'  (61)
+	if_stmt : IF '(' . cond ')' '{' '}' ENDIF ';'  (62)
 
 	INT_CONST  shift 25
 	FL_CONST  shift 26
@@ -570,1000 +563,94 @@ state 28
 
 	expr  goto 30
 	prefix_var  goto 31
-	error_terminal  goto 32
-	cond  goto 57
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
+	cond  goto 56
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
 
 
 state 29
-	int_const : '-' . INT_CONST  (118)
-	fl_const : '-' . FL_CONST  (120)
+	int_const : '-' . INT_CONST  (115)
+	fl_const : '-' . FL_CONST  (117)
 
-	INT_CONST  shift 58
-	FL_CONST  shift 59
+	INT_CONST  shift 57
+	FL_CONST  shift 58
 	.  error
 
 
 state 30
-	error_terminal : expr . error ';'  (47)
-	cond : expr . comparator expr  (66)
-	cond : expr . comparator error ')'  (67)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
+	cond : expr . comparator expr  (63)
+	cond : expr . comparator error ')'  (64)
+	cond : expr . error ')'  (65)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
 
-	error  shift 60
-	EQ  shift 61
-	N_EQ  shift 62
-	LT_OR_EQ  shift 63
-	GT_OR_EQ  shift 64
-	'>'  shift 65
-	'<'  shift 66
-	'-'  shift 67
-	'+'  shift 68
+	error  shift 59
+	EQ  shift 60
+	N_EQ  shift 61
+	LT_OR_EQ  shift 62
+	GT_OR_EQ  shift 63
+	'>'  shift 64
+	'<'  shift 65
+	'-'  shift 66
+	'+'  shift 67
 	.  error
 
-	comparator  goto 69
-	operador_expr  goto 70
+	comparator  goto 68
+	operador_expr  goto 69
 
 
 state 31
-	factor : prefix_var .  (124)
-
-	.  reduce 124
-
-
-state 32
-	cond : error_terminal .  (68)
-	expr : error_terminal .  (134)
-
-	error  reduce 134
-	EQ  reduce 134
-	N_EQ  reduce 134
-	LT_OR_EQ  reduce 134
-	GT_OR_EQ  reduce 134
-	'{'  reduce 68
-	')'  reduce 68
-	'>'  reduce 134
-	'<'  reduce 134
-	'-'  reduce 134
-	'+'  reduce 134
-
-
-state 33
-	if_stmt : IF cond . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (53)
-	if_stmt : IF cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (55)
-	if_stmt : IF cond . '{' l_exec_sent '}' ENDIF ';'  (61)
-	if_stmt : IF cond . ')' '{' l_exec_sent '}' ENDIF ';'  (63)
-
-	'{'  shift 71
-	')'  shift 72
-	.  error
-
-
-state 34
-	factor : int_const .  (121)
+	factor : prefix_var .  (121)
 
 	.  reduce 121
 
 
-state 35
-	factor : n_func_call .  (125)
+state 32
+	if_stmt : IF cond . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
+	if_stmt : IF cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (52)
+	if_stmt : IF cond . '{' l_exec_sent '}' ENDIF ';'  (58)
+	if_stmt : IF cond . ')' '{' l_exec_sent '}' ENDIF ';'  (60)
 
-	.  reduce 125
-
-
-state 36
-	factor : fl_const .  (122)
-
-	.  reduce 122
-
-
-state 37
-	term : factor .  (132)
-
-	.  reduce 132
-
-
-state 38
-	term : term . operador_term factor  (130)
-	term : term . operador_term error  (131)
-	expr : term .  (136)
-
-	'*'  shift 73
-	'/'  shift 74
-	error  reduce 136
-	EQ  reduce 136
-	N_EQ  reduce 136
-	LT_OR_EQ  reduce 136
-	GT_OR_EQ  reduce 136
-	ARROW  reduce 136
-	'{'  reduce 136
-	';'  reduce 136
-	')'  reduce 136
-	'>'  reduce 136
-	'<'  reduce 136
-	'-'  reduce 136
-	'+'  reduce 136
-
-	operador_term  goto 75
-
-
-state 39
-	print_stmt : PRINT '(' . expr ')' ';'  (100)
-	print_stmt : PRINT '(' . M_STRING ')' ';'  (101)
-	print_stmt : PRINT '(' . expr ')'  (102)
-	print_stmt : PRINT '(' . M_STRING ')'  (103)
-	print_stmt : PRINT '(' . ')' ';'  (104)
-
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	M_STRING  shift 76
-	ID  shift 27
-	')'  shift 77
-	'-'  shift 29
-	.  error
-
-	expr  goto 78
-	prefix_var  goto 31
-	error_terminal  goto 79
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 40
-	for_stmt : FOR ID . FROM int_const TO int_const '{' l_exec_sent '}'  (106)
-	for_stmt : FOR ID . FROM int_const TO int_const ')' '{' l_exec_sent '}'  (108)
-
-	FROM  shift 80
+	'{'  shift 70
+	')'  shift 71
 	.  error
 
 
-state 41
-	for_stmt : FOR '(' . ID FROM int_const TO int_const ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' . ID FROM int_const TO int_const '{' l_exec_sent '}'  (107)
-	for_stmt : FOR '(' . ID FROM int_const TO int_const ')' '{' '}'  (109)
-	for_stmt : FOR '(' . FROM int_const TO int_const ')' '{' l_exec_sent '}'  (110)
-	for_stmt : FOR '(' . ID int_const TO int_const ')' '{' l_exec_sent '}'  (111)
-	for_stmt : FOR '(' . ID FROM int_const int_const ')' '{' l_exec_sent '}'  (112)
-	for_stmt : FOR '(' . ID FROM TO int_const ')' '{' l_exec_sent '}'  (113)
-	for_stmt : FOR '(' . ID FROM int_const TO ')' '{' l_exec_sent '}'  (114)
-	for_stmt : FOR '(' . ID FROM TO ')' '{' l_exec_sent '}'  (115)
-
-	FROM  shift 81
-	ID  shift 82
-	.  error
-
-
-state 42
-	func_decl : INT_TYPE ID . '(' l_form_param ')' '{' func_body '}'  (14)
-	l_var : ID .  (77)
-
-	'('  shift 83
-	error  reduce 77
-	ID  reduce 77
-	';'  reduce 77
-	','  reduce 77
-
-
-state 43
-	func_decl : INT_TYPE '(' . l_form_param ')' '{' func_body '}'  (15)
-
-	LAMBDA  shift 84
-	INT_TYPE  shift 85
-	CVR  shift 86
-	ID  shift 87
-	.  error
-
-	l_form_param  goto 88
-	form_param  goto 89
-	def_param  goto 90
-	cvr_param  goto 91
-	lambda_param  goto 92
-
-
-state 44
-	var_decl : INT_TYPE l_var . ';'  (12)
-	var_decl : INT_TYPE l_var . error  (13)
-	l_var : l_var . ',' ID  (75)
-	l_var : l_var . ID  (76)
-
-	error  shift 93
-	ID  shift 51
-	';'  shift 94
-	','  shift 52
-	.  error
-
-
-state 45
-	assign_stmt : ID WA_ASSIGN . expr ';'  (43)
-	assign_stmt : ID WA_ASSIGN . error_terminal  (45)
-
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'-'  shift 29
-	.  error
-
-	expr  goto 95
-	prefix_var  goto 31
-	error_terminal  goto 96
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 46
-	func_call_stmt : ID '(' . l_real_param ')' ';'  (81)
-	func_call_stmt : ID '(' . l_real_param ')'  (82)
-
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'('  shift 97
-	'-'  shift 29
-	.  error
-
-	expr  goto 98
-	prefix_var  goto 31
-	error_terminal  goto 79
-	int_const  goto 34
-	l_real_param  goto 99
-	n_func_call  goto 35
-	real_param  goto 100
-	lambda_decl  goto 101
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 47
-	prefix_var : ID '.' . ID  (116)
-
-	ID  shift 102
-	.  error
-
-
-state 48
-	program : ID '{' l_sent . '}'  (1)
-	program : ID '{' l_sent .  (4)
-	l_sent : l_sent . sent  (6)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	INT_TYPE  shift 7
-	ID  shift 8
-	'}'  shift 103
-	$end  reduce 4
-
-	sent  goto 50
-	exec_sent  goto 12
-	decl_sent  goto 13
-	var_decl  goto 14
-	func_decl  goto 15
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-
-
-state 49
-	program : ID l_sent '}' .  (3)
-
-	.  reduce 3
-
-
-state 50
-	l_sent : l_sent sent .  (6)
-
-	.  reduce 6
-
-
-state 51
-	l_var : l_var ID .  (76)
-
-	.  reduce 76
-
-
-state 52
-	l_var : l_var ',' . ID  (75)
-
-	ID  shift 104
-	.  error
-
-
-state 53
-	m_assign_stmt : l_var '=' . l_const ';'  (48)
-	m_assign_stmt : l_var '=' . l_const  (49)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	l_const  goto 106
-	int_const  goto 107
-
-
-state 54
-	assign_stmt : prefix_var WA_ASSIGN . expr ';'  (44)
-	assign_stmt : prefix_var WA_ASSIGN . error_terminal  (46)
-
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'-'  shift 29
-	.  error
-
-	expr  goto 108
-	prefix_var  goto 31
-	error_terminal  goto 109
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 55
-	program : '{' l_sent '}' .  (2)
-
-	.  reduce 2
-
-
-state 56
-	n_func_call : ID '(' . l_real_param ')'  (83)
-
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'('  shift 97
-	'-'  shift 29
-	.  error
-
-	expr  goto 98
-	prefix_var  goto 31
-	error_terminal  goto 79
-	int_const  goto 34
-	l_real_param  goto 110
-	n_func_call  goto 35
-	real_param  goto 100
-	lambda_decl  goto 101
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 57
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ENDIF ';'  (51)
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond . ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ENDIF  (59)
-	if_stmt : IF '(' cond . ')' '{' '}' ELSE '{' '}' ENDIF ';'  (60)
-	if_stmt : IF '(' cond . '{' l_exec_sent '}' ENDIF ';'  (62)
-	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ';'  (64)
-	if_stmt : IF '(' cond . ')' '{' '}' ENDIF ';'  (65)
-
-	'{'  shift 111
-	')'  shift 112
-	.  error
-
-
-state 58
-	int_const : '-' INT_CONST .  (118)
+state 33
+	factor : int_const .  (118)
 
 	.  reduce 118
 
 
-state 59
-	fl_const : '-' FL_CONST .  (120)
+state 34
+	factor : n_func_call .  (122)
 
-	.  reduce 120
-
-
-state 60
-	error_terminal : expr error . ';'  (47)
-
-	';'  shift 113
-	.  error
+	.  reduce 122
 
 
-state 61
-	comparator : EQ .  (69)
+state 35
+	factor : fl_const .  (119)
 
-	.  reduce 69
-
-
-state 62
-	comparator : N_EQ .  (70)
-
-	.  reduce 70
+	.  reduce 119
 
 
-state 63
-	comparator : LT_OR_EQ .  (71)
-
-	.  reduce 71
-
-
-state 64
-	comparator : GT_OR_EQ .  (72)
-
-	.  reduce 72
-
-
-state 65
-	comparator : '>' .  (73)
-
-	.  reduce 73
-
-
-state 66
-	comparator : '<' .  (74)
-
-	.  reduce 74
-
-
-state 67
-	operador_expr : '-' .  (129)
+state 36
+	term : factor .  (129)
 
 	.  reduce 129
 
 
-state 68
-	operador_expr : '+' .  (128)
-
-	.  reduce 128
-
-
-state 69
-	cond : expr comparator . expr  (66)
-	cond : expr comparator . error ')'  (67)
-
-	error  shift 114
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'-'  shift 29
-	.  error
-
-	expr  goto 115
-	prefix_var  goto 31
-	error_terminal  goto 79
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 70
-	expr : expr operador_expr . term  (133)
-	expr : expr operador_expr . error  (135)
-
-	error  shift 116
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'-'  shift 29
-	.  error
-
-	prefix_var  goto 31
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 117
-
-
-state 71
-	if_stmt : IF cond '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (53)
-	if_stmt : IF cond '{' . l_exec_sent '}' ENDIF ';'  (61)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 119
-	prefix_var  goto 23
-
-
-state 72
-	if_stmt : IF cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (55)
-	if_stmt : IF cond ')' . '{' l_exec_sent '}' ENDIF ';'  (63)
-
-	'{'  shift 120
-	.  error
-
-
-state 73
-	operador_term : '*' .  (126)
-
-	.  reduce 126
-
-
-state 74
-	operador_term : '/' .  (127)
-
-	.  reduce 127
-
-
-state 75
-	term : term operador_term . factor  (130)
-	term : term operador_term . error  (131)
-
-	error  shift 121
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'-'  shift 29
-	.  error
-
-	prefix_var  goto 31
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 122
-
-
-state 76
-	print_stmt : PRINT '(' M_STRING . ')' ';'  (101)
-	print_stmt : PRINT '(' M_STRING . ')'  (103)
-
-	')'  shift 123
-	.  error
-
-
-state 77
-	print_stmt : PRINT '(' ')' . ';'  (104)
-
-	';'  shift 124
-	.  error
-
-
-state 78
-	error_terminal : expr . error ';'  (47)
-	print_stmt : PRINT '(' expr . ')' ';'  (100)
-	print_stmt : PRINT '(' expr . ')'  (102)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
-
-	error  shift 60
-	')'  shift 125
-	'-'  shift 67
-	'+'  shift 68
-	.  error
-
-	operador_expr  goto 70
-
-
-state 79
-	expr : error_terminal .  (134)
-
-	.  reduce 134
-
-
-state 80
-	for_stmt : FOR ID FROM . int_const TO int_const '{' l_exec_sent '}'  (106)
-	for_stmt : FOR ID FROM . int_const TO int_const ')' '{' l_exec_sent '}'  (108)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 126
-
-
-state 81
-	for_stmt : FOR '(' FROM . int_const TO int_const ')' '{' l_exec_sent '}'  (110)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 127
-
-
-state 82
-	for_stmt : FOR '(' ID . FROM int_const TO int_const ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID . FROM int_const TO int_const '{' l_exec_sent '}'  (107)
-	for_stmt : FOR '(' ID . FROM int_const TO int_const ')' '{' '}'  (109)
-	for_stmt : FOR '(' ID . int_const TO int_const ')' '{' l_exec_sent '}'  (111)
-	for_stmt : FOR '(' ID . FROM int_const int_const ')' '{' l_exec_sent '}'  (112)
-	for_stmt : FOR '(' ID . FROM TO int_const ')' '{' l_exec_sent '}'  (113)
-	for_stmt : FOR '(' ID . FROM int_const TO ')' '{' l_exec_sent '}'  (114)
-	for_stmt : FOR '(' ID . FROM TO ')' '{' l_exec_sent '}'  (115)
-
-	FROM  shift 128
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 129
-
-
-state 83
-	func_decl : INT_TYPE ID '(' . l_form_param ')' '{' func_body '}'  (14)
-
-	LAMBDA  shift 84
-	INT_TYPE  shift 85
-	CVR  shift 86
-	ID  shift 87
-	.  error
-
-	l_form_param  goto 130
-	form_param  goto 89
-	def_param  goto 90
-	cvr_param  goto 91
-	lambda_param  goto 92
-
-
-state 84
-	lambda_param : LAMBDA . ID  (25)
-	lambda_param : LAMBDA .  (26)
-
-	ID  shift 131
-	')'  reduce 26
-	','  reduce 26
-
-
-state 85
-	def_param : INT_TYPE . ID  (22)
-	def_param : INT_TYPE .  (23)
-
-	ID  shift 132
-	')'  reduce 23
-	','  reduce 23
-
-
-state 86
-	cvr_param : CVR . def_param  (24)
-
-	INT_TYPE  shift 85
-	.  error
-
-	def_param  goto 133
-
-
-state 87
-	form_param : ID .  (21)
-
-	.  reduce 21
-
-
-state 88
-	func_decl : INT_TYPE '(' l_form_param . ')' '{' func_body '}'  (15)
-	l_form_param : l_form_param . ',' form_param  (16)
-
-	')'  shift 134
-	','  shift 135
-	.  error
-
-
-state 89
-	l_form_param : form_param .  (17)
-
-	.  reduce 17
-
-
-state 90
-	form_param : def_param .  (18)
-
-	.  reduce 18
-
-
-state 91
-	form_param : cvr_param .  (19)
-
-	.  reduce 19
-
-
-state 92
-	form_param : lambda_param .  (20)
-
-	.  reduce 20
-
-
-state 93
-	var_decl : INT_TYPE l_var error .  (13)
-
-	.  reduce 13
-
-
-state 94
-	var_decl : INT_TYPE l_var ';' .  (12)
-
-	.  reduce 12
-
-
-state 95
-	assign_stmt : ID WA_ASSIGN expr . ';'  (43)
-	error_terminal : expr . error ';'  (47)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
-
-	error  shift 60
-	';'  shift 136
-	'-'  shift 67
-	'+'  shift 68
-	.  error
-
-	operador_expr  goto 70
-
-
-state 96
-	assign_stmt : ID WA_ASSIGN error_terminal .  (45)
-	expr : error_terminal .  (134)
-
-	$end  reduce 45
-	error  reduce 134
-	ARROW  reduce 45
-	IF  reduce 45
-	PRINT  reduce 45
-	RETURN  reduce 45
-	FOR  reduce 45
-	INT_TYPE  reduce 45
-	ID  reduce 45
-	'}'  reduce 45
-	';'  reduce 134
-	'-'  reduce 134
-	'+'  reduce 134
-
-
-state 97
-	lambda_decl : '(' . def_param ')' '{' l_exec_sent '}'  (90)
-	lambda_decl : '(' . def_param ')' '{' l_exec_sent  (91)
-	lambda_decl : '(' . def_param ')' l_exec_sent '}'  (92)
-	lambda_decl : '(' . def_param ')' l_exec_sent  (93)
-
-	INT_TYPE  shift 85
-	.  error
-
-	def_param  goto 137
-
-
-state 98
-	error_terminal : expr . error ';'  (47)
-	real_param : expr . ARROW ID  (86)
-	real_param : expr . ARROW  (88)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
-
-	error  shift 60
-	ARROW  shift 138
-	'-'  shift 67
-	'+'  shift 68
-	.  error
-
-	operador_expr  goto 70
-
-
-state 99
-	func_call_stmt : ID '(' l_real_param . ')' ';'  (81)
-	func_call_stmt : ID '(' l_real_param . ')'  (82)
-	l_real_param : l_real_param . ',' real_param  (84)
-
-	')'  shift 139
-	','  shift 140
-	.  error
-
-
-state 100
-	l_real_param : real_param .  (85)
-
-	.  reduce 85
-
-
-state 101
-	real_param : lambda_decl . ARROW ID  (87)
-	real_param : lambda_decl . ARROW  (89)
-
-	ARROW  shift 141
-	.  error
-
-
-state 102
-	prefix_var : ID '.' ID .  (116)
-
-	.  reduce 116
-
-
-state 103
-	program : ID '{' l_sent '}' .  (1)
-
-	.  reduce 1
-
-
-state 104
-	l_var : l_var ',' ID .  (75)
-
-	.  reduce 75
-
-
-state 105
-	int_const : '-' . INT_CONST  (118)
-
-	INT_CONST  shift 58
-	.  error
-
-
-state 106
-	m_assign_stmt : l_var '=' l_const . ';'  (48)
-	m_assign_stmt : l_var '=' l_const .  (49)
-	l_const : l_const . ',' int_const  (78)
-	l_const : l_const . int_const  (79)
-
-	INT_CONST  shift 25
-	';'  shift 142
-	','  shift 143
-	'-'  shift 105
-	$end  reduce 49
-	ARROW  reduce 49
-	IF  reduce 49
-	PRINT  reduce 49
-	RETURN  reduce 49
-	FOR  reduce 49
-	INT_TYPE  reduce 49
-	ID  reduce 49
-	'}'  reduce 49
-
-	int_const  goto 144
-
-
-state 107
-	l_const : int_const .  (80)
-
-	.  reduce 80
-
-
-state 108
-	assign_stmt : prefix_var WA_ASSIGN expr . ';'  (44)
-	error_terminal : expr . error ';'  (47)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
-
-	error  shift 60
-	';'  shift 145
-	'-'  shift 67
-	'+'  shift 68
-	.  error
-
-	operador_expr  goto 70
-
-
-state 109
-	assign_stmt : prefix_var WA_ASSIGN error_terminal .  (46)
-	expr : error_terminal .  (134)
-
-	$end  reduce 46
-	error  reduce 134
-	ARROW  reduce 46
-	IF  reduce 46
-	PRINT  reduce 46
-	RETURN  reduce 46
-	FOR  reduce 46
-	INT_TYPE  reduce 46
-	ID  reduce 46
-	'}'  reduce 46
-	';'  reduce 134
-	'-'  reduce 134
-	'+'  reduce 134
-
-
-state 110
-	n_func_call : ID '(' l_real_param . ')'  (83)
-	l_real_param : l_real_param . ',' real_param  (84)
-
-	')'  shift 146
-	','  shift 140
-	.  error
-
-
-state 111
-	if_stmt : IF '(' cond '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
-	if_stmt : IF '(' cond '{' . l_exec_sent '}' ENDIF ';'  (62)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 147
-	prefix_var  goto 23
-
-
-state 112
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ENDIF ';'  (51)
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond ')' . '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ENDIF  (59)
-	if_stmt : IF '(' cond ')' . '{' '}' ELSE '{' '}' ENDIF ';'  (60)
-	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ';'  (64)
-	if_stmt : IF '(' cond ')' . '{' '}' ENDIF ';'  (65)
-
-	'{'  shift 148
-	.  error
-
-
-state 113
-	error_terminal : expr error ';' .  (47)
-
-	.  reduce 47
-
-
-state 114
-	cond : expr comparator error . ')'  (67)
-
-	')'  shift 149
-	.  error
-
-
-state 115
-	error_terminal : expr . error ';'  (47)
-	cond : expr comparator expr .  (66)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
-
-	error  shift 60
-	'-'  shift 67
-	'+'  shift 68
-	'{'  reduce 66
-	')'  reduce 66
-
-	operador_expr  goto 70
-
-
-state 116
-	expr : expr operador_expr error .  (135)
-
-	.  reduce 135
-
-
-state 117
-	term : term . operador_term factor  (130)
-	term : term . operador_term error  (131)
-	expr : expr operador_expr term .  (133)
-
-	'*'  shift 73
-	'/'  shift 74
+state 37
+	term : term . operador_term factor  (127)
+	term : term . operador_term error  (128)
+	expr : term .  (133)
+
+	'*'  shift 72
+	'/'  shift 73
 	error  reduce 133
 	EQ  reduce 133
 	N_EQ  reduce 133
@@ -1578,28 +665,877 @@ state 117
 	'-'  reduce 133
 	'+'  reduce 133
 
-	operador_term  goto 75
+	operador_term  goto 74
 
 
-state 118
+state 38
+	print_stmt : PRINT '(' . expr ')' ';'  (97)
+	print_stmt : PRINT '(' . M_STRING ')' ';'  (98)
+	print_stmt : PRINT '(' . expr ')'  (99)
+	print_stmt : PRINT '(' . M_STRING ')'  (100)
+	print_stmt : PRINT '(' . ')' ';'  (101)
+
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	M_STRING  shift 75
+	ID  shift 27
+	')'  shift 76
+	'-'  shift 29
+	.  error
+
+	expr  goto 77
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 39
+	for_stmt : FOR ID . FROM int_const TO int_const '{' l_exec_sent '}'  (103)
+	for_stmt : FOR ID . FROM int_const TO int_const ')' '{' l_exec_sent '}'  (105)
+
+	FROM  shift 78
+	.  error
+
+
+state 40
+	for_stmt : FOR '(' . ID FROM int_const TO int_const ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' . ID FROM int_const TO int_const '{' l_exec_sent '}'  (104)
+	for_stmt : FOR '(' . ID FROM int_const TO int_const ')' '{' '}'  (106)
+	for_stmt : FOR '(' . FROM int_const TO int_const ')' '{' l_exec_sent '}'  (107)
+	for_stmt : FOR '(' . ID int_const TO int_const ')' '{' l_exec_sent '}'  (108)
+	for_stmt : FOR '(' . ID FROM int_const int_const ')' '{' l_exec_sent '}'  (109)
+	for_stmt : FOR '(' . ID FROM TO int_const ')' '{' l_exec_sent '}'  (110)
+	for_stmt : FOR '(' . ID FROM int_const TO ')' '{' l_exec_sent '}'  (111)
+	for_stmt : FOR '(' . ID FROM TO ')' '{' l_exec_sent '}'  (112)
+
+	FROM  shift 79
+	ID  shift 80
+	.  error
+
+
+state 41
+	func_decl : INT_TYPE ID . '(' l_form_param ')' '{' func_body '}'  (14)
+	l_var : ID .  (74)
+
+	'('  shift 81
+	error  reduce 74
+	ID  reduce 74
+	';'  reduce 74
+	','  reduce 74
+
+
+state 42
+	func_decl : INT_TYPE '(' . l_form_param ')' '{' func_body '}'  (15)
+
+	LAMBDA  shift 82
+	INT_TYPE  shift 83
+	CVR  shift 84
+	ID  shift 85
+	.  error
+
+	l_form_param  goto 86
+	form_param  goto 87
+	def_param  goto 88
+	cvr_param  goto 89
+	lambda_param  goto 90
+
+
+state 43
+	var_decl : INT_TYPE l_var . ';'  (12)
+	var_decl : INT_TYPE l_var . error  (13)
+	l_var : l_var . ',' ID  (72)
+	l_var : l_var . ID  (73)
+
+	error  shift 91
+	ID  shift 50
+	';'  shift 92
+	','  shift 51
+	.  error
+
+
+state 44
+	assign_stmt : ID WA_ASSIGN . expr ';'  (43)
+
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'-'  shift 29
+	.  error
+
+	expr  goto 93
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 45
+	func_call_stmt : ID '(' . l_real_param ')' ';'  (78)
+	func_call_stmt : ID '(' . l_real_param ')'  (79)
+
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'('  shift 94
+	'-'  shift 29
+	.  error
+
+	expr  goto 95
+	prefix_var  goto 31
+	int_const  goto 33
+	l_real_param  goto 96
+	n_func_call  goto 34
+	real_param  goto 97
+	lambda_decl  goto 98
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 46
+	prefix_var : ID '.' . ID  (113)
+
+	ID  shift 99
+	.  error
+
+
+state 47
+	program : ID '{' l_sent . '}'  (1)
+	program : ID '{' l_sent .  (4)
+	l_sent : l_sent . sent  (6)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	INT_TYPE  shift 7
+	ID  shift 8
+	'}'  shift 100
+	$end  reduce 4
+
+	sent  goto 49
+	exec_sent  goto 12
+	decl_sent  goto 13
+	var_decl  goto 14
+	func_decl  goto 15
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+
+
+state 48
+	program : ID l_sent '}' .  (3)
+
+	.  reduce 3
+
+
+state 49
+	l_sent : l_sent sent .  (6)
+
+	.  reduce 6
+
+
+state 50
+	l_var : l_var ID .  (73)
+
+	.  reduce 73
+
+
+state 51
+	l_var : l_var ',' . ID  (72)
+
+	ID  shift 101
+	.  error
+
+
+state 52
+	m_assign_stmt : l_var '=' . l_const ';'  (45)
+	m_assign_stmt : l_var '=' . l_const  (46)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	l_const  goto 103
+	int_const  goto 104
+
+
+state 53
+	assign_stmt : prefix_var WA_ASSIGN . expr ';'  (44)
+
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'-'  shift 29
+	.  error
+
+	expr  goto 105
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 54
+	program : '{' l_sent '}' .  (2)
+
+	.  reduce 2
+
+
+state 55
+	n_func_call : ID '(' . l_real_param ')'  (80)
+
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'('  shift 94
+	'-'  shift 29
+	.  error
+
+	expr  goto 95
+	prefix_var  goto 31
+	int_const  goto 33
+	l_real_param  goto 106
+	n_func_call  goto 34
+	real_param  goto 97
+	lambda_decl  goto 98
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 56
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ENDIF ';'  (48)
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (51)
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond . ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ENDIF  (56)
+	if_stmt : IF '(' cond . ')' '{' '}' ELSE '{' '}' ENDIF ';'  (57)
+	if_stmt : IF '(' cond . '{' l_exec_sent '}' ENDIF ';'  (59)
+	if_stmt : IF '(' cond . ')' '{' l_exec_sent '}' ';'  (61)
+	if_stmt : IF '(' cond . ')' '{' '}' ENDIF ';'  (62)
+
+	'{'  shift 107
+	')'  shift 108
+	.  error
+
+
+state 57
+	int_const : '-' INT_CONST .  (115)
+
+	.  reduce 115
+
+
+state 58
+	fl_const : '-' FL_CONST .  (117)
+
+	.  reduce 117
+
+
+state 59
+	cond : expr error . ')'  (65)
+	expr : expr error . ')'  (131)
+
+	')'  shift 109
+	.  error
+
+
+state 60
+	comparator : EQ .  (66)
+
+	.  reduce 66
+
+
+state 61
+	comparator : N_EQ .  (67)
+
+	.  reduce 67
+
+
+state 62
+	comparator : LT_OR_EQ .  (68)
+
+	.  reduce 68
+
+
+state 63
+	comparator : GT_OR_EQ .  (69)
+
+	.  reduce 69
+
+
+state 64
+	comparator : '>' .  (70)
+
+	.  reduce 70
+
+
+state 65
+	comparator : '<' .  (71)
+
+	.  reduce 71
+
+
+state 66
+	operador_expr : '-' .  (126)
+
+	.  reduce 126
+
+
+state 67
+	operador_expr : '+' .  (125)
+
+	.  reduce 125
+
+
+state 68
+	cond : expr comparator . expr  (63)
+	cond : expr comparator . error ')'  (64)
+
+	error  shift 110
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'-'  shift 29
+	.  error
+
+	expr  goto 111
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 69
+	expr : expr operador_expr . term  (130)
+	expr : expr operador_expr . error  (132)
+
+	error  shift 112
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'-'  shift 29
+	.  error
+
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 113
+
+
+state 70
+	if_stmt : IF cond '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
+	if_stmt : IF cond '{' . l_exec_sent '}' ENDIF ';'  (58)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 115
+	prefix_var  goto 23
+
+
+state 71
+	if_stmt : IF cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (52)
+	if_stmt : IF cond ')' . '{' l_exec_sent '}' ENDIF ';'  (60)
+
+	'{'  shift 116
+	.  error
+
+
+state 72
+	operador_term : '*' .  (123)
+
+	.  reduce 123
+
+
+state 73
+	operador_term : '/' .  (124)
+
+	.  reduce 124
+
+
+state 74
+	term : term operador_term . factor  (127)
+	term : term operador_term . error  (128)
+
+	error  shift 117
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'-'  shift 29
+	.  error
+
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 118
+
+
+state 75
+	print_stmt : PRINT '(' M_STRING . ')' ';'  (98)
+	print_stmt : PRINT '(' M_STRING . ')'  (100)
+
+	')'  shift 119
+	.  error
+
+
+state 76
+	print_stmt : PRINT '(' ')' . ';'  (101)
+
+	';'  shift 120
+	.  error
+
+
+state 77
+	print_stmt : PRINT '(' expr . ')' ';'  (97)
+	print_stmt : PRINT '(' expr . ')'  (99)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
+
+	error  shift 121
+	')'  shift 122
+	'-'  shift 66
+	'+'  shift 67
+	.  error
+
+	operador_expr  goto 69
+
+
+state 78
+	for_stmt : FOR ID FROM . int_const TO int_const '{' l_exec_sent '}'  (103)
+	for_stmt : FOR ID FROM . int_const TO int_const ')' '{' l_exec_sent '}'  (105)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 123
+
+
+state 79
+	for_stmt : FOR '(' FROM . int_const TO int_const ')' '{' l_exec_sent '}'  (107)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 124
+
+
+state 80
+	for_stmt : FOR '(' ID . FROM int_const TO int_const ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID . FROM int_const TO int_const '{' l_exec_sent '}'  (104)
+	for_stmt : FOR '(' ID . FROM int_const TO int_const ')' '{' '}'  (106)
+	for_stmt : FOR '(' ID . int_const TO int_const ')' '{' l_exec_sent '}'  (108)
+	for_stmt : FOR '(' ID . FROM int_const int_const ')' '{' l_exec_sent '}'  (109)
+	for_stmt : FOR '(' ID . FROM TO int_const ')' '{' l_exec_sent '}'  (110)
+	for_stmt : FOR '(' ID . FROM int_const TO ')' '{' l_exec_sent '}'  (111)
+	for_stmt : FOR '(' ID . FROM TO ')' '{' l_exec_sent '}'  (112)
+
+	FROM  shift 125
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 126
+
+
+state 81
+	func_decl : INT_TYPE ID '(' . l_form_param ')' '{' func_body '}'  (14)
+
+	LAMBDA  shift 82
+	INT_TYPE  shift 83
+	CVR  shift 84
+	ID  shift 85
+	.  error
+
+	l_form_param  goto 127
+	form_param  goto 87
+	def_param  goto 88
+	cvr_param  goto 89
+	lambda_param  goto 90
+
+
+state 82
+	lambda_param : LAMBDA . ID  (25)
+	lambda_param : LAMBDA .  (26)
+
+	ID  shift 128
+	')'  reduce 26
+	','  reduce 26
+
+
+state 83
+	def_param : INT_TYPE . ID  (22)
+	def_param : INT_TYPE .  (23)
+
+	ID  shift 129
+	')'  reduce 23
+	','  reduce 23
+
+
+state 84
+	cvr_param : CVR . def_param  (24)
+
+	INT_TYPE  shift 83
+	.  error
+
+	def_param  goto 130
+
+
+state 85
+	form_param : ID .  (21)
+
+	.  reduce 21
+
+
+state 86
+	func_decl : INT_TYPE '(' l_form_param . ')' '{' func_body '}'  (15)
+	l_form_param : l_form_param . ',' form_param  (16)
+
+	')'  shift 131
+	','  shift 132
+	.  error
+
+
+state 87
+	l_form_param : form_param .  (17)
+
+	.  reduce 17
+
+
+state 88
+	form_param : def_param .  (18)
+
+	.  reduce 18
+
+
+state 89
+	form_param : cvr_param .  (19)
+
+	.  reduce 19
+
+
+state 90
+	form_param : lambda_param .  (20)
+
+	.  reduce 20
+
+
+state 91
+	var_decl : INT_TYPE l_var error .  (13)
+
+	.  reduce 13
+
+
+state 92
+	var_decl : INT_TYPE l_var ';' .  (12)
+
+	.  reduce 12
+
+
+state 93
+	assign_stmt : ID WA_ASSIGN expr . ';'  (43)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
+
+	error  shift 121
+	';'  shift 133
+	'-'  shift 66
+	'+'  shift 67
+	.  error
+
+	operador_expr  goto 69
+
+
+state 94
+	lambda_decl : '(' . def_param ')' '{' l_exec_sent '}'  (87)
+	lambda_decl : '(' . def_param ')' '{' l_exec_sent  (88)
+	lambda_decl : '(' . def_param ')' l_exec_sent '}'  (89)
+	lambda_decl : '(' . def_param ')' l_exec_sent  (90)
+
+	INT_TYPE  shift 83
+	.  error
+
+	def_param  goto 134
+
+
+state 95
+	real_param : expr . ARROW ID  (83)
+	real_param : expr . ARROW  (85)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
+
+	error  shift 121
+	ARROW  shift 135
+	'-'  shift 66
+	'+'  shift 67
+	.  error
+
+	operador_expr  goto 69
+
+
+state 96
+	func_call_stmt : ID '(' l_real_param . ')' ';'  (78)
+	func_call_stmt : ID '(' l_real_param . ')'  (79)
+	l_real_param : l_real_param . ',' real_param  (81)
+
+	')'  shift 136
+	','  shift 137
+	.  error
+
+
+state 97
+	l_real_param : real_param .  (82)
+
+	.  reduce 82
+
+
+state 98
+	real_param : lambda_decl . ARROW ID  (84)
+	real_param : lambda_decl . ARROW  (86)
+
+	ARROW  shift 138
+	.  error
+
+
+state 99
+	prefix_var : ID '.' ID .  (113)
+
+	.  reduce 113
+
+
+state 100
+	program : ID '{' l_sent '}' .  (1)
+
+	.  reduce 1
+
+
+state 101
+	l_var : l_var ',' ID .  (72)
+
+	.  reduce 72
+
+
+state 102
+	int_const : '-' . INT_CONST  (115)
+
+	INT_CONST  shift 57
+	.  error
+
+
+state 103
+	m_assign_stmt : l_var '=' l_const . ';'  (45)
+	m_assign_stmt : l_var '=' l_const .  (46)
+	l_const : l_const . ',' int_const  (75)
+	l_const : l_const . int_const  (76)
+
+	INT_CONST  shift 25
+	';'  shift 139
+	','  shift 140
+	'-'  shift 102
+	$end  reduce 46
+	ARROW  reduce 46
+	IF  reduce 46
+	PRINT  reduce 46
+	RETURN  reduce 46
+	FOR  reduce 46
+	INT_TYPE  reduce 46
+	ID  reduce 46
+	'}'  reduce 46
+
+	int_const  goto 141
+
+
+state 104
+	l_const : int_const .  (77)
+
+	.  reduce 77
+
+
+state 105
+	assign_stmt : prefix_var WA_ASSIGN expr . ';'  (44)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
+
+	error  shift 121
+	';'  shift 142
+	'-'  shift 66
+	'+'  shift 67
+	.  error
+
+	operador_expr  goto 69
+
+
+state 106
+	n_func_call : ID '(' l_real_param . ')'  (80)
+	l_real_param : l_real_param . ',' real_param  (81)
+
+	')'  shift 143
+	','  shift 137
+	.  error
+
+
+state 107
+	if_stmt : IF '(' cond '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (51)
+	if_stmt : IF '(' cond '{' . l_exec_sent '}' ENDIF ';'  (59)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 144
+	prefix_var  goto 23
+
+
+state 108
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ENDIF ';'  (48)
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond ')' . '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ENDIF  (56)
+	if_stmt : IF '(' cond ')' . '{' '}' ELSE '{' '}' ENDIF ';'  (57)
+	if_stmt : IF '(' cond ')' . '{' l_exec_sent '}' ';'  (61)
+	if_stmt : IF '(' cond ')' . '{' '}' ENDIF ';'  (62)
+
+	'{'  shift 145
+	.  error
+
+
+state 109
+	cond : expr error ')' .  (65)
+	expr : expr error ')' .  (131)
+
+	error  reduce 131
+	EQ  reduce 131
+	N_EQ  reduce 131
+	LT_OR_EQ  reduce 131
+	GT_OR_EQ  reduce 131
+	'{'  reduce 65
+	')'  reduce 65
+	'>'  reduce 131
+	'<'  reduce 131
+	'-'  reduce 131
+	'+'  reduce 131
+
+
+state 110
+	cond : expr comparator error . ')'  (64)
+
+	')'  shift 146
+	.  error
+
+
+state 111
+	cond : expr comparator expr .  (63)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
+
+	error  shift 121
+	'-'  shift 66
+	'+'  shift 67
+	'{'  reduce 63
+	')'  reduce 63
+
+	operador_expr  goto 69
+
+
+state 112
+	expr : expr operador_expr error .  (132)
+
+	.  reduce 132
+
+
+state 113
+	term : term . operador_term factor  (127)
+	term : term . operador_term error  (128)
+	expr : expr operador_expr term .  (130)
+
+	'*'  shift 72
+	'/'  shift 73
+	error  reduce 130
+	EQ  reduce 130
+	N_EQ  reduce 130
+	LT_OR_EQ  reduce 130
+	GT_OR_EQ  reduce 130
+	ARROW  reduce 130
+	'{'  reduce 130
+	';'  reduce 130
+	')'  reduce 130
+	'>'  reduce 130
+	'<'  reduce 130
+	'-'  reduce 130
+	'+'  reduce 130
+
+	operador_term  goto 74
+
+
+state 114
 	l_exec_sent : exec_sent .  (42)
 
 	.  reduce 42
 
 
-state 119
+state 115
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF cond '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (53)
-	if_stmt : IF cond '{' l_exec_sent . '}' ENDIF ';'  (61)
+	if_stmt : IF cond '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
+	if_stmt : IF cond '{' l_exec_sent . '}' ENDIF ';'  (58)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 150
+	'}'  shift 147
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -1608,808 +1544,819 @@ state 119
 	func_call_stmt  goto 21
 	print_stmt  goto 22
 	prefix_var  goto 23
+
+
+state 116
+	if_stmt : IF cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (52)
+	if_stmt : IF cond ')' '{' . l_exec_sent '}' ENDIF ';'  (60)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 149
+	prefix_var  goto 23
+
+
+state 117
+	term : term operador_term error .  (128)
+
+	.  reduce 128
+
+
+state 118
+	term : term operador_term factor .  (127)
+
+	.  reduce 127
+
+
+state 119
+	print_stmt : PRINT '(' M_STRING ')' . ';'  (98)
+	print_stmt : PRINT '(' M_STRING ')' .  (100)
+
+	';'  shift 150
+	$end  reduce 100
+	ARROW  reduce 100
+	IF  reduce 100
+	PRINT  reduce 100
+	RETURN  reduce 100
+	FOR  reduce 100
+	INT_TYPE  reduce 100
+	ID  reduce 100
+	'}'  reduce 100
 
 
 state 120
-	if_stmt : IF cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (55)
-	if_stmt : IF cond ')' '{' . l_exec_sent '}' ENDIF ';'  (63)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 152
-	prefix_var  goto 23
-
-
-state 121
-	term : term operador_term error .  (131)
-
-	.  reduce 131
-
-
-state 122
-	term : term operador_term factor .  (130)
-
-	.  reduce 130
-
-
-state 123
-	print_stmt : PRINT '(' M_STRING ')' . ';'  (101)
-	print_stmt : PRINT '(' M_STRING ')' .  (103)
-
-	';'  shift 153
-	$end  reduce 103
-	ARROW  reduce 103
-	IF  reduce 103
-	PRINT  reduce 103
-	RETURN  reduce 103
-	FOR  reduce 103
-	INT_TYPE  reduce 103
-	ID  reduce 103
-	'}'  reduce 103
-
-
-state 124
-	print_stmt : PRINT '(' ')' ';' .  (104)
-
-	.  reduce 104
-
-
-state 125
-	print_stmt : PRINT '(' expr ')' . ';'  (100)
-	print_stmt : PRINT '(' expr ')' .  (102)
-
-	';'  shift 154
-	$end  reduce 102
-	ARROW  reduce 102
-	IF  reduce 102
-	PRINT  reduce 102
-	RETURN  reduce 102
-	FOR  reduce 102
-	INT_TYPE  reduce 102
-	ID  reduce 102
-	'}'  reduce 102
-
-
-state 126
-	for_stmt : FOR ID FROM int_const . TO int_const '{' l_exec_sent '}'  (106)
-	for_stmt : FOR ID FROM int_const . TO int_const ')' '{' l_exec_sent '}'  (108)
-
-	TO  shift 155
-	.  error
-
-
-state 127
-	for_stmt : FOR '(' FROM int_const . TO int_const ')' '{' l_exec_sent '}'  (110)
-
-	TO  shift 156
-	.  error
-
-
-state 128
-	for_stmt : FOR '(' ID FROM . int_const TO int_const ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID FROM . int_const TO int_const '{' l_exec_sent '}'  (107)
-	for_stmt : FOR '(' ID FROM . int_const TO int_const ')' '{' '}'  (109)
-	for_stmt : FOR '(' ID FROM . int_const int_const ')' '{' l_exec_sent '}'  (112)
-	for_stmt : FOR '(' ID FROM . TO int_const ')' '{' l_exec_sent '}'  (113)
-	for_stmt : FOR '(' ID FROM . int_const TO ')' '{' l_exec_sent '}'  (114)
-	for_stmt : FOR '(' ID FROM . TO ')' '{' l_exec_sent '}'  (115)
-
-	TO  shift 157
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 158
-
-
-state 129
-	for_stmt : FOR '(' ID int_const . TO int_const ')' '{' l_exec_sent '}'  (111)
-
-	TO  shift 159
-	.  error
-
-
-state 130
-	func_decl : INT_TYPE ID '(' l_form_param . ')' '{' func_body '}'  (14)
-	l_form_param : l_form_param . ',' form_param  (16)
-
-	')'  shift 160
-	','  shift 135
-	.  error
-
-
-state 131
-	lambda_param : LAMBDA ID .  (25)
-
-	.  reduce 25
-
-
-state 132
-	def_param : INT_TYPE ID .  (22)
-
-	.  reduce 22
-
-
-state 133
-	cvr_param : CVR def_param .  (24)
-
-	.  reduce 24
-
-
-state 134
-	func_decl : INT_TYPE '(' l_form_param ')' . '{' func_body '}'  (15)
-
-	'{'  shift 161
-	.  error
-
-
-state 135
-	l_form_param : l_form_param ',' . form_param  (16)
-
-	LAMBDA  shift 84
-	INT_TYPE  shift 85
-	CVR  shift 86
-	ID  shift 87
-	.  error
-
-	form_param  goto 162
-	def_param  goto 90
-	cvr_param  goto 91
-	lambda_param  goto 92
-
-
-state 136
-	assign_stmt : ID WA_ASSIGN expr ';' .  (43)
-
-	.  reduce 43
-
-
-state 137
-	lambda_decl : '(' def_param . ')' '{' l_exec_sent '}'  (90)
-	lambda_decl : '(' def_param . ')' '{' l_exec_sent  (91)
-	lambda_decl : '(' def_param . ')' l_exec_sent '}'  (92)
-	lambda_decl : '(' def_param . ')' l_exec_sent  (93)
-
-	')'  shift 163
-	.  error
-
-
-state 138
-	real_param : expr ARROW . ID  (86)
-	real_param : expr ARROW .  (88)
-
-	ID  shift 164
-	')'  reduce 88
-	','  reduce 88
-
-
-state 139
-	func_call_stmt : ID '(' l_real_param ')' . ';'  (81)
-	func_call_stmt : ID '(' l_real_param ')' .  (82)
-
-	';'  shift 165
-	$end  reduce 82
-	ARROW  reduce 82
-	IF  reduce 82
-	PRINT  reduce 82
-	RETURN  reduce 82
-	FOR  reduce 82
-	INT_TYPE  reduce 82
-	ID  reduce 82
-	'}'  reduce 82
-
-
-state 140
-	l_real_param : l_real_param ',' . real_param  (84)
-
-	INT_CONST  shift 25
-	FL_CONST  shift 26
-	ID  shift 27
-	'('  shift 97
-	'-'  shift 29
-	.  error
-
-	expr  goto 98
-	prefix_var  goto 31
-	error_terminal  goto 79
-	int_const  goto 34
-	n_func_call  goto 35
-	real_param  goto 166
-	lambda_decl  goto 101
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
-
-
-state 141
-	real_param : lambda_decl ARROW . ID  (87)
-	real_param : lambda_decl ARROW .  (89)
-
-	ID  shift 167
-	')'  reduce 89
-	','  reduce 89
-
-
-state 142
-	m_assign_stmt : l_var '=' l_const ';' .  (48)
-
-	.  reduce 48
-
-
-state 143
-	l_const : l_const ',' . int_const  (78)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 168
-
-
-state 144
-	l_const : l_const int_const .  (79)
-
-	.  reduce 79
-
-
-state 145
-	assign_stmt : prefix_var WA_ASSIGN expr ';' .  (44)
-
-	.  reduce 44
-
-
-state 146
-	n_func_call : ID '(' l_real_param ')' .  (83)
-
-	.  reduce 83
-
-
-state 147
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF '(' cond '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
-	if_stmt : IF '(' cond '{' l_exec_sent . '}' ENDIF ';'  (62)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 169
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-
-
-state 148
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ENDIF ';'  (51)
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond ')' '{' . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ENDIF  (59)
-	if_stmt : IF '(' cond ')' '{' . '}' ELSE '{' '}' ENDIF ';'  (60)
-	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ';'  (64)
-	if_stmt : IF '(' cond ')' '{' . '}' ENDIF ';'  (65)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 170
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 171
-	prefix_var  goto 23
-
-
-state 149
-	cond : expr comparator error ')' .  (67)
-
-	.  reduce 67
-
-
-state 150
-	if_stmt : IF cond '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (53)
-	if_stmt : IF cond '{' l_exec_sent '}' . ENDIF ';'  (61)
-
-	ELSE  shift 172
-	ENDIF  shift 173
-	.  error
-
-
-state 151
-	l_exec_sent : l_exec_sent exec_sent .  (41)
-
-	.  reduce 41
-
-
-state 152
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (55)
-	if_stmt : IF cond ')' '{' l_exec_sent . '}' ENDIF ';'  (63)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 174
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-
-
-state 153
-	print_stmt : PRINT '(' M_STRING ')' ';' .  (101)
+	print_stmt : PRINT '(' ')' ';' .  (101)
 
 	.  reduce 101
 
 
-state 154
-	print_stmt : PRINT '(' expr ')' ';' .  (100)
+state 121
+	expr : expr error . ')'  (131)
 
-	.  reduce 100
-
-
-state 155
-	for_stmt : FOR ID FROM int_const TO . int_const '{' l_exec_sent '}'  (106)
-	for_stmt : FOR ID FROM int_const TO . int_const ')' '{' l_exec_sent '}'  (108)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 175
-
-
-state 156
-	for_stmt : FOR '(' FROM int_const TO . int_const ')' '{' l_exec_sent '}'  (110)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 176
-
-
-state 157
-	for_stmt : FOR '(' ID FROM TO . int_const ')' '{' l_exec_sent '}'  (113)
-	for_stmt : FOR '(' ID FROM TO . ')' '{' l_exec_sent '}'  (115)
-
-	INT_CONST  shift 25
-	')'  shift 177
-	'-'  shift 105
-	.  error
-
-	int_const  goto 178
-
-
-state 158
-	for_stmt : FOR '(' ID FROM int_const . TO int_const ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID FROM int_const . TO int_const '{' l_exec_sent '}'  (107)
-	for_stmt : FOR '(' ID FROM int_const . TO int_const ')' '{' '}'  (109)
-	for_stmt : FOR '(' ID FROM int_const . int_const ')' '{' l_exec_sent '}'  (112)
-	for_stmt : FOR '(' ID FROM int_const . TO ')' '{' l_exec_sent '}'  (114)
-
-	TO  shift 179
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 180
-
-
-state 159
-	for_stmt : FOR '(' ID int_const TO . int_const ')' '{' l_exec_sent '}'  (111)
-
-	INT_CONST  shift 25
-	'-'  shift 105
-	.  error
-
-	int_const  goto 181
-
-
-state 160
-	func_decl : INT_TYPE ID '(' l_form_param ')' . '{' func_body '}'  (14)
-
-	'{'  shift 182
+	')'  shift 151
 	.  error
 
 
-state 161
-	func_decl : INT_TYPE '(' l_form_param ')' '{' . func_body '}'  (15)
-
-	IF  shift 4
-	PRINT  shift 5
-	RETURN  shift 183
-	FOR  shift 6
-	INT_TYPE  shift 7
-	ID  shift 184
-	.  error
-
-	sent  goto 185
-	exec_sent  goto 12
-	decl_sent  goto 13
-	var_decl  goto 14
-	func_decl  goto 15
-	l_var  goto 16
-	func_body  goto 186
-	l_sent_func  goto 187
-	ret_sent  goto 188
-	func_sent  goto 189
-	lambda_stmt  goto 190
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-	lamb_func_call  goto 191
-
-
-state 162
-	l_form_param : l_form_param ',' form_param .  (16)
-
-	.  reduce 16
-
-
-state 163
-	lambda_decl : '(' def_param ')' . '{' l_exec_sent '}'  (90)
-	lambda_decl : '(' def_param ')' . '{' l_exec_sent  (91)
-	lambda_decl : '(' def_param ')' . l_exec_sent '}'  (92)
-	lambda_decl : '(' def_param ')' . l_exec_sent  (93)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'{'  shift 192
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 193
-	prefix_var  goto 23
-
-
-state 164
-	real_param : expr ARROW ID .  (86)
-
-	.  reduce 86
-
-
-state 165
-	func_call_stmt : ID '(' l_real_param ')' ';' .  (81)
-
-	.  reduce 81
-
-
-state 166
-	l_real_param : l_real_param ',' real_param .  (84)
-
-	.  reduce 84
-
-
-state 167
-	real_param : lambda_decl ARROW ID .  (87)
-
-	.  reduce 87
-
-
-state 168
-	l_const : l_const ',' int_const .  (78)
-
-	.  reduce 78
-
-
-state 169
-	if_stmt : IF '(' cond '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
-	if_stmt : IF '(' cond '{' l_exec_sent '}' . ENDIF ';'  (62)
-
-	ELSE  shift 194
-	ENDIF  shift 195
-	.  error
-
-
-state 170
-	if_stmt : IF '(' cond ')' '{' '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' cond ')' '{' '}' . ELSE '{' '}' ENDIF ';'  (60)
-	if_stmt : IF '(' cond ')' '{' '}' . ENDIF ';'  (65)
-
-	ELSE  shift 196
-	ENDIF  shift 197
-	.  error
-
-
-state 171
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ENDIF ';'  (51)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ENDIF  (59)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ';'  (64)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 198
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-
-
-state 172
-	if_stmt : IF cond '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (53)
-
-	'{'  shift 199
-	.  error
-
-
-state 173
-	if_stmt : IF cond '{' l_exec_sent '}' ENDIF . ';'  (61)
-
-	';'  shift 200
-	.  error
-
-
-state 174
-	if_stmt : IF cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (55)
-	if_stmt : IF cond ')' '{' l_exec_sent '}' . ENDIF ';'  (63)
-
-	ELSE  shift 201
-	ENDIF  shift 202
-	.  error
-
-
-state 175
-	for_stmt : FOR ID FROM int_const TO int_const . '{' l_exec_sent '}'  (106)
-	for_stmt : FOR ID FROM int_const TO int_const . ')' '{' l_exec_sent '}'  (108)
-
-	'{'  shift 203
-	')'  shift 204
-	.  error
-
-
-state 176
-	for_stmt : FOR '(' FROM int_const TO int_const . ')' '{' l_exec_sent '}'  (110)
-
-	')'  shift 205
-	.  error
-
-
-state 177
-	for_stmt : FOR '(' ID FROM TO ')' . '{' l_exec_sent '}'  (115)
-
-	'{'  shift 206
-	.  error
-
-
-state 178
-	for_stmt : FOR '(' ID FROM TO int_const . ')' '{' l_exec_sent '}'  (113)
-
-	')'  shift 207
-	.  error
-
-
-state 179
-	for_stmt : FOR '(' ID FROM int_const TO . int_const ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID FROM int_const TO . int_const '{' l_exec_sent '}'  (107)
-	for_stmt : FOR '(' ID FROM int_const TO . int_const ')' '{' '}'  (109)
-	for_stmt : FOR '(' ID FROM int_const TO . ')' '{' l_exec_sent '}'  (114)
-
-	INT_CONST  shift 25
-	')'  shift 208
-	'-'  shift 105
-	.  error
-
-	int_const  goto 209
-
-
-state 180
-	for_stmt : FOR '(' ID FROM int_const int_const . ')' '{' l_exec_sent '}'  (112)
-
-	')'  shift 210
-	.  error
-
-
-state 181
-	for_stmt : FOR '(' ID int_const TO int_const . ')' '{' l_exec_sent '}'  (111)
-
-	')'  shift 211
-	.  error
-
-
-state 182
-	func_decl : INT_TYPE ID '(' l_form_param ')' '{' . func_body '}'  (14)
-
-	IF  shift 4
-	PRINT  shift 5
-	RETURN  shift 183
-	FOR  shift 6
-	INT_TYPE  shift 7
-	ID  shift 184
-	.  error
-
-	sent  goto 185
-	exec_sent  goto 12
-	decl_sent  goto 13
-	var_decl  goto 14
-	func_decl  goto 15
-	l_var  goto 16
-	func_body  goto 212
-	l_sent_func  goto 187
-	ret_sent  goto 188
-	func_sent  goto 189
-	lambda_stmt  goto 190
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-	lamb_func_call  goto 191
-
-
-state 183
-	ret_sent : RETURN . '(' expr ')' ';'  (33)
-	ret_sent : RETURN . '(' expr ')'  (34)
-
-	'('  shift 213
-	.  error
-
-
-state 184
-	assign_stmt : ID . WA_ASSIGN expr ';'  (43)
-	assign_stmt : ID . WA_ASSIGN error_terminal  (45)
-	l_var : ID .  (77)
-	func_call_stmt : ID . '(' l_real_param ')' ';'  (81)
-	func_call_stmt : ID . '(' l_real_param ')'  (82)
-	lamb_func_call : ID . '(' ID ')'  (94)
-	lamb_func_call : ID . '(' prefix_var ')'  (95)
-	lamb_func_call : ID . '(' int_const ')'  (96)
-	lamb_func_call : ID . '(' fl_const ')'  (97)
-	prefix_var : ID . '.' ID  (116)
-
-	WA_ASSIGN  shift 45
-	'('  shift 214
-	'.'  shift 47
-	ID  reduce 77
-	','  reduce 77
-	'='  reduce 77
-
-
-state 185
-	func_sent : sent .  (31)
-
-	.  reduce 31
-
-
-state 186
-	func_decl : INT_TYPE '(' l_form_param ')' '{' func_body . '}'  (15)
-
-	'}'  shift 215
-	.  error
-
-
-state 187
-	func_body : l_sent_func . ret_sent  (27)
-	l_sent_func : l_sent_func . func_sent  (29)
-
-	IF  shift 4
-	PRINT  shift 5
-	RETURN  shift 183
-	FOR  shift 6
-	INT_TYPE  shift 7
-	ID  shift 184
-	.  error
-
-	sent  goto 185
-	exec_sent  goto 12
-	decl_sent  goto 13
-	var_decl  goto 14
-	func_decl  goto 15
-	l_var  goto 16
-	ret_sent  goto 216
-	func_sent  goto 217
-	lambda_stmt  goto 190
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-	lamb_func_call  goto 191
-
-
-state 188
-	func_body : ret_sent .  (28)
-
-	.  reduce 28
-
-
-state 189
-	l_sent_func : func_sent .  (30)
-
-	.  reduce 30
-
-
-state 190
-	func_sent : lambda_stmt .  (32)
-
-	.  reduce 32
-
-
-state 191
-	lambda_stmt : lamb_func_call . ';'  (98)
-	lambda_stmt : lamb_func_call .  (99)
-
-	';'  shift 218
+state 122
+	print_stmt : PRINT '(' expr ')' . ';'  (97)
+	print_stmt : PRINT '(' expr ')' .  (99)
+
+	';'  shift 152
+	$end  reduce 99
+	ARROW  reduce 99
 	IF  reduce 99
 	PRINT  reduce 99
 	RETURN  reduce 99
 	FOR  reduce 99
 	INT_TYPE  reduce 99
 	ID  reduce 99
+	'}'  reduce 99
 
 
-state 192
-	lambda_decl : '(' def_param ')' '{' . l_exec_sent '}'  (90)
-	lambda_decl : '(' def_param ')' '{' . l_exec_sent  (91)
+state 123
+	for_stmt : FOR ID FROM int_const . TO int_const '{' l_exec_sent '}'  (103)
+	for_stmt : FOR ID FROM int_const . TO int_const ')' '{' l_exec_sent '}'  (105)
+
+	TO  shift 153
+	.  error
+
+
+state 124
+	for_stmt : FOR '(' FROM int_const . TO int_const ')' '{' l_exec_sent '}'  (107)
+
+	TO  shift 154
+	.  error
+
+
+state 125
+	for_stmt : FOR '(' ID FROM . int_const TO int_const ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID FROM . int_const TO int_const '{' l_exec_sent '}'  (104)
+	for_stmt : FOR '(' ID FROM . int_const TO int_const ')' '{' '}'  (106)
+	for_stmt : FOR '(' ID FROM . int_const int_const ')' '{' l_exec_sent '}'  (109)
+	for_stmt : FOR '(' ID FROM . TO int_const ')' '{' l_exec_sent '}'  (110)
+	for_stmt : FOR '(' ID FROM . int_const TO ')' '{' l_exec_sent '}'  (111)
+	for_stmt : FOR '(' ID FROM . TO ')' '{' l_exec_sent '}'  (112)
+
+	TO  shift 155
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 156
+
+
+state 126
+	for_stmt : FOR '(' ID int_const . TO int_const ')' '{' l_exec_sent '}'  (108)
+
+	TO  shift 157
+	.  error
+
+
+state 127
+	func_decl : INT_TYPE ID '(' l_form_param . ')' '{' func_body '}'  (14)
+	l_form_param : l_form_param . ',' form_param  (16)
+
+	')'  shift 158
+	','  shift 132
+	.  error
+
+
+state 128
+	lambda_param : LAMBDA ID .  (25)
+
+	.  reduce 25
+
+
+state 129
+	def_param : INT_TYPE ID .  (22)
+
+	.  reduce 22
+
+
+state 130
+	cvr_param : CVR def_param .  (24)
+
+	.  reduce 24
+
+
+state 131
+	func_decl : INT_TYPE '(' l_form_param ')' . '{' func_body '}'  (15)
+
+	'{'  shift 159
+	.  error
+
+
+state 132
+	l_form_param : l_form_param ',' . form_param  (16)
+
+	LAMBDA  shift 82
+	INT_TYPE  shift 83
+	CVR  shift 84
+	ID  shift 85
+	.  error
+
+	form_param  goto 160
+	def_param  goto 88
+	cvr_param  goto 89
+	lambda_param  goto 90
+
+
+state 133
+	assign_stmt : ID WA_ASSIGN expr ';' .  (43)
+
+	.  reduce 43
+
+
+state 134
+	lambda_decl : '(' def_param . ')' '{' l_exec_sent '}'  (87)
+	lambda_decl : '(' def_param . ')' '{' l_exec_sent  (88)
+	lambda_decl : '(' def_param . ')' l_exec_sent '}'  (89)
+	lambda_decl : '(' def_param . ')' l_exec_sent  (90)
+
+	')'  shift 161
+	.  error
+
+
+state 135
+	real_param : expr ARROW . ID  (83)
+	real_param : expr ARROW .  (85)
+
+	ID  shift 162
+	')'  reduce 85
+	','  reduce 85
+
+
+state 136
+	func_call_stmt : ID '(' l_real_param ')' . ';'  (78)
+	func_call_stmt : ID '(' l_real_param ')' .  (79)
+
+	';'  shift 163
+	$end  reduce 79
+	ARROW  reduce 79
+	IF  reduce 79
+	PRINT  reduce 79
+	RETURN  reduce 79
+	FOR  reduce 79
+	INT_TYPE  reduce 79
+	ID  reduce 79
+	'}'  reduce 79
+
+
+state 137
+	l_real_param : l_real_param ',' . real_param  (81)
+
+	INT_CONST  shift 25
+	FL_CONST  shift 26
+	ID  shift 27
+	'('  shift 94
+	'-'  shift 29
+	.  error
+
+	expr  goto 95
+	prefix_var  goto 31
+	int_const  goto 33
+	n_func_call  goto 34
+	real_param  goto 164
+	lambda_decl  goto 98
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
+
+
+state 138
+	real_param : lambda_decl ARROW . ID  (84)
+	real_param : lambda_decl ARROW .  (86)
+
+	ID  shift 165
+	')'  reduce 86
+	','  reduce 86
+
+
+state 139
+	m_assign_stmt : l_var '=' l_const ';' .  (45)
+
+	.  reduce 45
+
+
+state 140
+	l_const : l_const ',' . int_const  (75)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 166
+
+
+state 141
+	l_const : l_const int_const .  (76)
+
+	.  reduce 76
+
+
+state 142
+	assign_stmt : prefix_var WA_ASSIGN expr ';' .  (44)
+
+	.  reduce 44
+
+
+state 143
+	n_func_call : ID '(' l_real_param ')' .  (80)
+
+	.  reduce 80
+
+
+state 144
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	if_stmt : IF '(' cond '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (51)
+	if_stmt : IF '(' cond '{' l_exec_sent . '}' ENDIF ';'  (59)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 167
+	.  error
+
+	exec_sent  goto 148
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+
+
+state 145
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ENDIF ';'  (48)
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond ')' '{' . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ENDIF  (56)
+	if_stmt : IF '(' cond ')' '{' . '}' ELSE '{' '}' ENDIF ';'  (57)
+	if_stmt : IF '(' cond ')' '{' . l_exec_sent '}' ';'  (61)
+	if_stmt : IF '(' cond ')' '{' . '}' ENDIF ';'  (62)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 168
+	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 169
+	prefix_var  goto 23
+
+
+state 146
+	cond : expr comparator error ')' .  (64)
+
+	.  reduce 64
+
+
+state 147
+	if_stmt : IF cond '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
+	if_stmt : IF cond '{' l_exec_sent '}' . ENDIF ';'  (58)
+
+	ELSE  shift 170
+	ENDIF  shift 171
+	.  error
+
+
+state 148
+	l_exec_sent : l_exec_sent exec_sent .  (41)
+
+	.  reduce 41
+
+
+state 149
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	if_stmt : IF cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (52)
+	if_stmt : IF cond ')' '{' l_exec_sent . '}' ENDIF ';'  (60)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 172
+	.  error
+
+	exec_sent  goto 148
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+
+
+state 150
+	print_stmt : PRINT '(' M_STRING ')' ';' .  (98)
+
+	.  reduce 98
+
+
+state 151
+	expr : expr error ')' .  (131)
+
+	.  reduce 131
+
+
+state 152
+	print_stmt : PRINT '(' expr ')' ';' .  (97)
+
+	.  reduce 97
+
+
+state 153
+	for_stmt : FOR ID FROM int_const TO . int_const '{' l_exec_sent '}'  (103)
+	for_stmt : FOR ID FROM int_const TO . int_const ')' '{' l_exec_sent '}'  (105)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 173
+
+
+state 154
+	for_stmt : FOR '(' FROM int_const TO . int_const ')' '{' l_exec_sent '}'  (107)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 174
+
+
+state 155
+	for_stmt : FOR '(' ID FROM TO . int_const ')' '{' l_exec_sent '}'  (110)
+	for_stmt : FOR '(' ID FROM TO . ')' '{' l_exec_sent '}'  (112)
+
+	INT_CONST  shift 25
+	')'  shift 175
+	'-'  shift 102
+	.  error
+
+	int_const  goto 176
+
+
+state 156
+	for_stmt : FOR '(' ID FROM int_const . TO int_const ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID FROM int_const . TO int_const '{' l_exec_sent '}'  (104)
+	for_stmt : FOR '(' ID FROM int_const . TO int_const ')' '{' '}'  (106)
+	for_stmt : FOR '(' ID FROM int_const . int_const ')' '{' l_exec_sent '}'  (109)
+	for_stmt : FOR '(' ID FROM int_const . TO ')' '{' l_exec_sent '}'  (111)
+
+	TO  shift 177
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 178
+
+
+state 157
+	for_stmt : FOR '(' ID int_const TO . int_const ')' '{' l_exec_sent '}'  (108)
+
+	INT_CONST  shift 25
+	'-'  shift 102
+	.  error
+
+	int_const  goto 179
+
+
+state 158
+	func_decl : INT_TYPE ID '(' l_form_param ')' . '{' func_body '}'  (14)
+
+	'{'  shift 180
+	.  error
+
+
+state 159
+	func_decl : INT_TYPE '(' l_form_param ')' '{' . func_body '}'  (15)
+
+	IF  shift 4
+	PRINT  shift 5
+	RETURN  shift 181
+	FOR  shift 6
+	INT_TYPE  shift 7
+	ID  shift 182
+	.  error
+
+	sent  goto 183
+	exec_sent  goto 12
+	decl_sent  goto 13
+	var_decl  goto 14
+	func_decl  goto 15
+	l_var  goto 16
+	func_body  goto 184
+	l_sent_func  goto 185
+	ret_sent  goto 186
+	func_sent  goto 187
+	lambda_stmt  goto 188
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+	lamb_func_call  goto 189
+
+
+state 160
+	l_form_param : l_form_param ',' form_param .  (16)
+
+	.  reduce 16
+
+
+state 161
+	lambda_decl : '(' def_param ')' . '{' l_exec_sent '}'  (87)
+	lambda_decl : '(' def_param ')' . '{' l_exec_sent  (88)
+	lambda_decl : '(' def_param ')' . l_exec_sent '}'  (89)
+	lambda_decl : '(' def_param ')' . l_exec_sent  (90)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'{'  shift 190
+	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 191
+	prefix_var  goto 23
+
+
+state 162
+	real_param : expr ARROW ID .  (83)
+
+	.  reduce 83
+
+
+state 163
+	func_call_stmt : ID '(' l_real_param ')' ';' .  (78)
+
+	.  reduce 78
+
+
+state 164
+	l_real_param : l_real_param ',' real_param .  (81)
+
+	.  reduce 81
+
+
+state 165
+	real_param : lambda_decl ARROW ID .  (84)
+
+	.  reduce 84
+
+
+state 166
+	l_const : l_const ',' int_const .  (75)
+
+	.  reduce 75
+
+
+state 167
+	if_stmt : IF '(' cond '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (51)
+	if_stmt : IF '(' cond '{' l_exec_sent '}' . ENDIF ';'  (59)
+
+	ELSE  shift 192
+	ENDIF  shift 193
+	.  error
+
+
+state 168
+	if_stmt : IF '(' cond ')' '{' '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' . ELSE '{' '}' ENDIF ';'  (57)
+	if_stmt : IF '(' cond ')' '{' '}' . ENDIF ';'  (62)
+
+	ELSE  shift 194
+	ENDIF  shift 195
+	.  error
+
+
+state 169
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ENDIF ';'  (48)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ENDIF  (56)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent . '}' ';'  (61)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 196
+	.  error
+
+	exec_sent  goto 148
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+
+
+state 170
+	if_stmt : IF cond '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (50)
+
+	'{'  shift 197
+	.  error
+
+
+state 171
+	if_stmt : IF cond '{' l_exec_sent '}' ENDIF . ';'  (58)
+
+	';'  shift 198
+	.  error
+
+
+state 172
+	if_stmt : IF cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (52)
+	if_stmt : IF cond ')' '{' l_exec_sent '}' . ENDIF ';'  (60)
+
+	ELSE  shift 199
+	ENDIF  shift 200
+	.  error
+
+
+state 173
+	for_stmt : FOR ID FROM int_const TO int_const . '{' l_exec_sent '}'  (103)
+	for_stmt : FOR ID FROM int_const TO int_const . ')' '{' l_exec_sent '}'  (105)
+
+	'{'  shift 201
+	')'  shift 202
+	.  error
+
+
+state 174
+	for_stmt : FOR '(' FROM int_const TO int_const . ')' '{' l_exec_sent '}'  (107)
+
+	')'  shift 203
+	.  error
+
+
+state 175
+	for_stmt : FOR '(' ID FROM TO ')' . '{' l_exec_sent '}'  (112)
+
+	'{'  shift 204
+	.  error
+
+
+state 176
+	for_stmt : FOR '(' ID FROM TO int_const . ')' '{' l_exec_sent '}'  (110)
+
+	')'  shift 205
+	.  error
+
+
+state 177
+	for_stmt : FOR '(' ID FROM int_const TO . int_const ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID FROM int_const TO . int_const '{' l_exec_sent '}'  (104)
+	for_stmt : FOR '(' ID FROM int_const TO . int_const ')' '{' '}'  (106)
+	for_stmt : FOR '(' ID FROM int_const TO . ')' '{' l_exec_sent '}'  (111)
+
+	INT_CONST  shift 25
+	')'  shift 206
+	'-'  shift 102
+	.  error
+
+	int_const  goto 207
+
+
+state 178
+	for_stmt : FOR '(' ID FROM int_const int_const . ')' '{' l_exec_sent '}'  (109)
+
+	')'  shift 208
+	.  error
+
+
+state 179
+	for_stmt : FOR '(' ID int_const TO int_const . ')' '{' l_exec_sent '}'  (108)
+
+	')'  shift 209
+	.  error
+
+
+state 180
+	func_decl : INT_TYPE ID '(' l_form_param ')' '{' . func_body '}'  (14)
+
+	IF  shift 4
+	PRINT  shift 5
+	RETURN  shift 181
+	FOR  shift 6
+	INT_TYPE  shift 7
+	ID  shift 182
+	.  error
+
+	sent  goto 183
+	exec_sent  goto 12
+	decl_sent  goto 13
+	var_decl  goto 14
+	func_decl  goto 15
+	l_var  goto 16
+	func_body  goto 210
+	l_sent_func  goto 185
+	ret_sent  goto 186
+	func_sent  goto 187
+	lambda_stmt  goto 188
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+	lamb_func_call  goto 189
+
+
+state 181
+	ret_sent : RETURN . '(' expr ')' ';'  (33)
+	ret_sent : RETURN . '(' expr ')'  (34)
+
+	'('  shift 211
+	.  error
+
+
+state 182
+	assign_stmt : ID . WA_ASSIGN expr ';'  (43)
+	l_var : ID .  (74)
+	func_call_stmt : ID . '(' l_real_param ')' ';'  (78)
+	func_call_stmt : ID . '(' l_real_param ')'  (79)
+	lamb_func_call : ID . '(' ID ')'  (91)
+	lamb_func_call : ID . '(' prefix_var ')'  (92)
+	lamb_func_call : ID . '(' int_const ')'  (93)
+	lamb_func_call : ID . '(' fl_const ')'  (94)
+	prefix_var : ID . '.' ID  (113)
+
+	WA_ASSIGN  shift 44
+	'('  shift 212
+	'.'  shift 46
+	ID  reduce 74
+	','  reduce 74
+	'='  reduce 74
+
+
+state 183
+	func_sent : sent .  (31)
+
+	.  reduce 31
+
+
+state 184
+	func_decl : INT_TYPE '(' l_form_param ')' '{' func_body . '}'  (15)
+
+	'}'  shift 213
+	.  error
+
+
+state 185
+	func_body : l_sent_func . ret_sent  (27)
+	l_sent_func : l_sent_func . func_sent  (29)
+
+	IF  shift 4
+	PRINT  shift 5
+	RETURN  shift 181
+	FOR  shift 6
+	INT_TYPE  shift 7
+	ID  shift 182
+	.  error
+
+	sent  goto 183
+	exec_sent  goto 12
+	decl_sent  goto 13
+	var_decl  goto 14
+	func_decl  goto 15
+	l_var  goto 16
+	ret_sent  goto 214
+	func_sent  goto 215
+	lambda_stmt  goto 188
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+	lamb_func_call  goto 189
+
+
+state 186
+	func_body : ret_sent .  (28)
+
+	.  reduce 28
+
+
+state 187
+	l_sent_func : func_sent .  (30)
+
+	.  reduce 30
+
+
+state 188
+	func_sent : lambda_stmt .  (32)
+
+	.  reduce 32
+
+
+state 189
+	lambda_stmt : lamb_func_call . ';'  (95)
+	lambda_stmt : lamb_func_call .  (96)
+
+	';'  shift 216
+	IF  reduce 96
+	PRINT  reduce 96
+	RETURN  reduce 96
+	FOR  reduce 96
+	INT_TYPE  reduce 96
+	ID  reduce 96
+
+
+state 190
+	lambda_decl : '(' def_param ')' '{' . l_exec_sent '}'  (87)
+	lambda_decl : '(' def_param ')' '{' . l_exec_sent  (88)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2417,7 +2364,7 @@ state 192
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2425,23 +2372,23 @@ state 192
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 219
+	l_exec_sent  goto 217
 	prefix_var  goto 23
 
 
-state 193
+state 191
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	lambda_decl : '(' def_param ')' l_exec_sent . '}'  (92)
-	lambda_decl : '(' def_param ')' l_exec_sent .  (93)
+	lambda_decl : '(' def_param ')' l_exec_sent . '}'  (89)
+	lambda_decl : '(' def_param ')' l_exec_sent .  (90)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 220
-	ARROW  reduce 93
+	'}'  shift 218
+	ARROW  reduce 90
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2452,52 +2399,52 @@ state 193
 	prefix_var  goto 23
 
 
+state 192
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (51)
+
+	'{'  shift 219
+	.  error
+
+
+state 193
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ENDIF . ';'  (59)
+
+	';'  shift 220
+	.  error
+
+
 state 194
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE . '{' '}' ENDIF ';'  (57)
 
 	'{'  shift 221
 	.  error
 
 
 state 195
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ENDIF . ';'  (62)
+	if_stmt : IF '(' cond ')' '{' '}' ENDIF . ';'  (62)
 
 	';'  shift 222
 	.  error
 
 
 state 196
-	if_stmt : IF '(' cond ')' '{' '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' cond ')' '{' '}' ELSE . '{' '}' ENDIF ';'  (60)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ENDIF ';'  (48)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' '}' ENDIF ';'  (55)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ENDIF  (56)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ';'  (61)
 
-	'{'  shift 223
+	ELSE  shift 223
+	ENDIF  shift 224
+	';'  shift 225
 	.  error
 
 
 state 197
-	if_stmt : IF '(' cond ')' '{' '}' ENDIF . ';'  (65)
-
-	';'  shift 224
-	.  error
-
-
-state 198
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ENDIF ';'  (51)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ELSE '{' '}' ENDIF ';'  (58)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ENDIF  (59)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' . ';'  (64)
-
-	ELSE  shift 225
-	ENDIF  shift 226
-	';'  shift 227
-	.  error
-
-
-state 199
-	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (53)
+	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (50)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2505,7 +2452,7 @@ state 199
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2513,32 +2460,67 @@ state 199
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 228
+	l_exec_sent  goto 226
 	prefix_var  goto 23
 
 
-state 200
-	if_stmt : IF cond '{' l_exec_sent '}' ENDIF ';' .  (61)
+state 198
+	if_stmt : IF cond '{' l_exec_sent '}' ENDIF ';' .  (58)
 
-	.  reduce 61
+	.  reduce 58
 
 
-state 201
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (55)
+state 199
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (52)
 
-	'{'  shift 229
+	'{'  shift 227
 	.  error
 
 
-state 202
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ENDIF . ';'  (63)
+state 200
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ENDIF . ';'  (60)
 
-	';'  shift 230
+	';'  shift 228
+	.  error
+
+
+state 201
+	for_stmt : FOR ID FROM int_const TO int_const '{' . l_exec_sent '}'  (103)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 229
+	prefix_var  goto 23
+
+
+state 202
+	for_stmt : FOR ID FROM int_const TO int_const ')' . '{' l_exec_sent '}'  (105)
+
+	'{'  shift 230
 	.  error
 
 
 state 203
-	for_stmt : FOR ID FROM int_const TO int_const '{' . l_exec_sent '}'  (106)
+	for_stmt : FOR '(' FROM int_const TO int_const ')' . '{' l_exec_sent '}'  (107)
+
+	'{'  shift 231
+	.  error
+
+
+state 204
+	for_stmt : FOR '(' ID FROM TO ')' '{' . l_exec_sent '}'  (112)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2546,7 +2528,7 @@ state 203
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2554,91 +2536,56 @@ state 203
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 231
+	l_exec_sent  goto 232
 	prefix_var  goto 23
 
 
-state 204
-	for_stmt : FOR ID FROM int_const TO int_const ')' . '{' l_exec_sent '}'  (108)
-
-	'{'  shift 232
-	.  error
-
-
 state 205
-	for_stmt : FOR '(' FROM int_const TO int_const ')' . '{' l_exec_sent '}'  (110)
+	for_stmt : FOR '(' ID FROM TO int_const ')' . '{' l_exec_sent '}'  (110)
 
 	'{'  shift 233
 	.  error
 
 
 state 206
-	for_stmt : FOR '(' ID FROM TO ')' '{' . l_exec_sent '}'  (115)
+	for_stmt : FOR '(' ID FROM int_const TO ')' . '{' l_exec_sent '}'  (111)
 
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
+	'{'  shift 234
 	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 234
-	prefix_var  goto 23
 
 
 state 207
-	for_stmt : FOR '(' ID FROM TO int_const ')' . '{' l_exec_sent '}'  (113)
+	for_stmt : FOR '(' ID FROM int_const TO int_const . ')' '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID FROM int_const TO int_const . '{' l_exec_sent '}'  (104)
+	for_stmt : FOR '(' ID FROM int_const TO int_const . ')' '{' '}'  (106)
 
 	'{'  shift 235
+	')'  shift 236
 	.  error
 
 
 state 208
-	for_stmt : FOR '(' ID FROM int_const TO ')' . '{' l_exec_sent '}'  (114)
+	for_stmt : FOR '(' ID FROM int_const int_const ')' . '{' l_exec_sent '}'  (109)
 
-	'{'  shift 236
+	'{'  shift 237
 	.  error
 
 
 state 209
-	for_stmt : FOR '(' ID FROM int_const TO int_const . ')' '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID FROM int_const TO int_const . '{' l_exec_sent '}'  (107)
-	for_stmt : FOR '(' ID FROM int_const TO int_const . ')' '{' '}'  (109)
+	for_stmt : FOR '(' ID int_const TO int_const ')' . '{' l_exec_sent '}'  (108)
 
-	'{'  shift 237
-	')'  shift 238
+	'{'  shift 238
 	.  error
 
 
 state 210
-	for_stmt : FOR '(' ID FROM int_const int_const ')' . '{' l_exec_sent '}'  (112)
+	func_decl : INT_TYPE ID '(' l_form_param ')' '{' func_body . '}'  (14)
 
-	'{'  shift 239
+	'}'  shift 239
 	.  error
 
 
 state 211
-	for_stmt : FOR '(' ID int_const TO int_const ')' . '{' l_exec_sent '}'  (111)
-
-	'{'  shift 240
-	.  error
-
-
-state 212
-	func_decl : INT_TYPE ID '(' l_form_param ')' '{' func_body . '}'  (14)
-
-	'}'  shift 241
-	.  error
-
-
-state 213
 	ret_sent : RETURN '(' . expr ')' ';'  (33)
 	ret_sent : RETURN '(' . expr ')'  (34)
 
@@ -2648,81 +2595,79 @@ state 213
 	'-'  shift 29
 	.  error
 
-	expr  goto 242
+	expr  goto 240
 	prefix_var  goto 31
-	error_terminal  goto 79
-	int_const  goto 34
-	n_func_call  goto 35
-	fl_const  goto 36
-	factor  goto 37
-	term  goto 38
+	int_const  goto 33
+	n_func_call  goto 34
+	fl_const  goto 35
+	factor  goto 36
+	term  goto 37
 
 
-state 214
-	func_call_stmt : ID '(' . l_real_param ')' ';'  (81)
-	func_call_stmt : ID '(' . l_real_param ')'  (82)
-	lamb_func_call : ID '(' . ID ')'  (94)
-	lamb_func_call : ID '(' . prefix_var ')'  (95)
-	lamb_func_call : ID '(' . int_const ')'  (96)
-	lamb_func_call : ID '(' . fl_const ')'  (97)
+state 212
+	func_call_stmt : ID '(' . l_real_param ')' ';'  (78)
+	func_call_stmt : ID '(' . l_real_param ')'  (79)
+	lamb_func_call : ID '(' . ID ')'  (91)
+	lamb_func_call : ID '(' . prefix_var ')'  (92)
+	lamb_func_call : ID '(' . int_const ')'  (93)
+	lamb_func_call : ID '(' . fl_const ')'  (94)
 
 	INT_CONST  shift 25
 	FL_CONST  shift 26
-	ID  shift 243
-	'('  shift 97
+	ID  shift 241
+	'('  shift 94
 	'-'  shift 29
 	.  error
 
-	expr  goto 98
-	prefix_var  goto 244
-	error_terminal  goto 79
-	int_const  goto 245
-	l_real_param  goto 99
-	n_func_call  goto 35
-	real_param  goto 100
-	lambda_decl  goto 101
-	fl_const  goto 246
-	factor  goto 37
-	term  goto 38
+	expr  goto 95
+	prefix_var  goto 242
+	int_const  goto 243
+	l_real_param  goto 96
+	n_func_call  goto 34
+	real_param  goto 97
+	lambda_decl  goto 98
+	fl_const  goto 244
+	factor  goto 36
+	term  goto 37
 
 
-state 215
+state 213
 	func_decl : INT_TYPE '(' l_form_param ')' '{' func_body '}' .  (15)
 
 	.  reduce 15
 
 
-state 216
+state 214
 	func_body : l_sent_func ret_sent .  (27)
 
 	.  reduce 27
 
 
-state 217
+state 215
 	l_sent_func : l_sent_func func_sent .  (29)
 
 	.  reduce 29
 
 
-state 218
-	lambda_stmt : lamb_func_call ';' .  (98)
+state 216
+	lambda_stmt : lamb_func_call ';' .  (95)
 
-	.  reduce 98
+	.  reduce 95
 
 
-state 219
+state 217
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	lambda_decl : '(' def_param ')' '{' l_exec_sent . '}'  (90)
-	lambda_decl : '(' def_param ')' '{' l_exec_sent .  (91)
+	lambda_decl : '(' def_param ')' '{' l_exec_sent . '}'  (87)
+	lambda_decl : '(' def_param ')' '{' l_exec_sent .  (88)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 247
-	ARROW  reduce 91
+	'}'  shift 245
+	ARROW  reduce 88
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2733,14 +2678,14 @@ state 219
 	prefix_var  goto 23
 
 
-state 220
-	lambda_decl : '(' def_param ')' l_exec_sent '}' .  (92)
+state 218
+	lambda_decl : '(' def_param ')' l_exec_sent '}' .  (89)
 
-	.  reduce 92
+	.  reduce 89
 
 
-state 221
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (54)
+state 219
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (51)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2748,7 +2693,36 @@ state 221
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 246
+	prefix_var  goto 23
+
+
+state 220
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ENDIF ';' .  (59)
+
+	.  reduce 59
+
+
+state 221
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' . '}' ENDIF ';'  (57)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 247
+	.  error
+
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2761,23 +2735,55 @@ state 221
 
 
 state 222
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ENDIF ';' .  (62)
+	if_stmt : IF '(' cond ')' '{' '}' ENDIF ';' .  (62)
 
 	.  reduce 62
 
 
 state 223
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (57)
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' . '}' ENDIF ';'  (60)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' '}' ENDIF ';'  (55)
+
+	'{'  shift 249
+	.  error
+
+
+state 224
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ENDIF . ';'  (48)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ENDIF .  (56)
+
+	';'  shift 250
+	$end  reduce 56
+	ARROW  reduce 56
+	IF  reduce 56
+	PRINT  reduce 56
+	RETURN  reduce 56
+	FOR  reduce 56
+	INT_TYPE  reduce 56
+	ID  reduce 56
+	'}'  reduce 56
+
+
+state 225
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ';' .  (61)
+
+	.  reduce 61
+
+
+state 226
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (50)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 249
+	'}'  shift 251
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2785,51 +2791,39 @@ state 223
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 250
 	prefix_var  goto 23
 
 
-state 224
-	if_stmt : IF '(' cond ')' '{' '}' ENDIF ';' .  (65)
+state 227
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (52)
 
-	.  reduce 65
-
-
-state 225
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE . '{' '}' ENDIF ';'  (58)
-
-	'{'  shift 251
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
 	.  error
 
-
-state 226
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ENDIF . ';'  (51)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ENDIF .  (59)
-
-	';'  shift 252
-	$end  reduce 59
-	ARROW  reduce 59
-	IF  reduce 59
-	PRINT  reduce 59
-	RETURN  reduce 59
-	FOR  reduce 59
-	INT_TYPE  reduce 59
-	ID  reduce 59
-	'}'  reduce 59
-
-
-state 227
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ';' .  (64)
-
-	.  reduce 64
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 252
+	prefix_var  goto 23
 
 
 state 228
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ENDIF ';' .  (60)
+
+	.  reduce 60
+
+
+state 229
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (53)
+	for_stmt : FOR ID FROM int_const TO int_const '{' l_exec_sent . '}'  (103)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2838,7 +2832,7 @@ state 228
 	'}'  shift 253
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2849,8 +2843,8 @@ state 228
 	prefix_var  goto 23
 
 
-state 229
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (55)
+state 230
+	for_stmt : FOR ID FROM int_const TO int_const ')' '{' . l_exec_sent '}'  (105)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2858,7 +2852,7 @@ state 229
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2870,24 +2864,16 @@ state 229
 	prefix_var  goto 23
 
 
-state 230
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ENDIF ';' .  (63)
-
-	.  reduce 63
-
-
 state 231
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR ID FROM int_const TO int_const '{' l_exec_sent . '}'  (106)
+	for_stmt : FOR '(' FROM int_const TO int_const ')' '{' . l_exec_sent '}'  (107)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 255
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2895,19 +2881,22 @@ state 231
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
+	l_exec_sent  goto 255
 	prefix_var  goto 23
 
 
 state 232
-	for_stmt : FOR ID FROM int_const TO int_const ')' '{' . l_exec_sent '}'  (108)
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	for_stmt : FOR '(' ID FROM TO ')' '{' l_exec_sent . '}'  (112)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
+	'}'  shift 256
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2915,12 +2904,11 @@ state 232
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 256
 	prefix_var  goto 23
 
 
 state 233
-	for_stmt : FOR '(' FROM int_const TO int_const ')' '{' . l_exec_sent '}'  (110)
+	for_stmt : FOR '(' ID FROM TO int_const ')' '{' . l_exec_sent '}'  (110)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2928,7 +2916,7 @@ state 233
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2941,17 +2929,15 @@ state 233
 
 
 state 234
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID FROM TO ')' '{' l_exec_sent . '}'  (115)
+	for_stmt : FOR '(' ID FROM int_const TO ')' '{' . l_exec_sent '}'  (111)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 258
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2959,11 +2945,12 @@ state 234
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
+	l_exec_sent  goto 258
 	prefix_var  goto 23
 
 
 state 235
-	for_stmt : FOR '(' ID FROM TO int_const ')' '{' . l_exec_sent '}'  (113)
+	for_stmt : FOR '(' ID FROM int_const TO int_const '{' . l_exec_sent '}'  (104)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -2971,7 +2958,7 @@ state 235
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -2984,28 +2971,15 @@ state 235
 
 
 state 236
-	for_stmt : FOR '(' ID FROM int_const TO ')' '{' . l_exec_sent '}'  (114)
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' . '{' l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' . '{' '}'  (106)
 
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
+	'{'  shift 260
 	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 260
-	prefix_var  goto 23
 
 
 state 237
-	for_stmt : FOR '(' ID FROM int_const TO int_const '{' . l_exec_sent '}'  (107)
+	for_stmt : FOR '(' ID FROM int_const int_const ')' '{' . l_exec_sent '}'  (109)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -3013,7 +2987,7 @@ state 237
 	ID  shift 8
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3026,112 +3000,70 @@ state 237
 
 
 state 238
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' . '{' l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' . '{' '}'  (109)
+	for_stmt : FOR '(' ID int_const TO int_const ')' '{' . l_exec_sent '}'  (108)
 
-	'{'  shift 262
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
 	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 262
+	prefix_var  goto 23
 
 
 state 239
-	for_stmt : FOR '(' ID FROM int_const int_const ')' '{' . l_exec_sent '}'  (112)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 263
-	prefix_var  goto 23
-
-
-state 240
-	for_stmt : FOR '(' ID int_const TO int_const ')' '{' . l_exec_sent '}'  (111)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	.  error
-
-	exec_sent  goto 118
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	l_exec_sent  goto 264
-	prefix_var  goto 23
-
-
-state 241
 	func_decl : INT_TYPE ID '(' l_form_param ')' '{' func_body '}' .  (14)
 
 	.  reduce 14
 
 
-state 242
+state 240
 	ret_sent : RETURN '(' expr . ')' ';'  (33)
 	ret_sent : RETURN '(' expr . ')'  (34)
-	error_terminal : expr . error ';'  (47)
-	expr : expr . operador_expr term  (133)
-	expr : expr . operador_expr error  (135)
+	expr : expr . operador_expr term  (130)
+	expr : expr . error ')'  (131)
+	expr : expr . operador_expr error  (132)
 
-	error  shift 60
-	')'  shift 265
-	'-'  shift 67
-	'+'  shift 68
+	error  shift 121
+	')'  shift 263
+	'-'  shift 66
+	'+'  shift 67
 	.  error
 
-	operador_expr  goto 70
+	operador_expr  goto 69
 
 
-state 243
-	n_func_call : ID . '(' l_real_param ')'  (83)
-	lamb_func_call : ID '(' ID . ')'  (94)
-	prefix_var : ID . '.' ID  (116)
-	factor : ID .  (123)
+state 241
+	n_func_call : ID . '(' l_real_param ')'  (80)
+	lamb_func_call : ID '(' ID . ')'  (91)
+	prefix_var : ID . '.' ID  (113)
+	factor : ID .  (120)
 
-	'('  shift 56
-	')'  shift 266
-	'.'  shift 47
-	error  reduce 123
-	ARROW  reduce 123
-	'-'  reduce 123
-	'*'  reduce 123
-	'/'  reduce 123
-	'+'  reduce 123
-
-
-state 244
-	lamb_func_call : ID '(' prefix_var . ')'  (95)
-	factor : prefix_var .  (124)
-
-	')'  shift 267
-	error  reduce 124
-	ARROW  reduce 124
-	'-'  reduce 124
-	'*'  reduce 124
-	'/'  reduce 124
-	'+'  reduce 124
+	'('  shift 55
+	')'  shift 264
+	'.'  shift 46
+	error  reduce 120
+	ARROW  reduce 120
+	'-'  reduce 120
+	'*'  reduce 120
+	'/'  reduce 120
+	'+'  reduce 120
 
 
-state 245
-	lamb_func_call : ID '(' int_const . ')'  (96)
-	factor : int_const .  (121)
+state 242
+	lamb_func_call : ID '(' prefix_var . ')'  (92)
+	factor : prefix_var .  (121)
 
-	')'  shift 268
+	')'  shift 265
 	error  reduce 121
 	ARROW  reduce 121
 	'-'  reduce 121
@@ -3140,28 +3072,70 @@ state 245
 	'+'  reduce 121
 
 
-state 246
-	lamb_func_call : ID '(' fl_const . ')'  (97)
-	factor : fl_const .  (122)
+state 243
+	lamb_func_call : ID '(' int_const . ')'  (93)
+	factor : int_const .  (118)
 
-	')'  shift 269
-	error  reduce 122
-	ARROW  reduce 122
-	'-'  reduce 122
-	'*'  reduce 122
-	'/'  reduce 122
-	'+'  reduce 122
+	')'  shift 266
+	error  reduce 118
+	ARROW  reduce 118
+	'-'  reduce 118
+	'*'  reduce 118
+	'/'  reduce 118
+	'+'  reduce 118
+
+
+state 244
+	lamb_func_call : ID '(' fl_const . ')'  (94)
+	factor : fl_const .  (119)
+
+	')'  shift 267
+	error  reduce 119
+	ARROW  reduce 119
+	'-'  reduce 119
+	'*'  reduce 119
+	'/'  reduce 119
+	'+'  reduce 119
+
+
+state 245
+	lambda_decl : '(' def_param ')' '{' l_exec_sent '}' .  (87)
+
+	.  reduce 87
+
+
+state 246
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (51)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 268
+	.  error
+
+	exec_sent  goto 148
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
 
 
 state 247
-	lambda_decl : '(' def_param ')' '{' l_exec_sent '}' .  (90)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' '}' . ENDIF ';'  (57)
 
-	.  reduce 90
+	ENDIF  shift 269
+	.  error
 
 
 state 248
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (54)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -3170,7 +3144,7 @@ state 248
 	'}'  shift 270
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3182,48 +3156,55 @@ state 248
 
 
 state 249
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' '}' . ENDIF ';'  (60)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ';'  (53)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . '}' ENDIF ';'  (55)
 
-	ENDIF  shift 271
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 271
 	.  error
+
+	exec_sent  goto 114
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	l_exec_sent  goto 272
+	prefix_var  goto 23
 
 
 state 250
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (57)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ENDIF ';' .  (48)
 
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 272
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
+	.  reduce 48
 
 
 state 251
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . l_exec_sent '}' ';'  (56)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' . '}' ENDIF ';'  (58)
+	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (50)
+
+	ENDIF  shift 273
+	.  error
+
+
+state 252
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (52)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 273
+	'}'  shift 274
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3231,35 +3212,27 @@ state 251
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 274
 	prefix_var  goto 23
 
 
-state 252
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ENDIF ';' .  (51)
-
-	.  reduce 51
-
-
 state 253
-	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (53)
+	for_stmt : FOR ID FROM int_const TO int_const '{' l_exec_sent '}' .  (103)
 
-	ENDIF  shift 275
-	.  error
+	.  reduce 103
 
 
 state 254
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (55)
+	for_stmt : FOR ID FROM int_const TO int_const ')' '{' l_exec_sent . '}'  (105)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 276
+	'}'  shift 275
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3271,23 +3244,17 @@ state 254
 
 
 state 255
-	for_stmt : FOR ID FROM int_const TO int_const '{' l_exec_sent '}' .  (106)
-
-	.  reduce 106
-
-
-state 256
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR ID FROM int_const TO int_const ')' '{' l_exec_sent . '}'  (108)
+	for_stmt : FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent . '}'  (107)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 277
+	'}'  shift 276
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3298,18 +3265,24 @@ state 256
 	prefix_var  goto 23
 
 
+state 256
+	for_stmt : FOR '(' ID FROM TO ')' '{' l_exec_sent '}' .  (112)
+
+	.  reduce 112
+
+
 state 257
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent . '}'  (110)
+	for_stmt : FOR '(' ID FROM TO int_const ')' '{' l_exec_sent . '}'  (110)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 278
+	'}'  shift 277
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3321,14 +3294,30 @@ state 257
 
 
 state 258
-	for_stmt : FOR '(' ID FROM TO ')' '{' l_exec_sent '}' .  (115)
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	for_stmt : FOR '(' ID FROM int_const TO ')' '{' l_exec_sent . '}'  (111)
 
-	.  reduce 115
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 278
+	.  error
+
+	exec_sent  goto 148
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
 
 
 state 259
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID FROM TO int_const ')' '{' l_exec_sent . '}'  (113)
+	for_stmt : FOR '(' ID FROM int_const TO int_const '{' l_exec_sent . '}'  (104)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -3337,7 +3326,7 @@ state 259
 	'}'  shift 279
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3349,8 +3338,8 @@ state 259
 
 
 state 260
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID FROM int_const TO ')' '{' l_exec_sent . '}'  (114)
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' . l_exec_sent '}'  (102)
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' . '}'  (106)
 
 	IF  shift 4
 	PRINT  shift 5
@@ -3359,7 +3348,7 @@ state 260
 	'}'  shift 280
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 114
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3367,21 +3356,22 @@ state 260
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
+	l_exec_sent  goto 281
 	prefix_var  goto 23
 
 
 state 261
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID FROM int_const TO int_const '{' l_exec_sent . '}'  (107)
+	for_stmt : FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent . '}'  (109)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 281
+	'}'  shift 282
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3393,17 +3383,17 @@ state 261
 
 
 state 262
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' . l_exec_sent '}'  (105)
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' . '}'  (109)
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	for_stmt : FOR '(' ID int_const TO int_const ')' '{' l_exec_sent . '}'  (108)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 282
+	'}'  shift 283
 	.  error
 
-	exec_sent  goto 118
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3411,128 +3401,83 @@ state 262
 	for_stmt  goto 20
 	func_call_stmt  goto 21
 	print_stmt  goto 22
-	l_exec_sent  goto 283
 	prefix_var  goto 23
 
 
 state 263
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent . '}'  (112)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 284
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-
-
-state 264
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID int_const TO int_const ')' '{' l_exec_sent . '}'  (111)
-
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 285
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
-
-
-state 265
 	ret_sent : RETURN '(' expr ')' . ';'  (33)
 	ret_sent : RETURN '(' expr ')' .  (34)
 
-	';'  shift 286
+	';'  shift 284
 	'}'  reduce 34
 
 
+state 264
+	lamb_func_call : ID '(' ID ')' .  (91)
+
+	.  reduce 91
+
+
+state 265
+	lamb_func_call : ID '(' prefix_var ')' .  (92)
+
+	.  reduce 92
+
+
 state 266
-	lamb_func_call : ID '(' ID ')' .  (94)
+	lamb_func_call : ID '(' int_const ')' .  (93)
+
+	.  reduce 93
+
+
+state 267
+	lamb_func_call : ID '(' fl_const ')' .  (94)
 
 	.  reduce 94
 
 
-state 267
-	lamb_func_call : ID '(' prefix_var ')' .  (95)
-
-	.  reduce 95
-
-
 state 268
-	lamb_func_call : ID '(' int_const ')' .  (96)
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (51)
 
-	.  reduce 96
+	ENDIF  shift 285
+	.  error
 
 
 state 269
-	lamb_func_call : ID '(' fl_const ')' .  (97)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' '}' ENDIF . ';'  (57)
 
-	.  reduce 97
+	';'  shift 286
+	.  error
 
 
 state 270
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (54)
 
 	ENDIF  shift 287
 	.  error
 
 
 state 271
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' '}' ENDIF . ';'  (60)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' . ENDIF ';'  (55)
 
-	';'  shift 288
+	ENDIF  shift 288
 	.  error
 
 
 state 272
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (57)
-
-	ENDIF  shift 289
-	.  error
-
-
-state 273
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' . ENDIF ';'  (58)
-
-	ENDIF  shift 290
-	.  error
-
-
-state 274
 	l_exec_sent : l_exec_sent . exec_sent  (41)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ';'  (56)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent . '}' ';'  (53)
 
 	IF  shift 4
 	PRINT  shift 5
 	FOR  shift 6
 	ID  shift 8
-	'}'  shift 291
+	'}'  shift 289
 	.  error
 
-	exec_sent  goto 151
+	exec_sent  goto 148
 	l_var  goto 16
 	if_stmt  goto 17
 	assign_stmt  goto 18
@@ -3543,203 +3488,203 @@ state 274
 	prefix_var  goto 23
 
 
-state 275
-	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (53)
+state 273
+	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (50)
 
-	';'  shift 292
+	';'  shift 290
 	.  error
+
+
+state 274
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (52)
+
+	ENDIF  shift 291
+	.  error
+
+
+state 275
+	for_stmt : FOR ID FROM int_const TO int_const ')' '{' l_exec_sent '}' .  (105)
+
+	.  reduce 105
 
 
 state 276
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (55)
-
-	ENDIF  shift 293
-	.  error
-
-
-state 277
-	for_stmt : FOR ID FROM int_const TO int_const ')' '{' l_exec_sent '}' .  (108)
-
-	.  reduce 108
-
-
-state 278
-	for_stmt : FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent '}' .  (110)
-
-	.  reduce 110
-
-
-state 279
-	for_stmt : FOR '(' ID FROM TO int_const ')' '{' l_exec_sent '}' .  (113)
-
-	.  reduce 113
-
-
-state 280
-	for_stmt : FOR '(' ID FROM int_const TO ')' '{' l_exec_sent '}' .  (114)
-
-	.  reduce 114
-
-
-state 281
-	for_stmt : FOR '(' ID FROM int_const TO int_const '{' l_exec_sent '}' .  (107)
+	for_stmt : FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent '}' .  (107)
 
 	.  reduce 107
 
 
+state 277
+	for_stmt : FOR '(' ID FROM TO int_const ')' '{' l_exec_sent '}' .  (110)
+
+	.  reduce 110
+
+
+state 278
+	for_stmt : FOR '(' ID FROM int_const TO ')' '{' l_exec_sent '}' .  (111)
+
+	.  reduce 111
+
+
+state 279
+	for_stmt : FOR '(' ID FROM int_const TO int_const '{' l_exec_sent '}' .  (104)
+
+	.  reduce 104
+
+
+state 280
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' '}' .  (106)
+
+	.  reduce 106
+
+
+state 281
+	l_exec_sent : l_exec_sent . exec_sent  (41)
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent . '}'  (102)
+
+	IF  shift 4
+	PRINT  shift 5
+	FOR  shift 6
+	ID  shift 8
+	'}'  shift 292
+	.  error
+
+	exec_sent  goto 148
+	l_var  goto 16
+	if_stmt  goto 17
+	assign_stmt  goto 18
+	m_assign_stmt  goto 19
+	for_stmt  goto 20
+	func_call_stmt  goto 21
+	print_stmt  goto 22
+	prefix_var  goto 23
+
+
 state 282
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' '}' .  (109)
+	for_stmt : FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent '}' .  (109)
 
 	.  reduce 109
 
 
 state 283
-	l_exec_sent : l_exec_sent . exec_sent  (41)
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent . '}'  (105)
+	for_stmt : FOR '(' ID int_const TO int_const ')' '{' l_exec_sent '}' .  (108)
 
-	IF  shift 4
-	PRINT  shift 5
-	FOR  shift 6
-	ID  shift 8
-	'}'  shift 294
-	.  error
-
-	exec_sent  goto 151
-	l_var  goto 16
-	if_stmt  goto 17
-	assign_stmt  goto 18
-	m_assign_stmt  goto 19
-	for_stmt  goto 20
-	func_call_stmt  goto 21
-	print_stmt  goto 22
-	prefix_var  goto 23
+	.  reduce 108
 
 
 state 284
-	for_stmt : FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent '}' .  (112)
-
-	.  reduce 112
-
-
-state 285
-	for_stmt : FOR '(' ID int_const TO int_const ')' '{' l_exec_sent '}' .  (111)
-
-	.  reduce 111
-
-
-state 286
 	ret_sent : RETURN '(' expr ')' ';' .  (33)
 
 	.  reduce 33
 
 
+state 285
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (51)
+
+	';'  shift 293
+	.  error
+
+
+state 286
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' '}' ENDIF ';' .  (57)
+
+	.  reduce 57
+
+
 state 287
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (54)
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (54)
+
+	';'  shift 294
+	.  error
+
+
+state 288
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF . ';'  (55)
 
 	';'  shift 295
 	.  error
 
 
-state 288
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' '}' ENDIF ';' .  (60)
-
-	.  reduce 60
-
-
 state 289
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (57)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF  (49)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ';'  (53)
 
-	';'  shift 296
-	.  error
-
-
-state 290
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF . ';'  (58)
-
+	ENDIF  shift 296
 	';'  shift 297
 	.  error
 
 
-state 291
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ENDIF  (52)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' . ';'  (56)
-
-	ENDIF  shift 298
-	';'  shift 299
-	.  error
-
-
-state 292
-	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (53)
-
-	.  reduce 53
-
-
-state 293
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (55)
-
-	';'  shift 300
-	.  error
-
-
-state 294
-	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}' .  (105)
-
-	.  reduce 105
-
-
-state 295
-	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (54)
-
-	.  reduce 54
-
-
-state 296
-	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (57)
-
-	.  reduce 57
-
-
-state 297
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';' .  (58)
-
-	.  reduce 58
-
-
-state 298
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (50)
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF .  (52)
-
-	';'  shift 301
-	$end  reduce 52
-	ARROW  reduce 52
-	IF  reduce 52
-	PRINT  reduce 52
-	RETURN  reduce 52
-	FOR  reduce 52
-	INT_TYPE  reduce 52
-	ID  reduce 52
-	'}'  reduce 52
-
-
-state 299
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';' .  (56)
-
-	.  reduce 56
-
-
-state 300
-	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (55)
-
-	.  reduce 55
-
-
-state 301
-	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (50)
+state 290
+	if_stmt : IF cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (50)
 
 	.  reduce 50
 
 
-37 terminals, 43 nonterminals
-137 grammar rules, 302 states
+state 291
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (52)
+
+	';'  shift 298
+	.  error
+
+
+state 292
+	for_stmt : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}' .  (102)
+
+	.  reduce 102
+
+
+state 293
+	if_stmt : IF '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (51)
+
+	.  reduce 51
+
+
+state 294
+	if_stmt : IF '(' cond ')' '{' '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (54)
+
+	.  reduce 54
+
+
+state 295
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' '}' ENDIF ';' .  (55)
+
+	.  reduce 55
+
+
+state 296
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF . ';'  (47)
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF .  (49)
+
+	';'  shift 299
+	$end  reduce 49
+	ARROW  reduce 49
+	IF  reduce 49
+	PRINT  reduce 49
+	RETURN  reduce 49
+	FOR  reduce 49
+	INT_TYPE  reduce 49
+	ID  reduce 49
+	'}'  reduce 49
+
+
+state 297
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ';' .  (53)
+
+	.  reduce 53
+
+
+state 298
+	if_stmt : IF cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (52)
+
+	.  reduce 52
+
+
+state 299
+	if_stmt : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' .  (47)
+
+	.  reduce 47
+
+
+37 terminals, 42 nonterminals
+134 grammar rules, 300 states
