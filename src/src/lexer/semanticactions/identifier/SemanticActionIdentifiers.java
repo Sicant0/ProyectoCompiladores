@@ -14,7 +14,7 @@ public class SemanticActionIdentifiers implements SemanticAction {
             //truncar a 20 char
             String nonTruncatedLexeme = currentLexeme.toString();
             correctLexeme = currentLexeme.substring(0,20);
-            System.out.println("Line: " + currentLine[0] + ".Warning: the identifier " + nonTruncatedLexeme + " was truncated to: "+ correctLexeme + ".");
+            System.out.println("Linea " + currentLine[0] + ": Warning: el identificador '"+nonTruncatedLexeme+"' fue truncado a '"+correctLexeme+"'.");
         } else {
             correctLexeme = currentLexeme.toString();
         }

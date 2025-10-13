@@ -1,0 +1,15 @@
+TEST%MASSIGN {
+    int VAR1, VAR2;
+
+    @asignacion multiple correcta
+    VAR1, VAR2 = 224I, 22I;
+
+    @asignacion multiple incorrecta (falta de ',' entre lista de variables)
+    VAR1 VAR2 = 220I, 15I;
+
+    @asignacion multiple incorrecta (falta de ',' entre lista de constantes)
+    VAR1, VAR2 = 2220I 120I;
+
+    @asignacion multiple incorrecta (falta de ';')
+    VAR1, VAR2 = 22I, 2225I
+}

@@ -1,7 +1,7 @@
 %{
     import java.io.*;
     import lexer.lexicalanalyzer.LexicalAnalyzer;
-    import lexer.symboltable.SymbolTable;
+    import lexer.symboltable.*;
     import lexer.token.Token;
 %}
 
@@ -29,7 +29,7 @@ decl_sent       : var_decl
                 ;
 
 var_decl        : INT_TYPE l_var ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de variable/s");}
-                | INT_TYPE l_var error ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en declaracion de variables");}
+                | INT_TYPE l_var error {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ';' en declaracion de variables");}
                 ;
 
 func_decl       : INT_TYPE ID '(' l_form_param ')' '{' func_body '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de funcion");}
@@ -57,8 +57,16 @@ lambda_param    : LAMBDA ID
                 | LAMBDA {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal lambda");}
                 ;
 
-func_body       : l_sent ret_sent
+func_body       : l_sent_func ret_sent
                 | ret_sent
+                ;
+
+l_sent_func     : l_sent_func func_sent
+                | func_sent
+                ;
+
+func_sent       : sent
+                | lambda_stmt
                 ;
 
 ret_sent        : RETURN '(' expr ')' ';'
@@ -71,7 +79,6 @@ exec_sent       : if_stmt
                 | for_stmt
                 | func_call_stmt
                 | print_stmt
-                | lambda_stmt
                 ;
 
 l_exec_sent     : l_exec_sent exec_sent
@@ -84,12 +91,12 @@ assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + lexer.get
                 | prefix_var WA_ASSIGN expr error ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia assign");}
                 ;
 
-m_assign_stmt   : l_var '=' l_const ';'
-                | l_var '=' l_const error ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia multiple_assign");}
+m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion multiple");}
+                | l_var '=' l_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia multiple_assign");}
                 ;
 
-if_stmt         : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": inicio IF con rama ELSE");}
-                | IF '(' cond ')' '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": inicio IF sin rama ELSE");}
+if_stmt         : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia IF con rama ELSE");}
+                | IF '(' cond ')' '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia IF sin rama ELSE");}
                 | IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF {System.out.println("Linea " + ((Token)$12.obj).getNumberLine() + ": Error: falta de ';' en IF con rama ELSE");}
                 | IF  cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambos parentesis en condicion de IF con rama ELSE");}
                 | IF  '(' cond '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' ENDIF ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de parentesis de cierre en condicion de IF con rama ELSE");}
@@ -123,47 +130,42 @@ l_var           : l_var ',' ID
                 | ID
                 ;
 
-l_const         : l_const ',' const
-                | l_const const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes");}
-                | const
+l_const         : l_const ',' int_const
+                | l_const int_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes");}
+                | int_const
                 ;
 
 func_call_stmt  : ID '(' l_real_param ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion");}
                 | ID '(' l_real_param ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ';' en sentencia de llamado a funcion");}
                 ;
 
-func_call_expr  : n_func_call 
-                | lamb_func_call
-                ;
-
-n_func_call     : ID '(' l_real_param ')'
+n_func_call     : ID '(' l_real_param ')' {System.out.println("Linea " + lexer.getLineNumber() + ": llamado a funcion");}
                 ;
 
 l_real_param    : l_real_param ',' real_param 
                 | real_param
                 ;
 
-real_param      : normal_param 
-                | lambda_decl
+real_param      : expr ARROW ID
+                | lambda_decl ARROW ID
+                | expr ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real");}
+                | lambda_decl ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real");}
                 ;
 
-normal_param    : expr ARROW ID
-                | expr ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ';' en sentencia de llamado a funcion");}
-                ;
-
-lambda_decl     : '(' def_param ')' '{' l_exec_sent '}'
-                | '(' def_param ')' '{' l_exec_sent  error ')'  {System.out.println("Linea " + (((Token)$5.obj).getNumberLine()+1) + ": Error: falta de llave de cierre en declaracion de lambda");}
-                | '(' def_param ')' error '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda");}
+lambda_decl     : '(' def_param ')' '{' l_exec_sent '}' {System.out.println("Linea " + lexer.getLineNumber() + ": definicion de funcion lambda");}
+                | '(' def_param ')' '{' l_exec_sent {System.out.println("Linea " + (((Token)$5.obj).getNumberLine()+1) + ": Error: falta de llave de cierre en declaracion de lambda");}
+                | '(' def_param ')' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda");}
                 | '(' def_param ')' l_exec_sent {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda");}
                 ;
 
 lamb_func_call  : ID '(' ID ')' 
                 | ID '(' prefix_var ')'
-                | ID '(' const ')'
+                | ID '(' int_const ')'
+                | ID '(' fl_const ')'
                 ;
 
 lambda_stmt     : lamb_func_call ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
-                | lamb_func_call error ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda");}
+                | lamb_func_call {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda");}
                 ;
 
 print_stmt      : PRINT '(' expr ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT");}
@@ -173,32 +175,35 @@ print_stmt      : PRINT '(' expr ')' ';' {System.out.println("Linea " + lexer.ge
                 | PRINT '(' ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT");}
                 ;
 
-for_stmt        : FOR '(' ID FROM const TO const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de FOR");}
-                | FOR ID FROM const TO const '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de ambos parentesis en condicion de FOR");}
-                | FOR '(' ID FROM const TO const '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta parentesis de cierre en condicion de FOR");}
-                | FOR ID FROM const TO const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta parentesis de inicio en condicion de FOR");}
-                | FOR '(' ID FROM const TO const ')' '{' '}'  {System.out.println("Linea " + (((Token)$9.obj).getNumberLine()+1) + ": falta cuerpo de FOR");}
-                | FOR '(' FROM const TO const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de identificador de variable de condicion de FOR");}
-                | FOR '(' ID const TO const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de FROM en FOR");}
-                | FOR '(' ID FROM const const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de TO en FOR");}
-                | FOR '(' ID FROM TO const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de primera constante en condicion de FOR");}
-                | FOR '(' ID FROM const TO ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de segunda constante en condicion de FOR");}
+for_stmt        : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de FOR");}
+                | FOR ID FROM int_const TO int_const '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de ambos parentesis en condicion de FOR");}
+                | FOR '(' ID FROM int_const TO int_const '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta parentesis de cierre en condicion de FOR");}
+                | FOR ID FROM int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta parentesis de inicio en condicion de FOR");}
+                | FOR '(' ID FROM int_const TO int_const ')' '{' '}'  {System.out.println("Linea " + (((Token)$9.obj).getNumberLine()+1) + ": falta cuerpo de FOR");}
+                | FOR '(' FROM int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de identificador de variable de condicion de FOR");}
+                | FOR '(' ID int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de FROM en FOR");}
+                | FOR '(' ID FROM int_const int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de TO en FOR");}
+                | FOR '(' ID FROM TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de primera constante en condicion de FOR");}
+                | FOR '(' ID FROM int_const TO ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de segunda constante en condicion de FOR");}
                 | FOR '(' ID FROM TO ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de ambas constantes en condicion de FOR");}
                 ;
 
 prefix_var      : ID '.' ID
                 ;
 
-const           : INT_CONST
-                | FL_CONST
-                | '-' INT_CONST {}
-                | '-' FL_CONST {}
+int_const       : INT_CONST
+                | '-' INT_CONST {check_integer_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
                 ;
 
-factor          : const
+fl_const        : FL_CONST
+                | '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
+                ;
+
+factor          : int_const
+                | fl_const
                 | ID
                 | prefix_var
-                | func_call_expr
+                | n_func_call
                 ;
 
 operador_term   : '*'
@@ -219,6 +224,7 @@ expr            : expr operador_expr term
                 | expr operador_expr error ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
                 | term
                 ;
+
 %%
 
     private LexicalAnalyzer lexer;
@@ -237,37 +243,110 @@ expr            : expr operador_expr term
     }
 
     public void check_integer_const_bounds(String intLexeme, int line){
-        private static final double lowerbound = -(Math.pow(2, 15) - 1);
-        //chequear si agregando el - adelante y sacandole el I (construir un nuevo entero negativo), si esta fuera de rango
-        StringBuilder newNegativeIntLexeme = "-" + intLexeme
-        newNegativeIntLexeme.replace("I", "");
-        int negIntValue = Integer.parseInt(newNegativeIntLexeme);
-        if (negIntValue < lowerbound){
-            {System.out.println("Linea " + line + ": Error: constante entera fuera de rango");}
+        final double lowerbound = -(Math.pow(2, 15));
+        
+        //CHECK DE SI EL OPUESTO POSITIVO ES EL UNICO EXISTENTE (ENTONCES, LO ELIMINA SI ES EL CASO)
+        Symbol positiveInt = st.getSymbol(intLexeme);
+        if(positiveInt != null){
+            if(positiveInt.getNumberOfInstances() == 1){
+                st.deleteSymbol(intLexeme);
+            } else {
+                positiveInt.decrementNumberOfInstances();
+            }
+        }
+        StringBuilder negLexeme = new StringBuilder(intLexeme);
+        negLexeme.insert(0, "-");
+        Symbol neg_integer_symbol = st.getSymbol(negLexeme.toString());
+        //CHECKEO SI EXISTE YA LA CONSTANTE NEGATIVA EN LA TABLA DE SIMBOLOS. Si EXISTE, INCREMENTO INSTANCIAS; SINO, CHECKEO BOUNDS.
+        if (neg_integer_symbol != null){
+            neg_integer_symbol.incrementNumberOfInstances();
         } else {
-            //hay que hacer algo aca...
+            StringBuilder neg_lexeme_without_I = new StringBuilder(negLexeme);
+            neg_lexeme_without_I.deleteCharAt(neg_lexeme_without_I.length()-1);
+            int negIntValue = Integer.parseInt(neg_lexeme_without_I.toString());
+            if (negIntValue < lowerbound){
+                System.out.println("Linea " + line + ": Error: constante entera por debajo del valor minimo reconocible. Sera acotada a dicho valor (-32768)");
+                negIntValue = (int) lowerbound;
+                negLexeme = new StringBuilder("-"+ negIntValue);
+                //COMO PUEDE HABER CAMBIADO EL LEXEMA PORQUE SE ACOTO LA CONSTANTE, CHEQUEO SI EXISTE EN LA TABLA DE SIMBOLOS. SI EXISTE, INCREMENTO INSTANCIAS, SINO LA CREO.
+                neg_integer_symbol = st.getSymbol(negLexeme.toString());
+                if(neg_integer_symbol != null){
+                    neg_integer_symbol.incrementNumberOfInstances();
+                } else {
+                    st.putSymbol(negLexeme.toString(),new Symbol(negLexeme.toString(), null, (float)negIntValue));
+                }
+            } else {
+                //SI NO EXCEDE BOUNDS, NO PUEDE CAMBIAR DE LEXEMA, Y COMO YA CHEQUE SI EXISTE O NO, SIMPLEMENTE LO AGREGO A LA TABLA DE SIMBOLOS
+                st.putSymbol(negLexeme.toString(),new Symbol(negLexeme.toString(), null, (float)negIntValue));
+            }
         }
     }
 
     public void check_float_const_bounds(String floatLexeme, int line){
-        private static final mantisseMin = -3.40282347 ;
-        private static final mantisseMax = -1.17549435 ;
-        private static final minExponent = -38;
-        private static final maxExponent = 38;
-        StringBuilder floatBuilt = floatLexeme; //hay q importar StringBuilder
-        floatBuilt.insert(0, "-"); //le agrego el negativo
-        int indexSeparation = floatBuilt.indexOf("F");
-        double mantisse = Double.parseDouble(floatBuilt.substring(0, indexSeparation));
-        int exponent =  Integer.parseInt(floatBuilt.substring(indexSeparation + 1));
-        if (exponent < minExponent && mantisse < mantisseMin){
-            System.out.println();
-        } else if (exponent > maxExponent && mantisse > mantisseMax){
-            System.out.println()
+        final double minMantisse = -3.40282347;
+        final double maxMantisse = -1.17549435;
+        final int minExponent = -38;
+        final int maxExponent = 38;
+        final double minFloat = -1.17549435e-38;
+        final double maxFloat = -3.40282347e+38;
+        //CHECK DE SI EL OPUESTO POSITIVO ES EL UNICO EXISTENTE (ENTONCES, LO ELIMINA SI ES EL CASO)
+        Symbol positiveFloat = st.getSymbol(floatLexeme.toString());
+        if (positiveFloat.getNumberOfInstances() == 1){
+            st.deleteSymbol(positiveFloat.getLexeme());
         } else {
-            //hay q hacer algo aca...
+            positiveFloat.decrementNumberOfInstances();
+        }
+        StringBuilder floatBuilt = new StringBuilder(floatLexeme); //hay q importar StringBuilder
+        floatBuilt.insert(0, "-"); //le agrego el negativo adelante
+        Symbol existingSymbol = st.getSymbol(floatBuilt.toString());
+        //CHECKEO SI EXISTE YA LA CONSTANTE NEGATIVA EN LA TABLA DE SIMBOLOS. Si EXISTE, INCREMENTO INSTANCIAS; SINO, CHECKEO BOUNDS.
+        if (existingSymbol != null){
+            existingSymbol.incrementNumberOfInstances(); //el negativo existe, le aumento la cantidad de instancias
+        } else {
+            int indexSeparation = floatBuilt.indexOf("F");
+            double doubleValue;
+            double mantisse = Double.parseDouble(floatBuilt.substring(0, indexSeparation));
+            int exponent =  Integer.parseInt(floatBuilt.substring(indexSeparation + 1));
+            if (indexSeparation != -1) {
+                if (mantisse > minMantisse && exponent <= minExponent) {
+                    //se paso de minimo
+                    System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por debajo del valor minimo negativo reconocible. Sera acotada a dicho valor (-1.17549435F-38).");
+                    doubleValue = minFloat;
+                    floatBuilt = new StringBuilder("-1.17549435F-38");
+                } else if (mantisse > maxMantisse && exponent >= maxExponent) {
+                    System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por encima del valor maximo negativo reconocible. Sera acotada a dicho valor (-3.40282347F+38).");
+                    doubleValue = maxFloat;
+                    floatBuilt = new StringBuilder("-3.40282347F+38");
+                } else {
+                    doubleValue = mantisse * Math.pow(10, exponent);
+                    if (doubleValue > minFloat && doubleValue != 0.0){
+                        System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por debajo del valor minimo negativo reconocible. Sera acotada a dicho valor (-1.17549435F-38).");
+                        doubleValue = minFloat;
+                        floatBuilt = new StringBuilder("-1.17549435F-38");
+                    } else if (doubleValue < maxFloat){
+                        System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por encima del valor maximo negativo reconocible. Sera acotada a dicho valor (-3.40282347F+38).");
+                        doubleValue = maxFloat;
+                        floatBuilt = new StringBuilder("-3.40282347F+38");
+                    }
+                }
+                //COMO PUEDE HABER CAMBIADO EL LEXEMA PORQUE SE ACOTO LA CONSTANTE, CHEQUEO SI EXISTE EN LA TABLA DE SIMBOLOS. SI EXISTE, INCREMENTO INSTANCIAS, SINO LA CREO.
+                float floatValue = (float) doubleValue;
+                //chequeo si hay que sumar nro instancias de const negativa
+                existingSymbol = st.getSymbol(floatBuilt.toString());
+                if (existingSymbol != null){
+                    existingSymbol.incrementNumberOfInstances();
+                } else {
+                    st.putSymbol(floatBuilt.toString(), new Symbol(floatBuilt.toString(), null, floatValue));
+                }
+            } else {
+                //LA CONSTANTE NO TIENE EXPONENTE, LA CREO YA QUE NO CAMBIO DE LEXEMA, Y YA CHEQUEE ANTES QUE NO EXISTIA
+                doubleValue = Float.parseFloat(floatBuilt.toString());
+                float floatValue = (float) doubleValue;
+                st.putSymbol(floatBuilt.toString(), new Symbol(floatBuilt.toString(), null, floatValue));
+            }
         }
     }
 
     public void yyerror(String s){
-        System.out.println("Ha ocurrido un error en el reconocimiento de una regla del lenguaje");
+        System.out.println("Ha ocurrido un error al intentar reconocer una regla valida del lenguaje.");
     }

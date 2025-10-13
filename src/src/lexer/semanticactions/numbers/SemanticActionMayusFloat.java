@@ -13,7 +13,7 @@ public class SemanticActionMayusFloat implements SemanticAction {
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         if (lastChar != 'F'){
-            System.out.println("Error in line: "+ currentLine[0]+". 'F' expected, '"+lastChar+"' found. The float written before the character found will be taken as having no exponent value.");
+            System.out.println("Linea " + currentLine[0] + ": Error: 'F' esperada, se encontro '"+lastChar+"'. La constante flotante escrita antes del caracter encontrado sera tomada como si no tuviera valor exponencial.");
             currentLexeme.append("F"); //agrego la F
             return smf.applyAction(currentLexeme, lastChar, currentIndex, currentLine, symbolTable);
         } else {

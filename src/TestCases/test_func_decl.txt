@@ -1,0 +1,39 @@
+TEST%FUNC%DECL {
+    @funcion definida correctamente
+    int F1(int A, int B) {
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+
+    @funcion definida incorrectamente (falta de tipo de dato en func)
+    int F2(A){
+        print(A);
+        return (A);
+    }
+
+    @funcion definida incorrectamente (falta de ID con cvr precedente)
+    int F3(cvr int ){
+        return (A);
+    }
+
+    @funcion definida incorrectamente (falta de ID de funcion)
+    int (int A, int B) {
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+
+    @funcion definida incorrectamente (falta de ID de lambda) (ignorar el sentido de la funcion, no lo tiene)
+    int F3(lambda ) {
+        B(12I);
+        return (22I);
+    }
+
+    @funcion definida correctamente, excepto la falta de ';' en return
+    int F1(int A, int B) {
+        A := 22I;
+        B := 220I;
+        return (A+B)
+    }
+}

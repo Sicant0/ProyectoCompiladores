@@ -1,0 +1,26 @@
+TEST%FUNC%CALL {
+    int VAR1;
+    @def de funcion
+    int F1 (int A, lambda B){
+        B(A);
+        return (A / 2I);
+    }
+
+    @llamado correcto de la funcion
+    VAR1 := F1(25I -> A, (int C) {print(C);} -> B);
+
+    @llamado incorrecto de la funcion (falta de parametro formal respectivo, en param normal)
+    VAR1 := F1(25I -> , (int C) {print(C);} -> B);
+
+    @llamado incorrecto de la funcion (falta de parametro formal respectivo, en param lambda)
+    VAR1 := F1(25I -> A, (int C) {print(C);} -> );
+
+    @llamado incorrecto, error de definicion de lambda (falta de primer llave)
+    VAR1 := F1(25I -> A, (int C) print(C);} -> B);
+
+    @llamado incorrecto, error de definicion de lambda (falta de segunda llave)
+    VAR1 := F1((int C) {print(C); -> B);
+
+    @llamado incorrecto, error de definicion de lambda (falta de ambas llaves)
+    VAR1 := F1(25I -> A, (int C) print(C); -> B);
+}

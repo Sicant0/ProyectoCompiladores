@@ -7,7 +7,7 @@ public class SemanticActionWalrusAssignmentError implements SemanticAction {
     public SemanticActionWalrusAssignmentError() {}
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
-        System.out.println("Error in line: "+ currentLine[0]+". '=' expected, found '"+lastChar+"' found. The character found will be discarded and the walrus assignment will be recognized as such.");
+        System.out.println("Linea " + currentLine[0] + ": Error: '=' esperado, se encontro '" +lastChar+"'. El caracter encontrado se descartara y el operador de asignacion ':=' sera reconocido como tal.");
         return new Token(262, null, true, currentLine[0]);
     }
 }

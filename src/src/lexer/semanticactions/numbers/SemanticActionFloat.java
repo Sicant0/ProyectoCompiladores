@@ -25,32 +25,41 @@ public class SemanticActionFloat implements SemanticAction {
             int indexSeparation = currentLexeme.indexOf("F");
             double doubleValue;
             if (indexSeparation != -1) {
-                //hay parte con exponente
-                //System.out.println("parte mantisa string: " + currentLexeme.substring(0, indexSeparation));
-                //System.out.println("parte exponente string: " + currentLexeme.substring(indexSeparation + 1));
                 double mantisse = Double.parseDouble(currentLexeme.substring(0, indexSeparation));
                 int exponent =  Integer.parseInt(currentLexeme.substring(indexSeparation + 1));
-                //System.out.println("numero mantisa: " + mantisse);
-                //System.out.println("numero exponente: " + exponent);
                 if (mantisse > minMantisse && exponent <= minExponent) {
                     //se paso de minimo
-                    System.out.println("Error in line: "+ currentLine[0]+". The value is out of bounds. The float constant will be recognized as having minimum positive value");
+                    System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por debajo del valor minimo positivo reconocible. Sera acotada a dicho valor (1.17549435F-38).");
                     doubleValue = minFloat;
+                    currentLexeme = new StringBuilder("1.17549435F-38");
                 } else if (mantisse > maxMantisse && exponent >= maxExponent) {
-                    System.out.println("Error in line: "+ currentLine[0]+". The value is out of bounds. The float constant will be recognized as having maximum positive value");
+                    System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por encima del valor maximo positivo reconocible. Sera acotada a dicho valor (3.40282347F+38).");
                     doubleValue = maxFloat;
+                    currentLexeme = new StringBuilder("3.40282347F+38");
                 } else {
                     doubleValue = mantisse * Math.pow(10, exponent);
+                    if (doubleValue < minFloat && doubleValue != 0.0){
+                        System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por debajo del valor minimo positivo reconocible. Sera acotada a dicho valor (1.17549435F-38).");
+                        doubleValue = minFloat;
+                        currentLexeme = new StringBuilder("1.17549435F-38");
+                    } else if (doubleValue > maxFloat){
+                        System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por encima del valor maximo positivo reconocible. Sera acotada a dicho valor (3.40282347F+38).");
+                        doubleValue = maxFloat;
+                        currentLexeme = new StringBuilder("3.40282347F+38");
+                    }
                 }
             } else {
                 //no hay parte con exponente
                 doubleValue = Float.parseFloat(currentLexeme.toString());
             }
-            //check bounds ONLY OF POSITIVE SIDE, AS NO SIGN CAN BE RECOGNIZED, I HAVE TO DISCUSS THIS, SHOULD I DISCARD THE MINUS AND ONLY GET THE POSITIVE VALUE?
-            float floatValue = (float) doubleValue;
-            String lexemeString = currentLexeme.toString();
-            symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, floatValue, false));
-            return new Token(275, lexemeString,true, currentLine[0]);
+            existingSymbol = symbolTable.getSymbol(currentLexeme.toString());
+            if (existingSymbol != null){
+                existingSymbol.incrementNumberOfInstances();
+            } else {
+                float floatValue = (float) doubleValue;
+                symbolTable.putSymbol(currentLexeme.toString(), new Symbol(currentLexeme.toString(), null, floatValue));
+            }
+            return new Token(275, currentLexeme.toString(),true, currentLine[0]);
         }
     }
 }

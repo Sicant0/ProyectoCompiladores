@@ -12,7 +12,7 @@ public class SemanticActionSignError implements SemanticAction {
     }
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
-        System.out.println("Error in line: "+ currentLine[0]+". '+' or '-' expected, '"+lastChar+"' found. The float value will be taken as having exponent value equal to 1");
+        System.out.println("Linea " + currentLine[0] + ": Error: '+' o '-' esperado, se encontro '"+lastChar+"'. La constante flotante escrita antes del caracter encontrado se tomara como si tuviera un valor de exponente igual a +1.0.");
         currentLexeme.append("+1.0");
         return semanticAction.applyAction(currentLexeme, lastChar, currentIndex, currentLine, symbolTable);
     }

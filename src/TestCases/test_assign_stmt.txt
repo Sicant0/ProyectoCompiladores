@@ -1,0 +1,21 @@
+TEST%ASSIGN {
+    int VAR1, VAR2;
+    
+    @asignacion correcta con variable no prefijada
+    VAR1 := 22I;
+
+    @asignacion correcta con variable prefijada (ignorar que no existe F1)
+    F1.VAR2 := 220I;
+
+    @asignacion incorrecta con variable no prefijada (falta de ';')
+    VAR1 := 22I
+
+    @esta sentencia se ignora, ya que se usa de sincronizacion el ';' de ella
+    print(&esto va a ser ignorado&);
+
+    @asignacion incorrecta con variable prefijada (falta de ';')
+    @F1.VAR2 := 22I
+
+    @esta sentencia se ignora, ya que se usa de sincronizacion el ';' de ella
+    @print(&esto va a ser ignorado&);
+}

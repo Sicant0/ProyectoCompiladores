@@ -1,0 +1,55 @@
+TEST%FOR {
+    @for correcto
+    for (IDENTIFICADOR from 0I to 120I) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de primer parentesis
+    for IDENTIFICADOR from 0I to 120I) {
+      print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de segundo parentesis
+    for (IDENTIFICADOR from 0I to 120I {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de ambos parentesis
+    for IDENTIFICADOR from 0I to 120I {
+       print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de identificador
+    for ( from 0I to 120I) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de from
+    for (IDENTIFICADOR 0I to 120I) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de to
+    for (IDENTIFICADOR from 0I 120I) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de primera constante
+    for (IDENTIFICADOR from to 120I) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    @for con falta de segunda constante
+    for (IDENTIFICADOR from 0I to ) {
+        print(&esto es una impresion dentro del cuerpo de un for&)
+    }
+
+    @for con falta de ambas constantes
+    for (IDENTIFICADOR from to ) {
+        print(&esto es una impresion dentro del cuerpo de un for&)
+    }
+
+    @for correcto
+    for (IDENTIFICADOR from 0I to 120I) {
+    }
+}

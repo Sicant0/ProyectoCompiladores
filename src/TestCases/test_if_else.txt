@@ -1,0 +1,61 @@
+TESTIFELSE {
+    
+    @if con rama else correcto
+    if (12I > 5I){
+        print(&esta es la primera rama de este IF&);
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    @if con rama else, sin endif
+    if (12I > 5I){
+        print(&esta es la primera rama de este IF&);
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } ;
+
+    @ if con rama else, sin ';'
+    if (12I > 5I){
+        print(&esta es la primera rama de este IF&);
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } endif
+
+     @if con rama else, sin primer cuerpo de sentencias
+    if (12I > 5I){
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    @if con rama else, sin segundo cuerpo de sentencias
+    if (12I > 5I){
+        print(&esta es la primera rama de este IF&);
+    } else {
+    } endif ;
+
+    @if con rama else, sin ambos cuerpos de sentencias
+    if (12I > 5I){
+    } else {
+    } endif ;
+
+    @if con rama else, con falta de primer parentesis en condicion
+    if 12I > 5I){
+        print(&esta es la primera rama de este IF&);
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    @if con rama else, con falta de segundo parentesis en condicion
+    if (12I > 5I{
+        print(&esta es la primera rama de este IF&);
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    @if con rama else, con falta de ambos parentesis en condicion
+    if 12I > 5I {
+        print(&esta es la primera rama de este IF&);
+    } else {
+        print(&esta es la segunda rama de este IF&);
+    } endif ;
+}

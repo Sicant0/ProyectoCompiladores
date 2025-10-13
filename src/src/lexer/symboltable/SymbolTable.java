@@ -16,4 +16,14 @@ public class SymbolTable {
     public boolean existSymbol(String symbolName) {
         return table.containsKey(symbolName);
     }
+    public void deleteSymbol(String symbolName){
+        table.remove(symbolName);
+    }
+    public void printSymbolTable(){
+        System.out.println("Contenido de la tabla de simbolos:");
+        for (String key : table.keySet()) {
+            Symbol symbol = table.get(key);
+            System.out.println("Lexema: " + symbol.getLexeme() + ". Stringvalue: " + symbol.getStringValue() + ". NumericValue: " + symbol.getNumericValue() + ". Number of instances: " + symbol.getNumberOfInstances());
+        }
+    }
 }

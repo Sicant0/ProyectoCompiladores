@@ -10,7 +10,7 @@ public class SemanticActionMultilineString implements SemanticAction {
         //deberia crear symbol y agregarlo a tabla de simbolos
         currentLexeme.append(lastChar);
         String lexemeString = currentLexeme.toString();
-        symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, lexemeString));
+        symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, lexemeString, null));
         return new Token(276, lexemeString, true, currentLine[0]); //determinar codigo asociado
     }
 }

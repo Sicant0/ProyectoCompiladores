@@ -1,0 +1,36 @@
+TESTIF {
+    @if correcto
+    if (12I > 5I){
+        print(&esta es la unica rama de este IF&);
+    } endif ;
+
+    @if sin endif
+    if (12I > 5I){
+        print(&esta es la unica rama de este IF&);
+    } ;
+
+    @if sin ';'
+    if (12I > 5I){
+        print(&esta es la unica rama de este IF&);
+    } endif
+
+    @if sin cuerpo de sentencias
+    if (12I > 5I){
+    } endif ;
+
+    @if con falta de primer parentesis en condicion
+    if 12I > 5I){
+        print(&esta es la unica rama de este IF&);
+    } endif ;
+
+    @if con falta de segundo parentesis en condicion
+    if (12I > 5I{
+        print(&esta es la unica rama de este IF&);
+    } endif ;
+
+    @if con falta de ambos parentesis en condicion
+    if 12I > 5I{
+        print(&esta es la unica rama de este IF&);
+    } endif ;
+
+}

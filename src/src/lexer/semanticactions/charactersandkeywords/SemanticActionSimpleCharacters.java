@@ -37,10 +37,10 @@ public class SemanticActionSimpleCharacters implements SemanticAction {
         Integer tokenType = getTokenType(lastChar.toString());
         if (tokenType == null) {
             if (lastChar != '$') {
-                System.out.println("Error in line " + currentLine[0] + "; single character: '" + lastChar + "' does not exist. The character will be discarded.");
+                System.out.println("Linea " + currentLine[0] + ": Error: el caracter '"+lastChar+"' no se corresponde con ningun caracter reconocible por el lenguaje. Dicho caracter sera descartado.");
             }
             return null;
         }
-        return new Token(tokenType, null, true, currentLine[0]); //cambiar por el registry
+        return new Token(tokenType, null, true, currentLine[0]);
     }
 }

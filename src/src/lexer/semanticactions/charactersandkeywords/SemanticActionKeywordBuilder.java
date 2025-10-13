@@ -55,7 +55,7 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
         //System.out.println(currentLexeme.toString());
         int lexemeContent = isLexemeContent(currentLexeme.toString());
         if (lexemeContent == -1) {
-            System.out.println("Error in line: " + currentLine[0] + ". Current lexeme " + currentLexeme.toString() + " does not match with any keyword. Characters will be discarded");
+            System.out.println("Linea " + currentLine[0] + ": Error: el lexema actual '"+currentLexeme.toString()+"' no se corresponde con ninguna palabra reservada. Los caracteres leidos seran descartados.");
             currentIndex[0]--;
             currentLexeme.setLength(0); //Tomamos la acción de borrar el contenido del lexema actual.
             return new Token(-1, "", false, currentLine[0]);

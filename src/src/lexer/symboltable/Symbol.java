@@ -2,37 +2,32 @@ package lexer.symboltable;
 
 public class Symbol {
     private String lexeme;
-    private float numericValue;
-    private boolean isInt;
+    private Float numericValue;
     private String stringValue;
     private int numberOfInstances;
     //constructors
     public Symbol(String lexeme) {
+        //constructor para variables, funciones, etc.
         this.lexeme = lexeme;
-    }
-
-    public Symbol(String lexeme, String stringValue) {
-        this.lexeme = lexeme;
-        this.stringValue = stringValue;
+        this.numericValue = null;
+        this.stringValue = null;
         this.numberOfInstances = 1;
     }
 
-    public Symbol(String lexeme, float numericValue, boolean isInt) {
+    public Symbol(String lexeme, String stringValue, Float numericValue) {
+        //constructor para cadenas multilinea y constantes
         this.lexeme = lexeme;
+        this.stringValue = stringValue;
         this.numericValue = numericValue;
-        this.isInt = isInt;
+        this.numberOfInstances = 1;
     }
+
     //getters
     public String getLexeme() {
         return lexeme;
     }
-    public boolean isInt() {
-        return isInt;
-    }
-    public int getInt(){
-        return (int)numericValue;
-    }
-    public float getFloat() {
+
+    public Float getNumericValue(){
         return numericValue;
     }
 

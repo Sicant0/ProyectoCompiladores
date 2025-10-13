@@ -1,0 +1,2 @@
+ID%PROGRAMA
+    print(&esto es un programa sin llaves&);   

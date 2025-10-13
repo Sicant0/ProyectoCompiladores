@@ -13,7 +13,7 @@ public class SemanticActionInteger implements SemanticAction {
         if (lastChar != 'I') {
             //si no es I, devuelvo char (puede venir cualquier caracter, no solo una letra mayuscula)
             currentIndex[0]--;
-            System.out.println("Error in line "+ currentLine[0] + ". Expected 'I', found: '"+ lastChar + "'. The integer value will be recognized as if an 'I' character was typed in.");
+            System.out.println("Linea " + currentLine[0] + ": Error: 'I' esperada, se encontro '"+lastChar+"'. La constante entera sera reconocida como si se hubiera ingresado un caracter 'I'.");
         }
         //chequea si existe en la tabla
         Symbol existingSymbol = symbolTable.getSymbol(currentLexeme.toString() + 'I');
@@ -25,12 +25,13 @@ public class SemanticActionInteger implements SemanticAction {
             //controlo los bounds
             int intNum = Integer.parseInt(currentLexeme.toString());
             if (intNum > upperBound) {
-                System.out.println("Error in line " + currentLine[0] + ". Integer constant is out of bounds. The integer constant will be recognized as having the maximum int value.");
+                System.out.println("Linea " + currentLine[0] + ": Error: la constante entera se encuentra por encima del valor maximo positivo entero permitido. La constante tomara dicho valor (32767).");
                 intNum = (int) upperBound;
+                currentLexeme = new StringBuilder(""+ intNum);
             }
             currentLexeme.append('I'); //agrego la 'I' siempre, sea porque llego por input o agrego por error de input
             String lexemeString = currentLexeme.toString();
-            symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, (float) intNum, true));
+            symbolTable.putSymbol(lexemeString, new Symbol(lexemeString, null, (float)intNum));
             return new Token(274, lexemeString, true, currentLine[0]); 
         }
     }

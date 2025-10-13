@@ -1,0 +1,9 @@
+PROG%COND {
+    if (22I > 220I){
+        print(&cond correcto&);
+    } endif ;
+
+    if (12I 220I){
+        print(22I);
+    } endif;
+}
