@@ -86,9 +86,8 @@ l_exec_sent     : l_exec_sent exec_sent
 
 assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion");}
                 | prefix_var WA_ASSIGN expr ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion");}
-                | ID WA_ASSIGN expr error ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia assign");}
-                | prefix_var WA_ASSIGN expr error ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia assign");}
                 ;
+
 
 m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de asignacion multiple");}
                 | l_var '=' l_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia multiple_assign");}
@@ -113,6 +112,7 @@ if_stmt         : IF '(' cond ')' '{' l_exec_sent '}' ELSE '{' l_exec_sent '}' E
                 ;
 
 cond            : expr comparator expr
+                | expr comparator error ')'{System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de segundo operando en condicion de if");}
                 | expr error ')' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de comparador entre expresiones en condicion de if");}
                 ;
 
@@ -214,13 +214,13 @@ operador_expr   : '+'
                 ;
 
 term            : term operador_term factor
-                | term operador_term error ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+                | term operador_term error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
                 | factor
                 ;
 
 expr            : expr operador_expr term
                 | expr error ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
-                | expr operador_expr error ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+                | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
                 | term
                 ;
 

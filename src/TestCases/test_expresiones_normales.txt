@@ -1,0 +1,18 @@
+TEST%EXPRESION {
+    @correcto
+    VAR1 := 223I / 2.0 + 12I ;
+
+    @incorrecto (falta de operando)
+    VAR1 := 222I-;
+
+    @incorrecto (falta de operando, mas anidado)
+    VAR1 := 222I - 20I / ;
+
+    if (22I > 22I *){
+        print(&hola&);
+    } endif;
+
+    if (22I* > ){
+        print(&hola&);
+    } endif;
+}
