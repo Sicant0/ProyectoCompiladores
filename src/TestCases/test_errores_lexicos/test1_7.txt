@@ -1,0 +1,15 @@
+PROGRAM {
+    int IF, ELSE, FROM, TO, ENDIF, RETURN, LAMBDA, INT, CVR, PRINT, FOR;
+    for (IF from 5I to 25I){
+        if (ELSE > 1.25F-2){
+            print(PRINT+FROM+TO);
+        } else {
+            print(INT/FOR+ENDIF);
+        } endif;
+    }
+    int F1(int A, lambda B){
+        B(A);
+        return (A);
+    }
+    CVR := F1(LAMBDA -> A, (int C) {C := C * 2I;} -> B);
+}

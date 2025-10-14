@@ -1,0 +1,17 @@
+PROGRAMA%2 {
+    int F1(int , lambda B){
+        B(A);
+        return(A + 120I 245.22F+33);
+    }
+
+    int VAR1 VAR2;
+
+    VAR1, VAR2 = 125I 250I;
+    for (INT from 0I to ){
+        if (INT VAR1){
+            print(&INT menor que VAR&);
+        } else {
+            print(&INT mayot que VAR&);
+        } ;
+    }
+    VAR1 := F1(VAR2 -> , (int C) { C := C * 2I;} -> B);

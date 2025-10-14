@@ -1,0 +1,9 @@
+PROGRAM{
+    print(&esta cadena se extiende solo sobre la misma linea, y va a ser guardada en la tabla de simbolos como tal&);
+    print(&
+    esta cadena
+    esta dividida en varias lineas
+    pero en la tabla de simbolos
+    va a estar como si fuera en una sola linea
+    &);
+}

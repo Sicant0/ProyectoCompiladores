@@ -68,7 +68,7 @@ func_sent       : sent
                 | lambda_stmt
                 ;
 
-ret_sent        : RETURN '(' expr ')' ';'
+ret_sent        : RETURN '(' expr ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return");}
                 | RETURN '(' expr ')'  {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia return");}
                 ;
 
@@ -125,7 +125,7 @@ comparator      : EQ
                 ;
 
 l_var           : l_var ',' ID
-                | l_var ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declacion de variables");}
+                | l_var ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables");}
                 | ID
                 ;
 
@@ -248,7 +248,7 @@ factor_simple   : INT_CONST
     public int yylex(){
         Token token = lexer.getToken();
         yylval = new ParserVal(token); //asignamos token a yllval
-        System.out.println("tipo: " + token.getType() + ". lexema: " + token.getLexeme());
+        //System.out.println("tipo: " + token.getType() + ". lexema: " + token.getLexeme());
         return token.getType();
     }
 

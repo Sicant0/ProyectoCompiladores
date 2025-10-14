@@ -708,7 +708,7 @@ final static String yyrule[] = {
     public int yylex(){
         Token token = lexer.getToken();
         yylval = new ParserVal(token); //asignamos token a yllval
-        System.out.println("tipo: " + token.getType() + ". lexema: " + token.getLexeme());
+        //System.out.println("tipo: " + token.getType() + ". lexema: " + token.getLexeme());
         return token.getType();
     }
 
@@ -1022,6 +1022,10 @@ case 26:
 //#line 56 "grammar.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal lambda");}
 break;
+case 33:
+//#line 71 "grammar.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return");}
+break;
 case 34:
 //#line 72 "grammar.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia return");}
@@ -1120,7 +1124,7 @@ case 66:
 break;
 case 74:
 //#line 128 "grammar.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declacion de variables");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables");}
 break;
 case 77:
 //#line 133 "grammar.y"
@@ -1254,7 +1258,7 @@ case 132:
 //#line 224 "grammar.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
 break;
-//#line 1181 "Parser.java"
+//#line 1185 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
