@@ -4,6 +4,26 @@ TEST%FOR {
         print(&esto es una impresion dentro del cuerpo de un for&);
     }
 
+    for (from -5I 120I) {
+        print(&este for tiene una constante negativa en su condicion&);
+    }
+
+    for (-5I) {
+        print(&este for tiene una constante negativa en su condicion&);
+    }
+
+    for (from -5I 120I) {
+        print(&este for tiene una constante negativa en su condicion&);
+
+    @for correcto
+    for (IDENTIFICADOR from 0I to 120I) {
+        print(&esto es una impresion dentro del cuerpo de un for&);
+    }
+
+    for (from -5I 120I)
+            print(&este for tiene una constante negativa en su condicion&);
+    }
+
     @for correcto (con alguna constante entera negativa)
     for (IDENTIFICADOR from -5I to 120I) {
         print(&este for tiene una constante negativa en su condicion&);

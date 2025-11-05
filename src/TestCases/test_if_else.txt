@@ -6,6 +6,26 @@ TESTIFELSE {
         print(&esta es la segunda rama de este IF&);
     } endif ;
 
+    if (12I) {
+           print(&esta es la primera de este IF&);
+    } else {
+           print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    if (12I {
+        print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    if (12I {
+           print(&esta es la primera de este IF&);
+    }
+           print(&esta es la segunda rama de este IF&);
+    } endif ;
+
+    if (12I {
+        print(&esta es la segunda rama de este IF&);
+    endif ;
+
     @if con rama else, sin endif
     if (12I > 5I){
         print(&esta es la primera rama de este IF&);

@@ -2,8 +2,16 @@ TEST%VAR%DECL {
     @declaracion de variables correcta
     int VAR1, VAR2;
 
+    int VAR1 VAR2;
+
     @declaracion de variables incorrecta (falta de ';')
     int VAR1, VAR2
+
+    @declaracion de variables con falta de ',' entre variables
+    int VAR3 VAR4;
+
+    @declaracion de variables con falta de ',' entre variables
+    int VAR3 VAR4;
 
     @declaracion de variables con falta de ',' entre variables
     int VAR3 VAR4;

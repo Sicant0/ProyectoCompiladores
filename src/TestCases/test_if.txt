@@ -1,7 +1,7 @@
 TESTIF {
     @if correcto
-    if (12I > 5I){
-        print(&esta es la unica rama de este IF&);
+    if (12I) {
+       print(&esta es la unica rama de este IF&);
     } endif ;
 
     @if sin endif
@@ -32,5 +32,4 @@ TESTIF {
     if 12I > 5I{
         print(&esta es la unica rama de este IF&);
     } endif ;
-
 }

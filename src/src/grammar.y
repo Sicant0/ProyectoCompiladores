@@ -28,7 +28,7 @@ decl_sent       : var_decl
                 ;
 
 var_decl        : INT_TYPE l_var ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de variable/s");}
-                | INT_TYPE l_var error {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ';' en declaracion de variables");}
+                | INT_TYPE l_var error ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ';' en declaracion de variables");}
                 ;
 
 func_decl       : INT_TYPE ID '(' l_form_param ')' '{' func_body '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de funcion");}
@@ -86,8 +86,8 @@ l_exec_sent     : l_exec_sent exec_sent
 
 assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": sentencia de asignacion");}
                 | prefix_var WA_ASSIGN expr ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": sentencia de asignacion");}
-                | ID WA_ASSIGN expr error {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
-                | prefix_var WA_ASSIGN expr error {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
+                | ID WA_ASSIGN expr error ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
+                | prefix_var WA_ASSIGN expr error ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
                 ;
 
 m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de asignacion multiple");}
