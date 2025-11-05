@@ -29,21 +29,21 @@ public class SemanticActionFloat implements SemanticAction {
                 int exponent =  Integer.parseInt(currentLexeme.substring(indexSeparation + 1));
                 if (mantisse > minMantisse && exponent <= minExponent) {
                     //se paso de minimo
-                    System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por debajo del valor minimo positivo reconocible. Sera acotada a dicho valor (1.17549435F-38).");
+                    System.out.println("Linea " + currentLine[0] + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                     doubleValue = minFloat;
                     currentLexeme = new StringBuilder("1.17549435F-38");
                 } else if (mantisse > maxMantisse && exponent >= maxExponent) {
-                    System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por encima del valor maximo positivo reconocible. Sera acotada a dicho valor (3.40282347F+38).");
+                    System.out.println("Linea " + currentLine[0] + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                     doubleValue = maxFloat;
                     currentLexeme = new StringBuilder("3.40282347F+38");
                 } else {
                     doubleValue = mantisse * Math.pow(10, exponent);
                     if (doubleValue < minFloat && doubleValue != 0.0){
-                        System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por debajo del valor minimo positivo reconocible. Sera acotada a dicho valor (1.17549435F-38).");
+                        System.out.println("Linea " + currentLine[0] + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                         doubleValue = minFloat;
                         currentLexeme = new StringBuilder("1.17549435F-38");
                     } else if (doubleValue > maxFloat){
-                        System.out.println("Linea " + currentLine[0] + ". Error: la constante " + currentLexeme.toString() + " se encuentra por encima del valor maximo positivo reconocible. Sera acotada a dicho valor (3.40282347F+38).");
+                        System.out.println("Linea " + currentLine[0] + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                         doubleValue = maxFloat;
                         currentLexeme = new StringBuilder("3.40282347F+38");
                     }

@@ -213,14 +213,14 @@ cpo_for         : '{' l_exec_sent '}'
 prefix_var      : ID '.' ID
                 ;
 
-int_const       : INT_CONST
+int_const       : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj).getLexeme(), ((Token)$1.obj).getNumberLine());}
                 | neg_i_const
                 ;
 
 neg_fl_const    : '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
                 ;
 
-neg_i_const     : '-' INT_CONST {check_integer_const_bounds( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
+neg_i_const     : '-' INT_CONST {check_integer_const_bounds_negative( ((Token)$2.obj).getLexeme(), ((Token)$2.obj).getNumberLine());}
                 ;
 
 factor          : neg_fl_const
@@ -251,7 +251,7 @@ term_simple     : term_simple operador_term factor_simple
                 | factor_simple
                 ;
 
-factor_simple   : INT_CONST
+factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj).getLexeme(), ((Token)$1.obj).getNumberLine());}
                 | FL_CONST
                 | ID
                 | prefix_var
@@ -274,7 +274,29 @@ factor_simple   : INT_CONST
         return token.getType();
     }
 
-    public void check_integer_const_bounds(String intLexeme, int line){
+    public void check_integer_const_bounds_positive(String intLexeme, int line){
+        final double upperBound = (Math.pow(2, 15) - 1);
+        //chequear si se pasa de largo, si no se pasa, no pasa nada. Si se pasa de largo: 1. eliminamos 2.acotamos 3.chequeamos si el acotado esta (si esta, le sumamos 1, sino lo agregamos)
+        //creo la version sin la I, para parsear
+        StringBuilder numberWithoutI = new StringBuilder(intLexeme);
+        numberWithoutI.deleteCharAt(numberWithoutI.length()-1);
+        int intValue = Integer.parseInt(numberWithoutI.toString());
+        if (intValue > upperBound){
+            //se paso de largo, elimino el valor agregado mal
+            st.deleteSymbol(intLexeme);
+            intValue = (int) upperBound;
+            StringBuilder maxIntWithI = new StringBuilder(intValue + "I");
+            Symbol simboloIntMaximo = st.getSymbol(maxIntWithI.toString());
+            //chequeo si la const int casteada ya existe
+            if(simboloIntMaximo != null){
+                simboloIntMaximo.incrementNumberOfInstances(); //existe, agrego nro instancia
+            } else {
+                st.putSymbol(maxIntWithI.toString(), new Symbol(maxIntWithI.toString(), null, (float)intValue)); //no existe, la creo
+            }
+        }
+    }
+
+    public void check_integer_const_bounds_negative(String intLexeme, int line){
         final double lowerbound = -(Math.pow(2, 15));
 
         //CHECK DE SI EL OPUESTO POSITIVO ES EL UNICO EXISTENTE (ENTONCES, LO ELIMINA SI ES EL CASO)
@@ -297,9 +319,9 @@ factor_simple   : INT_CONST
             neg_lexeme_without_I.deleteCharAt(neg_lexeme_without_I.length()-1);
             int negIntValue = Integer.parseInt(neg_lexeme_without_I.toString());
             if (negIntValue < lowerbound){
-                System.out.println("Linea " + line + ": Error: constante entera por debajo del valor minimo reconocible. Sera acotada a dicho valor (-32768)");
+                System.out.println("Linea " + line + ". Warning: la constante entera se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                 negIntValue = (int) lowerbound;
-                negLexeme = new StringBuilder("-"+ negIntValue);
+                negLexeme = new StringBuilder(negIntValue + "I");
                 //COMO PUEDE HABER CAMBIADO EL LEXEMA PORQUE SE ACOTO LA CONSTANTE, CHEQUEO SI EXISTE EN LA TABLA DE SIMBOLOS. SI EXISTE, INCREMENTO INSTANCIAS, SINO LA CREO.
                 neg_integer_symbol = st.getSymbol(negLexeme.toString());
                 if(neg_integer_symbol != null){
@@ -342,21 +364,21 @@ factor_simple   : INT_CONST
             if (indexSeparation != -1) {
                 if (mantisse > minMantisse && exponent <= minExponent) {
                     //se paso de minimo
-                    System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por debajo del valor minimo negativo reconocible. Sera acotada a dicho valor (-1.17549435F-38).");
+                    System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                     doubleValue = minFloat;
                     floatBuilt = new StringBuilder("-1.17549435F-38");
                 } else if (mantisse > maxMantisse && exponent >= maxExponent) {
-                    System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por encima del valor maximo negativo reconocible. Sera acotada a dicho valor (-3.40282347F+38).");
+                    System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                     doubleValue = maxFloat;
                     floatBuilt = new StringBuilder("-3.40282347F+38");
                 } else {
                     doubleValue = mantisse * Math.pow(10, exponent);
                     if (doubleValue > minFloat && doubleValue != 0.0){
-                        System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por debajo del valor minimo negativo reconocible. Sera acotada a dicho valor (-1.17549435F-38).");
+                        System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                         doubleValue = minFloat;
                         floatBuilt = new StringBuilder("-1.17549435F-38");
                     } else if (doubleValue < maxFloat){
-                        System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por encima del valor maximo negativo reconocible. Sera acotada a dicho valor (-3.40282347F+38).");
+                        System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                         doubleValue = maxFloat;
                         floatBuilt = new StringBuilder("-3.40282347F+38");
                     }

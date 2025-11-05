@@ -689,7 +689,29 @@ final static String yyrule[] = {
         return token.getType();
     }
 
-    public void check_integer_const_bounds(String intLexeme, int line){
+    public void check_integer_const_bounds_positive(String intLexeme, int line){
+        final double upperBound = (Math.pow(2, 15) - 1);
+        //chequear si se pasa de largo, si no se pasa, no pasa nada. Si se pasa de largo: 1. eliminamos 2.acotamos 3.chequeamos si el acotado esta (si esta, le sumamos 1, sino lo agregamos)
+        //creo la version sin la I, para parsear
+        StringBuilder numberWithoutI = new StringBuilder(intLexeme);
+        numberWithoutI.deleteCharAt(numberWithoutI.length()-1);
+        int intValue = Integer.parseInt(numberWithoutI.toString());
+        if (intValue > upperBound){
+            //se paso de largo, elimino el valor agregado mal
+            st.deleteSymbol(intLexeme);
+            intValue = (int) upperBound;
+            StringBuilder maxIntWithI = new StringBuilder(intValue + "I");
+            Symbol simboloIntMaximo = st.getSymbol(maxIntWithI.toString());
+            //chequeo si la const int casteada ya existe
+            if(simboloIntMaximo != null){
+                simboloIntMaximo.incrementNumberOfInstances(); //existe, agrego nro instancia
+            } else {
+                st.putSymbol(maxIntWithI.toString(), new Symbol(maxIntWithI.toString(), null, (float)intValue)); //no existe, la creo
+            }
+        }
+    }
+
+    public void check_integer_const_bounds_negative(String intLexeme, int line){
         final double lowerbound = -(Math.pow(2, 15));
 
         //CHECK DE SI EL OPUESTO POSITIVO ES EL UNICO EXISTENTE (ENTONCES, LO ELIMINA SI ES EL CASO)
@@ -712,9 +734,9 @@ final static String yyrule[] = {
             neg_lexeme_without_I.deleteCharAt(neg_lexeme_without_I.length()-1);
             int negIntValue = Integer.parseInt(neg_lexeme_without_I.toString());
             if (negIntValue < lowerbound){
-                System.out.println("Linea " + line + ": Error: constante entera por debajo del valor minimo reconocible. Sera acotada a dicho valor (-32768)");
+                System.out.println("Linea " + line + ". Warning: la constante entera se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                 negIntValue = (int) lowerbound;
-                negLexeme = new StringBuilder("-"+ negIntValue);
+                negLexeme = new StringBuilder(negIntValue + "I");
                 //COMO PUEDE HABER CAMBIADO EL LEXEMA PORQUE SE ACOTO LA CONSTANTE, CHEQUEO SI EXISTE EN LA TABLA DE SIMBOLOS. SI EXISTE, INCREMENTO INSTANCIAS, SINO LA CREO.
                 neg_integer_symbol = st.getSymbol(negLexeme.toString());
                 if(neg_integer_symbol != null){
@@ -757,21 +779,21 @@ final static String yyrule[] = {
             if (indexSeparation != -1) {
                 if (mantisse > minMantisse && exponent <= minExponent) {
                     //se paso de minimo
-                    System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por debajo del valor minimo negativo reconocible. Sera acotada a dicho valor (-1.17549435F-38).");
+                    System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                     doubleValue = minFloat;
                     floatBuilt = new StringBuilder("-1.17549435F-38");
                 } else if (mantisse > maxMantisse && exponent >= maxExponent) {
-                    System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por encima del valor maximo negativo reconocible. Sera acotada a dicho valor (-3.40282347F+38).");
+                    System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                     doubleValue = maxFloat;
                     floatBuilt = new StringBuilder("-3.40282347F+38");
                 } else {
                     doubleValue = mantisse * Math.pow(10, exponent);
                     if (doubleValue > minFloat && doubleValue != 0.0){
-                        System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por debajo del valor minimo negativo reconocible. Sera acotada a dicho valor (-1.17549435F-38).");
+                        System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                         doubleValue = minFloat;
                         floatBuilt = new StringBuilder("-1.17549435F-38");
                     } else if (doubleValue < maxFloat){
-                        System.out.println("Linea " + line + ". Error: la constante " + floatBuilt.toString() + " se encuentra por encima del valor maximo negativo reconocible. Sera acotada a dicho valor (-3.40282347F+38).");
+                        System.out.println("Linea " + line + ". Warning: la constante flotante se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
                         doubleValue = maxFloat;
                         floatBuilt = new StringBuilder("-3.40282347F+38");
                     }
@@ -797,7 +819,7 @@ final static String yyrule[] = {
     public void yyerror(String s){
         System.out.println("Ha ocurrido un error al intentar reconocer una regla valida del lenguaje.");
     }
-//#line 729 "Parser.java"
+//#line 751 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1177,7 +1199,7 @@ case 108:
 break;
 case 109:
 //#line 189 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": sentencia de FOR");}
+{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": sentencia de FOR*");}
 break;
 case 112:
 //#line 196 "grammar4.y"
@@ -1227,13 +1249,17 @@ case 124:
 //#line 210 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR");}
 break;
+case 126:
+//#line 216 "grammar4.y"
+{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine());}
+break;
 case 128:
 //#line 220 "grammar4.y"
 {check_float_const_bounds( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine());}
 break;
 case 129:
 //#line 223 "grammar4.y"
-{check_integer_const_bounds( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine());}
+{check_integer_const_bounds_negative( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine());}
 break;
 case 138:
 //#line 240 "grammar4.y"
@@ -1247,7 +1273,11 @@ case 142:
 //#line 246 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
 break;
-//#line 1174 "Parser.java"
+case 146:
+//#line 254 "grammar4.y"
+{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine());}
+break;
+//#line 1204 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
