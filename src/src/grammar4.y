@@ -31,9 +31,16 @@ decl_sent       : var_decl
 var_decl        : INT_TYPE l_var ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de variable/s");}
                 ;
 
-func_decl       : INT_TYPE ID '(' l_form_param ')' '{' func_body '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de funcion");}
-                | INT_TYPE '(' l_form_param ')' '{' func_body '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de identificador de funcion");}
+func_decl       : func_init func_final {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de funcion");}
                 ;
+
+func_init       : INT_TYPE ID
+                | INT_TYPE {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de identificador de funcion");}
+                ;
+
+func_final      : '(' l_form_param ')' '{' func_body '}'
+                ;
+
 
 l_form_param    : l_form_param ',' form_param
                 | form_param

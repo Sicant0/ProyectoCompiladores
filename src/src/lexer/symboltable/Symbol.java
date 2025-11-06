@@ -5,24 +5,58 @@ public class Symbol {
     private Float numericValue;
     private String stringValue;
     private int numberOfInstances;
-    //constructors
-    public Symbol(String lexeme) {
-        //constructor para variables, funciones, etc.
+    private String type;
+    private String use;
+    //atributos solo para funciones y/o parametros
+    private String tipoDevuelto;
+    private String tipoPasaje;
+
+
+    // Constructores
+
+    // Constructor para parámetros
+    public Symbol (String lexeme, String type, String use, String tipoPasaje) {
+        this.lexeme = lexeme;
+        this.type = type;
+        this.use = use;
+        this.tipoPasaje = tipoPasaje;
+    }
+
+    // Constructor para identificadores (sin saber que son aún)
+    public Symbol (String lexeme) {
         this.lexeme = lexeme;
         this.numericValue = null;
         this.stringValue = null;
         this.numberOfInstances = 1;
     }
 
-    public Symbol(String lexeme, String stringValue, Float numericValue) {
-        //constructor para cadenas multilinea y constantes
+    // Constructor para cadenas multilinea y constantes
+    public Symbol (String lexeme, String stringValue, Float numericValue) {
         this.lexeme = lexeme;
         this.stringValue = stringValue;
         this.numericValue = numericValue;
         this.numberOfInstances = 1;
+        if (stringValue != null) {
+            this.type = "string";
+        }
+        if (numericValue != null) {
+            String num = numericValue.toString();
+            if (num.contains("F")) {
+                this.type = "float";
+            } else if (num.contains("I")) {
+                this.type = "int";
+            }
+        }
     }
 
-    //getters
+    // Constructor para funciones
+    public Symbol (String lexeme, String use) {
+        this.lexeme = lexeme;
+        this.use = use;
+        this.tipoDevuelto = "int";
+    }
+
+    // Getters
     public String getLexeme() {
         return lexeme;
     }
@@ -45,5 +79,10 @@ public class Symbol {
 
     public void decrementNumberOfInstances() {
         this.numberOfInstances--;
+    }
+
+    // Setters
+    public void setTipoPasaje (String tipoPasaje) {
+        this.tipoPasaje = tipoPasaje;
     }
 }

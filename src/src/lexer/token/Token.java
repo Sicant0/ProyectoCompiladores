@@ -13,6 +13,7 @@ public class Token {
         this.numberLine = numberLine;
     }
 
+    // Getters
     public int getType() {
         return type;
     }
@@ -27,5 +28,10 @@ public class Token {
 
     public int getNumberLine() {
         return numberLine;
+    }
+
+    // Setters
+    public void setLexeme(String lexeme) {
+        this.lexeme = lexeme;
     }
 }
