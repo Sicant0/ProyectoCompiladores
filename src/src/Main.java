@@ -1,11 +1,13 @@
 import lexer.symboltable.*;
 import lexer.lexicalanalyzer.LexicalAnalyzer;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
         LexicalAnalyzer lexer = new LexicalAnalyzer();
         SymbolTable symbolTable = new SymbolTable();
+        ArrayList<String> polacaInversa = new ArrayList<>();
         if (args.length == 0){
             System.out.println("Error: falta de archivo fuente como argumento del programa.");
         } else {
@@ -16,10 +18,14 @@ public class Main {
                 throw new RuntimeException(e);
             }
             lexer.setSymbolTable(symbolTable);
-            Parser parser = new Parser (lexer, symbolTable);
+            Parser parser = new Parser (lexer, symbolTable, polacaInversa);
             parser.run();
             System.out.println("Fin de compilacion");
             symbolTable.printSymbolTable();
+            System.out.println("Polaca Inversa");
+            for(int i=0; i<polacaInversa.size(); i++){
+                System.out.println("Indice: " + i + ". Elemento: " + polacaInversa.get(i));
+            }
         }
     }
 }

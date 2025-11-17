@@ -175,7 +175,7 @@ print_stmt      : PRINT '(' expr ')' ';' {System.out.println("Linea " + lexer.ge
                 | PRINT '(' ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT");}
                 ;
 
-for_stmt        : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de FOR");}
+for_stmt        : FOR '(' ID FROM int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de FOR"); }
                 | FOR ID FROM int_const TO int_const '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta de ambos parentesis en condicion de FOR");}
                 | FOR '(' ID FROM int_const TO int_const '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta parentesis de cierre en condicion de FOR");}
                 | FOR ID FROM int_const TO int_const ')' '{' l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": falta parentesis de inicio en condicion de FOR");}

@@ -1,0 +1,20 @@
+P1 {
+    int A, B, C;
+    A := 12I;
+    B := A * 2I;
+    C := 100I;
+    if (A+B < C){
+        C := 50I;
+        if (C < 20I){
+            C := 200I;
+        } else {
+            C := B + A;
+        } endif;
+        B := 100I;
+    } else {
+        if (C < B){
+            C := B;
+        } endif;
+        C := 200I;
+    } endif;
+}

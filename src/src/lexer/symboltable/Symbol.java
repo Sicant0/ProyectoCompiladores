@@ -1,5 +1,8 @@
 package lexer.symboltable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Symbol {
     private String lexeme;
     private Float numericValue;
@@ -10,6 +13,7 @@ public class Symbol {
     //atributos solo para funciones y/o parametros
     private String tipoDevuelto;
     private String tipoPasaje;
+    private List<String> parametosFunc;
 
 
     // Constructores
@@ -54,11 +58,16 @@ public class Symbol {
         this.lexeme = lexeme;
         this.use = use;
         this.tipoDevuelto = "int";
+        this.parametosFunc = new ArrayList<>();
     }
 
     // Getters
     public String getLexeme() {
         return lexeme;
+    }
+
+    public String getUse() {
+        return use;
     }
 
     public Float getNumericValue(){
@@ -81,8 +90,21 @@ public class Symbol {
         this.numberOfInstances--;
     }
 
+    public List<String> getParametersFunc() {
+        return parametosFunc;
+    }
+
+    public String getTipoPasaje() {
+        return tipoPasaje;
+    }
+
     // Setters
     public void setTipoPasaje (String tipoPasaje) {
         this.tipoPasaje = tipoPasaje;
+    }
+
+    // Otros
+    public void addParameter(String parameter) {
+        this.parametosFunc.add(parameter);
     }
 }

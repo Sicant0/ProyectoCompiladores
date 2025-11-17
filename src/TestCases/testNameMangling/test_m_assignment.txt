@@ -1,0 +1,8 @@
+P1 {
+    int VAR1, VAR2;
+    @misma cantidad de cada lado
+    VAR1, VAR2 = 12I, -121I;
+    @menor cantidad de const que variables (warning)
+    VAR1, VAR2 = -10I;
+    ñ
+}

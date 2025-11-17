@@ -1,0 +1,25 @@
+TEST%FUNC%DECL {
+    @funcion definida correctamente, con parámetros def
+    int F1(int A, int B) {
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+
+    @funcion definida correctamente, anidada
+    int F2(int C, int D) {
+        int F1(int E, int F) {
+            E := 22I;
+            F := 220I;
+            return (E+F);
+        }
+        C := 22I;
+        D := 220I;
+        return (C+D);
+    }
+
+    @funcion definida correctamente, con parámetros lambda y cvr
+    int F3(lambda G, cvr int H) {
+        return (H);
+    }
+}

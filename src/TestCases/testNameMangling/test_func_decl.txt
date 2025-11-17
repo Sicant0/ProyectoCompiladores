@@ -1,0 +1,30 @@
+TEST%FUNC%DECL {
+    @funcion definida correctamente, con parámetros def
+    int F1(int A, int B) {
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+
+    @funcion definida correctamente, anidada
+    int F2(int A, int B) {
+        int F1(int A, int B) {
+            A := 22I;
+            B := 220I;
+            return (A+B);
+        }
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+
+    @funcion definida correctamente, con parámetros lambda y cvr
+    int F3(lambda A, cvr int B) {
+        return (B);
+    }
+
+    @funcion definida correctamente, pero con el mismo nombre y en el mismo ambiente que otra funcion (por ahi cambiar nombres para demostrar error correctamente de los parametros formales)
+    int F2(int A, int B) {
+        return (B);
+    }
+}
