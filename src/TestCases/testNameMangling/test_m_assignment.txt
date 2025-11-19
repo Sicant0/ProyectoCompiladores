@@ -4,5 +4,6 @@ P1 {
     VAR1, VAR2 = 12I, -121I;
     @menor cantidad de const que variables (warning)
     VAR1, VAR2 = -10I;
-    ñ
+    @menor cantidad de variables que constantes (error)
+    VAR1 = -20I, 220I;
 }

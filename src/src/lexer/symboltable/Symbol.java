@@ -14,6 +14,7 @@ public class Symbol {
     private String tipoDevuelto;
     private String tipoPasaje;
     private List<String> parametosFunc;
+    private String referenciaLambda;
 
 
     // Constructores
@@ -98,9 +99,21 @@ public class Symbol {
         return tipoPasaje;
     }
 
+    public String getType() {return type;}
+
+    public String getReferenciaLambda() {return referenciaLambda;}
+
     // Setters
     public void setTipoPasaje (String tipoPasaje) {
         this.tipoPasaje = tipoPasaje;
+    }
+
+    public void setTipoDevuelto(String tipoDevuelto) {
+        this.tipoDevuelto = tipoDevuelto;
+    }
+
+    public void setReferenciaLambda(String referenciaLambda) {
+        this.referenciaLambda = referenciaLambda;
     }
 
     // Otros
