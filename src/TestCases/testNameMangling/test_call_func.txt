@@ -8,16 +8,13 @@ TEST%FUNC%DECL {
 
     @funcion definida correctamente, anidada
     int F2(int A, int B) {
-        int C;
-        C := 2I;
         int F1(int A, int B) {
-            A := F2.C; @uso de una variable prefijada, correcto
+            A := 220I;
             B := 220I;
             return (A+B);
         }
         A := F1(22I -> A, -240I -> B);
         B := F1(-22I -> A, -240I -> B);
-        A := F1(C -> A, C -> B);
         return (A+B);
     }
 

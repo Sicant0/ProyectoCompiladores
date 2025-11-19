@@ -195,13 +195,13 @@ final static short yylhs[] = {                           -1,
    32,   32,   32,   29,   29,   29,   29,   29,   29,   29,
    29,   29,   33,   33,   33,   33,   33,   33,    7,    7,
     7,   28,   28,   28,   38,   36,   37,   37,   39,   39,
-   39,   39,   40,   41,   42,   42,   42,   42,   43,   43,
-   43,   43,   43,   19,   19,   25,   25,   25,   25,   25,
-   24,   45,   46,   46,   46,   46,   46,   46,   46,   46,
-   46,   46,   46,   47,   47,   47,   27,   35,   35,   44,
-   48,   49,   49,   49,   51,   51,   52,   52,   53,   53,
-   53,   20,   20,   20,   20,   34,   34,   50,   50,   50,
-   50,   50,
+   39,   39,   40,   41,   42,   43,   43,   43,   43,   44,
+   44,   44,   44,   44,   19,   19,   25,   25,   25,   25,
+   25,   24,   46,   47,   47,   47,   47,   47,   47,   47,
+   47,   47,   47,   47,   48,   48,   48,   27,   35,   35,
+   45,   49,   50,   50,   50,   52,   52,   53,   53,   54,
+   54,   54,   20,   20,   20,   20,   34,   34,   51,   51,
+   51,   51,   51,
 };
 final static short yylen[] = {                            2,
     4,    3,    3,    3,    2,    2,    1,    1,    1,    2,
@@ -213,190 +213,188 @@ final static short yylen[] = {                            2,
     3,    2,    2,    5,    4,    4,    3,    4,    3,    3,
     2,    2,    1,    1,    1,    1,    1,    1,    3,    2,
     1,    3,    2,    1,    0,    5,    3,    1,    3,    3,
-    2,    2,    2,    3,    3,    2,    2,    1,    4,    4,
-    4,    4,    4,    2,    1,    5,    5,    4,    4,    4,
-    3,    1,    7,    5,    6,    6,    6,    6,    6,    6,
-    6,    5,    2,    3,    2,    2,    3,    1,    1,    2,
-    2,    1,    1,    1,    1,    1,    1,    1,    3,    3,
-    1,    3,    2,    3,    1,    3,    1,    1,    1,    1,
-    1,    1,
+    2,    2,    3,    1,    2,    3,    2,    2,    1,    4,
+    4,    4,    4,    4,    2,    1,    5,    5,    4,    4,
+    4,    3,    1,    7,    5,    6,    6,    6,    6,    6,
+    6,    6,    5,    2,    3,    2,    2,    3,    1,    1,
+    2,    2,    1,    1,    1,    1,    1,    1,    1,    3,
+    3,    1,    3,    2,    3,    1,    3,    1,    1,    1,
+    1,    1,    1,
 };
 final static short yydefred[] = {                         0,
-    0,    0,    0,    0,    0,    0,  112,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,  113,    0,    0,    0,
     0,    7,    8,    9,   11,   12,    0,    0,   37,   38,
-   39,   40,   41,    0,    0,    0,   10,    0,  148,  149,
-    0,    0,    0,    0,  151,    0,  152,  132,  133,  141,
-  134,    0,    0,    0,    0,    0,    0,    0,    3,    6,
+   39,   40,   41,    0,    0,    0,   10,    0,  149,  150,
+    0,    0,    0,    0,  152,    0,  153,  133,  134,  142,
+  135,    0,    0,    0,    0,    0,    0,    0,    3,    6,
    80,    0,    0,    0,   14,    0,    0,    0,    0,    0,
-    2,   72,    0,    0,  131,  130,   73,   74,   75,   76,
-   77,   78,  138,  137,    0,    0,  147,    0,    0,    0,
-   50,    0,  135,  136,    0,    0,    0,    0,   13,    0,
-  127,    1,   79,  128,    0,    0,   84,  129,    0,    0,
-    0,   23,    0,   19,   20,   21,   22,    0,  123,    0,
-    0,    0,    0,    0,  111,    0,    0,    0,   88,    0,
-    0,    0,    0,    0,   70,    0,  144,    0,   60,   59,
-   43,    0,    0,    0,    0,   53,  140,  139,    0,  110,
+    2,   72,    0,    0,  132,  131,   73,   74,   75,   76,
+   77,   78,  139,  138,    0,    0,  148,    0,    0,    0,
+   50,    0,  136,  137,    0,    0,    0,    0,   13,    0,
+  128,    1,   79,  129,    0,    0,   84,  130,    0,    0,
+    0,   23,    0,   19,   20,   21,   22,    0,  124,    0,
+    0,    0,    0,    0,  112,   94,    0,    0,   88,    0,
+    0,    0,    0,    0,   70,    0,  145,    0,   60,   59,
+   43,    0,    0,    0,    0,   53,  141,  140,    0,  111,
     0,    0,    0,   44,   48,    0,   83,   27,   24,   26,
-    0,    0,    0,   45,    0,    0,    0,    0,  126,  125,
-    0,    0,    0,   85,    0,    0,    0,    0,   93,    0,
-   68,   66,  146,   58,   42,   57,    0,    0,    0,   51,
-  107,  106,   46,   82,    0,   18,   47,    0,    0,    0,
-    0,    0,  124,   94,   89,   86,   87,   90,    0,   96,
-   64,   63,   62,    0,    0,   54,    0,    0,   33,    0,
-    0,   30,   32,   34,    0,    0,    0,  122,    0,    0,
-    0,    0,   95,   61,   52,    0,    0,   17,   29,   31,
-  104,  115,  117,  120,  121,    0,  119,  118,    0,    0,
-    0,    0,    0,    0,  113,    0,  103,   99,  100,  101,
-  102,   35,
+    0,    0,    0,   45,    0,    0,    0,    0,  127,  126,
+    0,    0,   85,    0,    0,    0,    0,    0,   68,   66,
+  147,   58,   42,   57,    0,    0,    0,   51,  108,  107,
+   46,   82,    0,   18,   47,    0,    0,    0,    0,    0,
+  125,   89,   86,   87,   90,   95,    0,    0,   93,   64,
+   63,   62,    0,    0,   54,    0,    0,   33,    0,    0,
+   30,   32,   34,    0,    0,    0,  123,    0,    0,    0,
+    0,    0,   97,   61,   52,    0,    0,   17,   29,   31,
+  105,  116,  118,  121,  122,    0,  120,  119,   96,    0,
+    0,    0,    0,    0,    0,  114,    0,  104,  100,  101,
+  102,  103,   35,
 };
 final static short yydgoto[] = {                          3,
    11,   12,   13,   14,   15,   16,   17,   18,   55,  103,
-  210,  104,  105,  106,  107,  211,  212,  213,  214,  117,
+  209,  104,  105,  106,  107,  210,  211,  212,  213,  117,
    19,   20,   21,   22,   23,  132,   35,   96,   36,   81,
-   82,  179,   75,  142,   97,   37,  118,  196,  119,  120,
-  121,  169,  215,   38,   25,   60,  115,   98,   40,   41,
-  126,   78,   42,
+   82,  177,   75,  142,   97,   37,  118,  193,  119,  120,
+  121,  167,  199,  214,   38,   25,   60,  115,   98,   40,
+   41,  126,   78,   42,
 };
 final static short yysindex[] = {                       -95,
-  109, -187,    0,  -43,  -40,   12,    0, -204,  -39, -187,
-  191,    0,    0,    0,    0,    0,  -41,   49,    0,    0,
-    0,    0,    0, -188,  -38,  220,    0,  -20,    0,    0,
-   56,   92, -213,  142,    0,  -89,    0,    0,    0,    0,
-    0,   23,  -23,    0,  -19,   92, -194,  238,    0,    0,
-    0, -190,  -24,  200,    0,   92,  -10, -170, -234,  -87,
+  109, -198,    0,   -2,  -40,   -5,    0, -218,  -39, -198,
+  191,    0,    0,    0,    0,    0,  -41,   26,    0,    0,
+    0,    0,    0, -189,  -38,  220,    0,  -30,    0,    0,
+   21,   92, -110,  142,    0,  -94,    0,    0,    0,    0,
+    0,   61,  -23,    0,  -19,   92, -192,  238,    0,    0,
+    0, -188,  -24, -196,    0,   92,  -17, -156, -225,  -89,
     0,    0,  -34,  142,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,   92,   51,    0,  149,   -7,  -53,
-    0,   41,    0,    0,  166,   79,   63,   43,    0,  158,
-    0,    0,    0,    0, -141,    5,    0,    0, -138, -136,
- -129,    0,    4,    0,    0,    0,    0,  162,    0,  -24,
-  -24,   15,   20,  187,    0, -129,   87,   34,    0, -109,
- -100,   92,  167,   64,    0, -150,    0,   23,    0,    0,
-    0,  245,   29,  -81,   97,    0,    0,    0,  101,    0,
-  106,   23,  112,    0,    0,  -24,    0,    0,    0,    0,
-   50,  200,  121,    0, -106,  -84,  -26,  -82,    0,    0,
-  284,  155,  -80,    0,  -34,  -71, -200,  300,    0,  105,
-    0,    0,    0,    0,    0,    0,   94,  326,  -45,    0,
-    0,    0,    0,    0,  264,    0,    0,  -24,  -24,  -15,
-   37,  -24,    0,    0,    0,    0,    0,    0,  333,    0,
-    0,    0,    0,  345,  153,    0,  185,  -36,    0,  104,
-  264,    0,    0,    0,  172,  197,  201,    0,  214,   -8,
-  241,  242,    0,    0,    0,   92,  129,    0,    0,    0,
-    0,    0,    0,    0,    0,  253,    0,    0,  110,  261,
-   60,  281,  282,  290,    0,  283,    0,    0,    0,    0,
-    0,    0,
+    0,    0,    0,    0,   92,   55,    0,  149,   -1,  -53,
+    0,   41,    0,    0,  166,   98,   82,   43,    0,  158,
+    0,    0,    0,    0, -141,    5,    0,    0, -134, -132,
+ -125,    0,    4,    0,    0,    0,    0,  162,    0,  -24,
+  -24,   15,   27,  187,    0,    0,   87,   74,    0, -107,
+ -125,   92,  167,   64,    0,  196,    0,   61,    0,    0,
+    0,  245,   31,  -87,  101,    0,    0,    0,  112,    0,
+  114,   61,  121,    0,    0,  -24,    0,    0,    0,    0,
+   63, -196,  131,    0,  -74,  -73,  -26,  -64,    0,    0,
+  263,  -65,    0,  -34,  -52,  178, -100,  105,    0,    0,
+    0,    0,    0,    0,  104,  284,  -45,    0,    0,    0,
+    0,    0,  276,    0,    0,  -24,  -24,  -15,   37,  -24,
+    0,    0,    0,    0,    0,    0, -176,  300,    0,    0,
+    0,    0,  319,  172,    0,  198,  -36,    0,  117,  276,
+    0,    0,    0,  224,  253,  261,    0,  280,   -8,  281,
+  282,  326,    0,    0,    0,   92,  129,    0,    0,    0,
+    0,    0,    0,    0,    0,  290,    0,    0,    0,  110,
+  299,   81,  301,  306,  313,    0,  309,    0,    0,    0,
+    0,    0,    0,
 };
 final static short yyrindex[] = {                         0,
-    0,    0,    0,    0,    0,    0,    0,  314,   -6,    0,
-  340,    0,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,    0,  331,   -6,    0,
+  378,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
    69,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,   76,    0,  -32,    0,    0,    0,  378,    0,    0,
+    0,   76,    0,  -32,    0,    0,    0,  383,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,  133,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    1,    0,    0,  186,  219,
+    0,    0,    0,    0,    0,    1,    0,    0,  147,  186,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,  138,  -77,    0,    0,    0,   99,    0,    0,
+    0,    0,  138,  -81,    0,    0,    0,   99,    0,    0,
     0,    0,    0,    0,    9,    0,    0,    0,   24,    0,
    32,  -28,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,  308,    0,    0,  327,    0,  122,    0,  -67,
+    0,  219,    0,    0,  308,    0,    0,  -77,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,    0,  127,    0,
-    0,    0,    0,    0,   47,    0,    0,   -6,    0,    0,
-    0,    0,    0,    0,  371,  -66,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,  -65,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,  302,    0,    0,    0,    0,
-    0,    0,
+    0,    0,    0,    0,    0,    0,    0,  173,    0,    0,
+    0,    0,    0,   47,    0,    0,   -6,    0,    0,    0,
+    0,    0,    0,  342,  -72,    0,    0,    0,    0,    0,
+    0,  181,    0,    0,    0,    0,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,  -67,    0,    0,    0,    0,
+    0,    0,    0,    0,    0,    0,  302,    0,    0,    0,
+    0,    0,    0,
 };
 final static short yygindex[] = {                         0,
-   57,  136,  503,    0,    0,    0,  420,    0,    0,    0,
-    0,  292,  -62,    0,    0,    0,  223,  231,    0,   48,
-    0,    0,    0,    0,    0,  -70,  419,    0,    0,    0,
-    0,    0,  382,    7,  463,    0,    0,    0,  291,    0,
-    0,    0,    0,  221,    0,    0,    0,  406,  375,  397,
-  -13,    0,  387,
+   52,   72,  423,    0,    0,    0,  420,    0,    0,    0,
+    0,  294,  -58,    0,    0,    0,  246,  248,    0,   48,
+    0,    0,    0,    0,    0,  -98,  419,    0,    0,    0,
+    0,    0,  384,    7,  461,    0,    0,    0,  296,    0,
+    0,    0,    0,    0,  239,    0,    0,    0,  406,  380,
+  397,   -3,    0,  394,
 };
-final static int YYTABLESIZE=707;
+final static int YYTABLESIZE=688;
 static short yytable[];
 static { yytable();}
 static void yytable(){
 yytable = new short[]{                         32,
    49,   59,   52,  227,   33,  116,   47,   15,   56,   47,
-   33,   81,  143,  206,  143,   27,  143,   87,   95,   53,
-   95,   33,  167,  109,   52,  218,   81,    2,   85,   95,
-  143,  108,  235,   80,  111,  114,   95,   81,  150,   89,
-   76,  178,  112,  161,  151,   67,   55,  152,  146,   95,
-  168,   43,   34,  162,   81,   65,  114,  116,   26,   95,
-   65,   66,    5,  145,   83,    6,   48,    7,    4,   84,
-  123,  130,   44,   56,  164,    5,    9,  165,    6,   64,
-    7,   95,   91,  141,    8,   74,   93,   73,   54,    9,
-   88,  125,   83,   90,  143,   63,  199,   84,  110,  136,
-  248,   47,   62,  108,  172,   47,   74,  204,   73,  150,
-  150,  150,  109,  150,   85,  150,  145,  129,  145,  139,
-  145,  140,  124,   29,   30,   49,   31,  150,  150,   74,
-  150,   73,   65,   56,  145,  145,   33,  145,  148,  142,
-  149,  142,  100,  142,  159,  201,   50,   74,  109,   73,
-  246,  166,   74,  176,   73,  180,  108,  142,  142,  181,
-  142,   50,    5,  188,  182,    6,   79,    7,  113,  170,
-  183,   55,  185,   33,  177,  143,    9,  143,   67,  187,
-  143,    1,  143,   50,   74,  189,   73,  192,   65,  114,
-  116,  150,  143,   33,  143,  194,  195,  143,  145,  143,
-   74,   72,   73,   71,   74,  198,   73,  171,   83,    5,
-   33,  225,    6,   84,    7,   28,  144,   57,  202,  205,
-  154,  142,   46,    9,  226,   46,   28,  143,  228,   28,
-  231,   10,  143,   29,   30,   51,   31,  232,   58,   29,
-   30,  233,   31,  190,   81,  143,  143,   94,  143,   94,
-   29,   30,   86,   31,  234,   71,   49,   51,   94,   25,
-   69,   49,   25,   49,   56,   94,   49,   49,   49,   56,
-   81,   56,   49,  239,   56,   56,   56,   49,   94,  109,
-   56,  237,  238,  157,  109,   56,  109,  108,   94,  109,
-  109,  109,  108,  245,  108,  109,  133,  108,  108,  108,
-  109,  247,   55,  108,  134,  135,  220,   55,  108,   55,
+   33,   81,  144,  205,  144,  161,  144,   87,   95,   53,
+   95,   33,  197,  110,   52,  217,   81,    2,   80,   95,
+  144,  109,  235,  114,   43,  176,   95,   81,   85,   89,
+   76,   67,  150,  111,  151,   65,   55,  152,  146,   95,
+  115,  112,   34,   26,   81,  117,   27,    4,   44,   95,
+   63,   48,  166,  145,    5,   54,   47,    6,  198,    7,
+  123,  130,   56,    8,   99,  100,  101,  203,    9,   64,
+  102,   95,   50,  141,   91,   74,    5,   73,   93,    6,
+   88,    7,   62,   90,  144,  125,   83,   50,  222,  136,
+    9,   84,   83,  108,  170,  109,   74,   84,   73,  151,
+  151,  151,  110,  151,  163,  151,  146,  164,  146,   50,
+  146,  249,  124,  129,   85,   49,   47,  151,  151,   74,
+  151,   73,   65,   56,  146,  146,   33,  146,  139,  143,
+  140,  143,  148,  143,  149,  200,  100,   74,  110,   73,
+  247,  159,   74,  165,   73,  174,  109,  143,  143,  178,
+  143,   79,    5,   65,   66,    6,  113,    7,  175,  168,
+  179,   55,  180,   33,   67,  144,    9,  144,   65,  181,
+  144,    1,  144,  115,   74,  183,   73,   28,  117,  185,
+   28,  151,  144,   33,  144,  186,  187,  144,  146,  144,
+   74,   72,   73,   71,   74,  190,   73,  169,   83,    5,
+   33,  192,    6,   84,    7,   28,  144,   57,  196,  204,
+  154,  143,   46,    9,  195,   46,   25,  144,  201,   25,
+  225,   10,  144,   29,   30,   51,   31,  226,   58,   29,
+   30,  228,   31,  188,   81,  144,  144,   94,  144,   94,
+   29,   30,   86,   31,  208,   71,   49,   51,   94,   91,
+   69,   49,   91,   49,   56,   94,   49,   49,   49,   56,
+   81,   56,   49,  240,   56,   56,   56,   49,   94,  110,
+   56,  208,  231,  157,  110,   56,  110,  109,   94,  110,
+  110,  110,  109,  232,  109,  110,  133,  109,  109,  109,
+  110,  233,   55,  109,  134,  135,  219,   55,  109,   55,
    94,  160,   55,   55,   55,   49,   29,   30,   55,   31,
-  209,  249,  250,   55,  150,  150,  150,  150,  150,  150,
-  251,  145,  145,  145,  145,  145,  145,   29,   30,    5,
-   31,  252,  150,  150,   61,  150,  209,  163,   91,  145,
-  145,   91,  145,   16,  142,  142,  142,  142,  142,  142,
-   29,   30,   92,   31,    4,   29,   30,   92,   31,  174,
-   92,    5,  142,  142,    6,  142,    7,    4,   29,   30,
-    8,   31,   98,   29,   30,    9,   31,   97,   71,  143,
-  143,  143,  143,   69,  143,  143,  143,  143,   67,   68,
-   69,   70,   94,  240,  127,  241,  143,  143,  193,  143,
-   39,  143,  143,  143,  143,   29,   30,  153,   31,   24,
-   24,  137,   29,   30,  200,   31,   36,   45,   24,   24,
-   77,   29,   30,  229,   31,   29,   30,   39,   31,   29,
-   30,  230,   31,  186,   24,  122,    4,  244,   39,    5,
-  203,   39,    6,    5,    7,  197,    6,  223,    7,  138,
-   77,   39,    8,    9,  128,    0,   24,    9,   39,  224,
-   99,  100,  101,    0,    0,    4,  102,    0,    0,    0,
+  234,  237,  238,   55,  151,  151,  151,  151,  151,  151,
+  246,  146,  146,  146,  146,  146,  146,   29,   30,  248,
+   31,  250,  151,  151,   61,  151,  251,  162,   92,  146,
+  146,   92,  146,  252,  143,  143,  143,  143,  143,  143,
+   29,   30,   92,   31,    4,   29,   30,  253,   31,  172,
+   16,    5,  143,  143,    6,  143,    7,    5,   29,   30,
+    8,   31,    4,   29,   30,    9,   31,  191,   71,  144,
+  144,  144,  144,   69,  144,  144,  144,  144,   67,   68,
+   69,   70,   94,  241,  127,  242,  144,  144,  202,  144,
+   39,  144,  144,  143,  144,   29,   30,  153,   31,   24,
+   24,  137,   29,   30,  223,   31,   36,   45,   24,   24,
+   77,   29,   30,   99,   31,   29,   30,   39,   31,   29,
+   30,   98,   31,  224,   24,  184,    4,  122,   39,    5,
+  239,   39,    6,    5,    7,  229,    6,  230,    7,  194,
+   77,   39,    8,    9,  138,  245,   24,    9,   39,   29,
+   30,  128,   31,    0,    0,    4,    0,    0,    0,    0,
    39,    0,    5,   39,   77,    6,   77,    7,    0,    0,
    39,    8,    0,    4,    0,    0,    9,    0,   24,    0,
-    5,    0,    0,    6,   77,    7,    0,    5,    0,    8,
-    6,    0,    7,   77,    9,    0,    0,    0,    0,    4,
-   77,    9,  173,    0,    0,    0,    5,   39,    0,    6,
-  207,    7,   24,    0,    0,    8,    0,    0,    0,   24,
-  208,    0,    0,    0,    0,    0,    5,    0,    0,    6,
-   24,    7,    0,    0,    0,    0,    0,    0,  147,    0,
-    9,    0,    5,    0,    0,    6,   77,    7,    0,    0,
-   39,    0,  155,  156,  158,    0,    9,    0,    0,   24,
-    0,    0,  131,    0,    0,   24,   24,    0,    5,    0,
-    0,    6,    0,    7,    0,    5,   24,    0,    6,    0,
-    7,    0,    9,   24,    0,    0,    0,    5,  184,    9,
-    6,    0,    7,    0,    0,    0,  131,   24,    0,  191,
-    0,    9,   24,  131,    0,    0,  105,    0,    0,   24,
-    0,   39,    0,  105,  175,   77,  105,  105,  105,    0,
-    0,    0,  105,    0,    0,  242,    0,  105,    0,    0,
-  216,  217,  219,  221,  222,    0,    0,    0,    0,    0,
-    0,    0,    0,  175,    0,    0,    0,    0,    0,  131,
-  175,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-  131,    0,  236,    0,    0,    0,    0,    0,    0,  243,
+    5,    0,  131,    6,   77,    7,    0,    5,    0,    8,
+    6,    0,    7,   77,    9,    0,    0,    0,    0,    0,
+   77,    9,  171,    0,    0,    5,    0,   39,    6,    0,
+    7,    4,   24,    0,    0,    0,  131,    0,    5,    9,
+    0,    6,  206,    7,    0,    0,    5,    8,    0,    6,
+   24,    7,  207,    0,  173,    0,  147,    0,    0,    0,
+    9,    0,    5,    0,   77,    6,    0,    7,    0,   39,
+  155,  156,  158,    0,    0,    0,    9,    0,    0,   24,
+    0,    5,    0,  173,    6,   24,    7,    0,    5,  131,
+    0,    6,    0,    7,   24,    9,    0,  106,  131,    0,
+    0,   24,    9,    0,  106,    0,  182,  106,  106,  106,
+    0,    0,    0,  106,    0,   24,   24,  189,  106,  131,
+  173,   24,    0,    0,    0,  173,    0,    0,   24,    0,
+    0,   39,    0,    0,    0,    0,   77,    0,    0,    0,
+   24,    0,    0,    0,  173,  243,  215,  216,  218,  220,
+  221,    0,    0,    0,    0,    0,    0,    0,    0,    0,
     0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,  175,    0,    0,    0,    0,  175,
+    0,    0,    0,    0,    0,    0,    0,    0,    0,  236,
+    0,    0,    0,    0,    0,    0,    0,  244,
 };
 }
 static short yycheck[];
@@ -404,76 +402,74 @@ static { yycheck(); }
 static void yycheck() {
 yycheck = new short[] {                         40,
     0,   40,   44,   40,   45,   40,   46,   40,    0,   46,
-   45,   44,   41,   59,   43,   59,   45,   41,   45,   61,
-   45,   45,  123,    0,   44,   41,   59,  123,   42,   45,
-   59,    0,   41,  123,  269,  123,   45,   44,  101,   59,
-   34,  123,  277,  114,   41,  123,    0,   44,   44,   45,
-  121,   40,    5,  116,   61,  123,  123,  123,    2,   45,
-  274,  275,  263,   59,   42,  266,   10,  268,  256,   47,
-   64,  125,  277,  262,   41,  263,  277,   44,  266,   32,
-  268,   45,  277,   41,  272,   43,  277,   45,   40,  277,
-   43,   41,   42,   46,  123,   40,  167,   47,  269,   59,
-   41,   46,  123,   56,   41,   46,   43,  178,   45,   41,
-   42,   43,  123,   45,  128,   47,   41,  125,   43,   41,
-   45,   59,   75,  274,  275,  125,  277,   59,   60,   43,
-   62,   45,  274,  125,   59,   60,   45,   62,  277,   41,
-  277,   43,  272,   45,  125,   41,   11,   43,  125,   45,
-   41,  261,   43,  125,   45,   59,  125,   59,   60,   59,
-   62,   26,  263,  270,   59,  266,  256,  268,  256,  122,
-   59,  125,  123,   45,  256,   43,  277,   45,  256,   59,
-   43,  277,   45,   48,   43,  270,   45,  270,  256,  256,
-  256,  123,   60,   45,   62,   41,  277,   60,  123,   62,
-   43,   60,   45,   62,   43,  277,   45,   41,   42,  263,
-   45,   59,  266,   47,  268,  256,   59,  256,  125,  265,
-   59,  123,  262,  277,   40,  262,   41,  256,  125,   44,
-   59,  123,  261,  274,  275,  277,  277,   41,  277,  274,
-  275,   41,  277,  270,  277,  274,  275,  274,  277,  274,
-  274,  275,  276,  277,   41,  123,  256,  277,  274,   41,
+   45,   44,   41,   59,   43,  114,   45,   41,   45,   61,
+   45,   45,  123,    0,   44,   41,   59,  123,  123,   45,
+   59,    0,   41,  123,   40,  123,   45,   44,   42,   59,
+   34,  123,  101,  269,   41,  123,    0,   44,   44,   45,
+  123,  277,    5,    2,   61,  123,   59,  256,  277,   45,
+   40,   10,  121,   59,  263,   40,   46,  266,  167,  268,
+   64,  125,  262,  272,  271,  272,  273,  176,  277,   32,
+  277,   45,   11,   41,  277,   43,  263,   45,  277,  266,
+   43,  268,  123,   46,  123,   41,   42,   26,  197,   59,
+  277,   47,   42,   56,   41,  123,   43,   47,   45,   41,
+   42,   43,  269,   45,   41,   47,   41,   44,   43,   48,
+   45,   41,   75,  125,  128,  125,   46,   59,   60,   43,
+   62,   45,  274,  125,   59,   60,   45,   62,   41,   41,
+   59,   43,  277,   45,  277,   41,  272,   43,  125,   45,
+   41,  125,   43,  261,   45,  125,  125,   59,   60,   59,
+   62,  256,  263,  274,  275,  266,  256,  268,  256,  122,
+   59,  125,   59,   45,  256,   43,  277,   45,  256,   59,
+   43,  277,   45,  256,   43,  123,   45,   41,  256,   59,
+   44,  123,   60,   45,   62,  270,  270,   60,  123,   62,
+   43,   60,   45,   62,   43,  270,   45,   41,   42,  263,
+   45,  277,  266,   47,  268,  256,   59,  256,   41,  265,
+   59,  123,  262,  277,  277,  262,   41,  256,  125,   44,
+   59,  123,  261,  274,  275,  277,  277,   40,  277,  274,
+  275,  125,  277,  270,  277,  274,  275,  274,  277,  274,
+  274,  275,  276,  277,  183,  123,  256,  277,  274,   41,
   123,  261,   44,  263,  256,  274,  266,  267,  268,  261,
   277,  263,  272,  226,  266,  267,  268,  277,  274,  256,
-  272,   41,   41,  269,  261,  277,  263,  256,  274,  266,
+  272,  210,   59,  269,  261,  277,  263,  256,  274,  266,
   267,  268,  261,   41,  263,  272,  256,  266,  267,  268,
   277,   41,  256,  272,  264,  265,  270,  261,  277,  263,
   274,  125,  266,  267,  268,  125,  274,  275,  272,  277,
-  185,   41,   41,  277,  256,  257,  258,  259,  260,  261,
-   41,  256,  257,  258,  259,  260,  261,  274,  275,    0,
-  277,   59,  274,  275,  125,  277,  211,  261,   41,  274,
-  275,   44,  277,   40,  256,  257,  258,  259,  260,  261,
-  274,  275,  125,  277,  256,  274,  275,   41,  277,  125,
-   44,  263,  274,  275,  266,  277,  268,    0,  274,  275,
-  272,  277,  261,  274,  275,  277,  277,  261,  256,  257,
+   41,   41,   41,  277,  256,  257,  258,  259,  260,  261,
+   41,  256,  257,  258,  259,  260,  261,  274,  275,   41,
+  277,   41,  274,  275,  125,  277,   41,  261,   41,  274,
+  275,   44,  277,   41,  256,  257,  258,  259,  260,  261,
+  274,  275,  125,  277,  256,  274,  275,   59,  277,  125,
+   40,  263,  274,  275,  266,  277,  268,    0,  274,  275,
+  272,  277,    0,  274,  275,  277,  277,  125,  256,  257,
   258,  259,  260,  256,  257,  258,  259,  260,  257,  258,
   259,  260,  274,  275,  256,  277,  274,  275,  125,  277,
     5,  274,  275,  256,  277,  274,  275,  256,  277,    1,
     2,  256,  274,  275,  125,  277,  125,    8,   10,   11,
-   34,  274,  275,  211,  277,  274,  275,   32,  277,  274,
-  275,  211,  277,  152,   26,   64,  256,  227,   43,  263,
-  125,   46,  266,  263,  268,  165,  266,  125,  268,   85,
-   64,   56,  272,  277,   78,   -1,   48,  277,   63,  125,
-  271,  272,  273,   -1,   -1,  256,  277,   -1,   -1,   -1,
+   34,  274,  275,  261,  277,  274,  275,   32,  277,  274,
+  275,  261,  277,  125,   26,  152,  256,   64,   43,  263,
+  125,   46,  266,  263,  268,  210,  266,  210,  268,  164,
+   64,   56,  272,  277,   85,  227,   48,  277,   63,  274,
+  275,   78,  277,   -1,   -1,  256,   -1,   -1,   -1,   -1,
    75,   -1,  263,   78,   88,  266,   90,  268,   -1,   -1,
    85,  272,   -1,  256,   -1,   -1,  277,   -1,   80,   -1,
-  263,   -1,   -1,  266,  108,  268,   -1,  263,   -1,  272,
-  266,   -1,  268,  117,  277,   -1,   -1,   -1,   -1,  256,
-  124,  277,  126,   -1,   -1,   -1,  263,  122,   -1,  266,
-  267,  268,  114,   -1,   -1,  272,   -1,   -1,   -1,  121,
-  277,   -1,   -1,   -1,   -1,   -1,  263,   -1,   -1,  266,
-  132,  268,   -1,   -1,   -1,   -1,   -1,   -1,   96,   -1,
-  277,   -1,  263,   -1,   -1,  266,  170,  268,   -1,   -1,
-  165,   -1,  110,  111,  112,   -1,  277,   -1,   -1,  161,
-   -1,   -1,   80,   -1,   -1,  167,  168,   -1,  263,   -1,
-   -1,  266,   -1,  268,   -1,  263,  178,   -1,  266,   -1,
-  268,   -1,  277,  185,   -1,   -1,   -1,  263,  146,  277,
-  266,   -1,  268,   -1,   -1,   -1,  114,  199,   -1,  157,
-   -1,  277,  204,  121,   -1,   -1,  256,   -1,   -1,  211,
-   -1,  226,   -1,  263,  132,  239,  266,  267,  268,   -1,
-   -1,   -1,  272,   -1,   -1,  227,   -1,  277,   -1,   -1,
-  188,  189,  190,  191,  192,   -1,   -1,   -1,   -1,   -1,
-   -1,   -1,   -1,  161,   -1,   -1,   -1,   -1,   -1,  167,
-  168,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-  178,   -1,  220,   -1,   -1,   -1,   -1,   -1,   -1,  227,
+  263,   -1,   80,  266,  108,  268,   -1,  263,   -1,  272,
+  266,   -1,  268,  117,  277,   -1,   -1,   -1,   -1,   -1,
+  124,  277,  126,   -1,   -1,  263,   -1,  122,  266,   -1,
+  268,  256,  114,   -1,   -1,   -1,  114,   -1,  263,  277,
+   -1,  266,  267,  268,   -1,   -1,  263,  272,   -1,  266,
+  132,  268,  277,   -1,  132,   -1,   96,   -1,   -1,   -1,
+  277,   -1,  263,   -1,  168,  266,   -1,  268,   -1,  164,
+  110,  111,  112,   -1,   -1,   -1,  277,   -1,   -1,  161,
+   -1,  263,   -1,  161,  266,  167,  268,   -1,  263,  167,
+   -1,  266,   -1,  268,  176,  277,   -1,  256,  176,   -1,
+   -1,  183,  277,   -1,  263,   -1,  146,  266,  267,  268,
+   -1,   -1,   -1,  272,   -1,  197,  198,  157,  277,  197,
+  198,  203,   -1,   -1,   -1,  203,   -1,   -1,  210,   -1,
+   -1,  226,   -1,   -1,   -1,   -1,  240,   -1,   -1,   -1,
+  222,   -1,   -1,   -1,  222,  227,  186,  187,  188,  189,
+  190,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
    -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,
-   -1,  199,   -1,   -1,   -1,   -1,  204,
+   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,   -1,  219,
+   -1,   -1,   -1,   -1,   -1,   -1,   -1,  227,
 };
 }
 final static short YYFINAL=3;
@@ -593,8 +589,9 @@ final static String yyrule[] = {
 "real_param : lambda_decl ARROW ID",
 "real_param : expr ARROW",
 "real_param : lambda_decl ARROW",
-"lambda_decl : lambda_first lambda_cont",
-"lambda_first : '(' def_param ')'",
+"lambda_decl : lambda_first lambda_second lambda_cont",
+"lambda_first : '('",
+"lambda_second : def_param ')'",
 "lambda_cont : '{' l_exec_sent '}'",
 "lambda_cont : l_exec_sent '}'",
 "lambda_cont : '{' l_exec_sent",
@@ -655,7 +652,7 @@ final static String yyrule[] = {
 "factor_simple : n_func_call",
 };
 
-//#line 274 "grammar4.y"
+//#line 277 "grammar4.y"
     private LexicalAnalyzer lexer;
     private SymbolTable st;
     public Stack<String> pilaExec = new Stack<>();
@@ -852,6 +849,7 @@ final static String yyrule[] = {
         String latestScope = pilaExec.peek();
         StringBuilder functionName =  new StringBuilder(funcion.getLexeme() + ":" + latestScope);
         parameterList = new StringBuilder();
+        System.out.println("El nombre de la funcion namemangled es: " + functionName.toString());
         if (st.existSymbol(functionName.toString())){
             System.out.println("Linea " + lineNumber  + ": ya existe una función en el mismo ámbito con el nombre: " + funcion.getLexeme());
         } else {
@@ -1030,7 +1028,7 @@ final static String yyrule[] = {
                 if (!pair.isEmpty()) { // último split queda vacío
                     String[] parts = pair.split("\\."); // ["a", "x"]
                     //obtengo el par de parametros: real-formal
-                    StringBuilder real = new StringBuilder(parts[0] + ":" + pilaExec);
+                    StringBuilder real = new StringBuilder(parts[0]);
                     StringBuilder formal = new StringBuilder(parts[1]);
                     //ACA ESTA EL ERROR, NO SE DEBE APENDAR EL PILAEXEC ACTUAL AL PARAMETRO FORMAL, SINO EL NOMBRE DE LA FUNCION AL PARAM FORMAL. Y AL REAL TAMPOCO, YA VIENE NAMEMANGLEADO O NULL, DEPENDIENDO.
                     formal.append(":").append(functionSymbol.getLexeme());
@@ -1048,8 +1046,6 @@ final static String yyrule[] = {
                         //le agrego al par de parametros su nameMangling y busco sus simbolos
                         Symbol realParameterSymbol = st.getSymbol(real.toString());
                         Symbol formalParameterSymbol = st.getSymbol(formal.toString());
-
-                        System.out.println("El error no pasa por aqui, y aqui llega el parametro formal: " + realParameterSymbol.getLexeme());
 
                         if (realParameterSymbol == null) {
                             //expresion, constante o llamado a funcion
@@ -1074,12 +1070,15 @@ final static String yyrule[] = {
                                 System.out.println("Error: el parametro real es una función lambda que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", el cual no es de tipo lambda.");
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && formalParameterSymbol.getType().equals("lambda") ) {
                                 //parametro real nombre de lambda y parametro formal lambda NO HAGO NINGUNA ASIGNACION EN LA POLACA (PREGUNTAR)
+                                System.out.println("Entro bien el parametro real lambda: " + realParameterSymbol.getLexeme() + " y entra con el parametro formal: " + formalParameterSymbol.getLexeme());
                                 formalParameterSymbol.setReferenciaLambda(realParameterSymbol.getLexeme()); //le asigno la referencia de la función lambda al parametro formal
                             } else {
-                                //parametro real (variable normal o prefijada) es asignado al parametro formal
-                                polacaInversa.add(realParameterSymbol.getLexeme());
-                                polacaInversa.add(formalParameterSymbol.getLexeme());
-                                polacaInversa.add(":=");
+                                //Si es variable prefijada o variable normal, tambien debe rellenar espacios.
+                                int posicionRellenar = filaExprParamReal.remove(0);
+                                System.out.println("Posicion a rellenar: " + posicionRellenar);
+                                polacaInversa.set(posicionRellenar, formalParameterSymbol.getLexeme());
+
+                                System.out.println("El parametro formal " + formalParameterSymbol.getLexeme() + " es de tipo: " + formalParameterSymbol.getTipoPasaje());
 
                                 //para los parametros formales con tipo de pasaje "cvr", guardo el par real-formal en otra lista para luego hacer la asignación de VUELTA
                                 if (formalParameterSymbol.getTipoPasaje().equals("cvr")) {
@@ -1122,11 +1121,6 @@ final static String yyrule[] = {
     //esta funcion se ejecuta cuando tenemos el return de una funcion, se ASIGNA A UNA VARIABLE ESPECIAL AUXILIAR EN LA TABLA DE SIMBOLOS, LLAMADO !RET_VALUE
     void saveReturnValueOfFunction(Object expr){
         //debo guardar el valor de retorno de la expresion, si es una variable prefijada o una variable normal (ya en teoria se chequea q este al alcance en niveles inferiores de reglas), debo agregarlo asi nomas. Si es expr compuesta, debo guardarme el valor de esa expresion de alguna manera.
-        Token tokenExpr = (Token)expr;
-        if (expr != null){
-            //es una variable prefijada o variable sin prefijar, simplemente me guardo el lexema.
-            polacaInversa.add(tokenExpr.getLexeme());
-        }
         polacaInversa.add("!RET_VALUE");
         polacaInversa.add(":=");
     }
@@ -1161,13 +1155,17 @@ final static String yyrule[] = {
     void addParameterList(Token parameterReal, Token parameterFormal) {
         //uso el string parameterList para tener los parametros con el formato: parametroReal1.parametroFormal1;parametroReal2.parametroFormal2; etc
         String parametroReal;
-        String parametroFormal = parameterFormal.getLexeme();;
+        String parametroFormal = parameterFormal.getLexeme();
+
         if (parameterReal != null) {
             //variables normales o prefijadas o funciones lambda
             parametroReal = parameterReal.getLexeme();
+            System.out.println("Aca el parametro real no es null y es: " + parametroReal);
         } else {
             parametroReal = "null";
-            //como son solo expresiones, solo se debe chequear que el parametro formal
+            System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
+        }
+        if (!parameterReal.getLexeme().startsWith("@")){
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             polacaInversa.add(":=");
@@ -1277,7 +1275,7 @@ final static String yyrule[] = {
         String bareVariableName = variableName.substring(variableName.indexOf(".")+1);
         String[] parts = latestScope.split(":"); //divido por partes los ambitos
         //ciclo por los ambitos superiores del scope actual para ver si se encuentra
-        for(int i=0; i<parts.length; i++){
+        for(int i=1; i<parts.length; i++){
             if (parts[i].equals(prefix)){ //el prefijo esta dentro del ambito alcanzable
                 //for anidado para generar la variable namemangled
                 StringBuilder nameMangledVariable = new StringBuilder(bareVariableName);
@@ -1285,14 +1283,18 @@ final static String yyrule[] = {
                     // Los ámbitos del name mangling son los correspondientes a donde la variable se define, NO donde se usa
                     nameMangledVariable.append(":" + parts[j]);
                 }
+                System.out.println("Esta es la variable namemangleada: " + nameMangledVariable);
                 //chequea si la variable con name mangle existe en el ambito donde debe buscarla
                 if(st.existSymbol(nameMangledVariable.toString())){
+                    System.out.println("La variable prefijada se encuentra y es: " + nameMangledVariable.toString());
                     return new Token(0, nameMangledVariable.toString(), true, 0);
                 } else {
+                    System.out.println("La variable no es encontrada en la tabla de simbolos.");
                     return null;
                 }
             }
         }
+        System.out.println("Se quedo sin ambitos a recorrer, no esta al alcance.");
         return null;
     }
 
@@ -1342,6 +1344,9 @@ final static String yyrule[] = {
         Symbol funcSymbol = st.getSymbol(pilaExec.peek());
         if (funcSymbol != null) {
             funcSymbol.addParameter(parametro.getLexeme());
+            System.out.println("El parametro formal se agrego bien nashe y es: " + parametro.getLexeme());
+        } else {
+            System.out.println("El parametro formal no se agrego bien nashe");
         }
     }
 
@@ -1358,26 +1363,22 @@ final static String yyrule[] = {
     }
 
     //utilizado para renombrar lambdas y separar lambdas en la polaca (SE EJECUTA EN LAMBDA_FIRST)
-    String renameLambda(String formalParamName){
+    Token renameLambda(){
         //ingreso en la polaca la etiqueta
         StringBuilder lambdaName = new StringBuilder("@LAMBDA" + currentLambdaCounter);
         currentLambdaCounter++;
         currentLambdaName = lambdaName.toString();
-        polacaInversa.add(currentLambdaName);
-        //debo renombrar el parametro formal, y agregarlo a la tabla de simbolos.
-        StringBuilder formalParamNameMangled = new StringBuilder(formalParamName + ":" + lambdaName);
-        Symbol formalParamSymbol = new Symbol(formalParamNameMangled.toString(), "int", "parametro_formal", "cv");
-        st.putSymbol(formalParamNameMangled.toString(), formalParamSymbol);
+        Token newLambda = new Token(0, lambdaName.toString(), true, 0);
+        addScopeToStack(newLambda, lexer.getLineNumber());
         //ahora debo agregar la funcion lambda a la tabla de simbolos, y con el, su unico parametro formal default
-        Symbol lambdaSymbol = new Symbol(lambdaName.toString(), "lambda");
+        Symbol lambdaSymbol = new Symbol(lambdaName.toString(), "funcion_lambda");
         lambdaSymbol.setTipoDevuelto(null);
-        lambdaSymbol.addParameter(formalParamNameMangled.toString());
-        return currentLambdaName;
+        return newLambda;
     }
 
-    //agrego etiqueta de finalizacion de lambda
-    void addFinishLabelToLambdaDecl(){
-        polacaInversa.add("END " + currentLambdaName);
+    void addFormalParamToLambda(Token paramFormal){
+        Symbol symbolLambdaFunc = st.getSymbol(pilaExec.peek());
+        symbolLambdaFunc.addParameter(paramFormal.getLexeme());
     }
 
     //ESTA FUNCION DEBERIA EJECUTARSE EN LA REGLA (lamb_func_call)
@@ -1427,7 +1428,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("PRINT");
     }
-//#line 1359 "Parser.java"
+//#line 1360 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1651,7 +1652,7 @@ case 25:
 break;
 case 26:
 //#line 64 "grammar4.y"
-{changeParameterSemantic(((Token)val_peek(0).obj));}
+{changeParameterSemantic(((Token)val_peek(0).obj)); yyval.obj = val_peek(0).obj;}
 break;
 case 27:
 //#line 67 "grammar4.y"
@@ -1839,11 +1840,11 @@ case 86:
 break;
 case 89:
 //#line 166 "grammar4.y"
-{addParameterList((Token)val_peek(2).obj, (Token)val_peek(0).obj);}
+{if (val_peek(2).obj != null) { System.out.println( "Esto es lo que se llega al $$ en real_param: " + ((Token)val_peek(2).obj).getLexeme() );} addParameterList((Token)val_peek(2).obj, (Token)val_peek(0).obj);}
 break;
 case 90:
 //#line 167 "grammar4.y"
-{addParameterList((Token)val_peek(2).obj, (Token)val_peek(0).obj);}
+{if (val_peek(2).obj != null) { System.out.println( "Esto es lo que se llega al $$ en real_param: " + ((Token)val_peek(2).obj).getLexeme() );} addParameterList((Token)val_peek(2).obj, (Token)val_peek(0).obj);}
 break;
 case 91:
 //#line 168 "grammar4.y"
@@ -1855,213 +1856,237 @@ case 92:
 break;
 case 93:
 //#line 172 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": definicion de funcion lambda"); yyval.obj = val_peek(1);}
+{System.out.println("Linea " + lexer.getLineNumber() + ": definicion de funcion lambda"); yyval.obj = val_peek(2).obj;}
 break;
 case 94:
 //#line 175 "grammar4.y"
-{ yyval.obj = renameLambda( (String)val_peek(1).obj ); }
+{ yyval.obj = renameLambda(); }
 break;
 case 95:
 //#line 178 "grammar4.y"
-{ addFinishLabelToLambdaDecl(); }
+{ addFormalParamToLambda((Token)val_peek(1).obj);}
 break;
 case 96:
-//#line 179 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda");}
+//#line 181 "grammar4.y"
+{ deleteScopeFromStack(); }
 break;
 case 97:
-//#line 180 "grammar4.y"
-{System.out.println("Linea " + (((Token)val_peek(1).obj).getNumberLine()) + ": Error: falta de llave de cierre en declaracion de lambda");}
+//#line 182 "grammar4.y"
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda");}
 break;
 case 98:
-//#line 181 "grammar4.y"
+//#line 183 "grammar4.y"
+{System.out.println("Linea " + (((Token)val_peek(1).obj).getNumberLine()) + ": Error: falta de llave de cierre en declaracion de lambda");}
+break;
+case 99:
+//#line 184 "grammar4.y"
 {System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda");}
+break;
+case 100:
+//#line 187 "grammar4.y"
+{}
+break;
+case 101:
+//#line 188 "grammar4.y"
+{}
+break;
+case 102:
+//#line 189 "grammar4.y"
+{}
+break;
+case 103:
+//#line 190 "grammar4.y"
+{}
 break;
 case 104:
 //#line 191 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
+{}
 break;
 case 105:
-//#line 192 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda");}
+//#line 194 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
 break;
 case 106:
 //#line 195 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca(null);}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda");}
 break;
 case 107:
-//#line 196 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca( ((Token)val_peek(2).obj).getLexeme() );}
+//#line 198 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca(null);}
 break;
 case 108:
-//#line 197 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
+//#line 199 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca( ((Token)val_peek(2).obj).getLexeme() );}
 break;
 case 109:
-//#line 198 "grammar4.y"
+//#line 200 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
 break;
 case 110:
-//#line 199 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT");}
+//#line 201 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
 break;
 case 111:
 //#line 202 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT");}
+break;
+case 112:
+//#line 205 "grammar4.y"
 {System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": sentencia de FOR");}
 break;
-case 113:
-//#line 208 "grammar4.y"
+case 114:
+//#line 211 "grammar4.y"
 {conditionOfFor( ((Token)val_peek(5).obj), ((Token)val_peek(3).obj), ((Token)val_peek(1).obj) );}
 break;
-case 114:
-//#line 209 "grammar4.y"
+case 115:
+//#line 212 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambos parentesis en condicion de FOR");}
 break;
-case 115:
-//#line 210 "grammar4.y"
+case 116:
+//#line 213 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de parentesis de inicio en condicion de FOR");}
 break;
-case 116:
-//#line 211 "grammar4.y"
+case 117:
+//#line 214 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de parentesis de cierre en condicion de FOR");}
 break;
-case 117:
-//#line 212 "grammar4.y"
+case 118:
+//#line 215 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de identificador de variable en condicion de FOR");}
 break;
-case 118:
-//#line 213 "grammar4.y"
+case 119:
+//#line 216 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de FROM en condicion de FOR");}
 break;
-case 119:
-//#line 214 "grammar4.y"
+case 120:
+//#line 217 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de TO en condicion de FOR");}
 break;
-case 120:
-//#line 215 "grammar4.y"
+case 121:
+//#line 218 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de primera constante en condicion de FOR");}
 break;
-case 121:
-//#line 216 "grammar4.y"
+case 122:
+//#line 219 "grammar4.y"
 {System.out.println("Linea " + lexer.getLineNumber() + ": falta de segunda constante en condicion de FOR");}
 break;
-case 122:
-//#line 217 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambas constantes en condicion de FOR");}
-break;
 case 123:
-//#line 218 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de FOR");}
+//#line 220 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambas constantes en condicion de FOR");}
 break;
 case 124:
 //#line 221 "grammar4.y"
-{bodyOfFor();}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de FOR");}
 break;
 case 125:
-//#line 222 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo de FOR");}
+//#line 224 "grammar4.y"
+{bodyOfFor();}
 break;
 case 126:
-//#line 223 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR");}
+//#line 225 "grammar4.y"
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo de FOR");}
 break;
 case 127:
 //#line 226 "grammar4.y"
-{ yyval.obj = getVariable( ((Token)val_peek(2).obj).getLexeme() + "." + ((Token)val_peek(0).obj).getLexeme(), true, false); }
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR");}
 break;
 case 128:
 //#line 229 "grammar4.y"
-{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
+{ yyval.obj = getVariable( ((Token)val_peek(2).obj).getLexeme() + "." + ((Token)val_peek(0).obj).getLexeme(), true, false); }
 break;
 case 129:
-//#line 230 "grammar4.y"
-{yyval.obj = (Token)val_peek(0).obj;}
+//#line 232 "grammar4.y"
+{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
 break;
 case 130:
 //#line 233 "grammar4.y"
-{check_float_const_bounds( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
+{yyval.obj = (Token)val_peek(0).obj;}
 break;
 case 131:
 //#line 236 "grammar4.y"
-{check_integer_const_bounds_negative( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
+{check_float_const_bounds( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
 break;
 case 132:
 //#line 239 "grammar4.y"
-{yyval.obj = null; addFactor((Token)val_peek(0).obj);}
+{check_integer_const_bounds_negative( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
 break;
 case 133:
-//#line 240 "grammar4.y"
+//#line 242 "grammar4.y"
 {yyval.obj = null; addFactor((Token)val_peek(0).obj);}
 break;
 case 134:
-//#line 241 "grammar4.y"
-{yyval.obj = val_peek(0).obj;}
+//#line 243 "grammar4.y"
+{yyval.obj = null; addFactor((Token)val_peek(0).obj);}
 break;
 case 135:
 //#line 244 "grammar4.y"
-{addOperatorToPolaca("*");}
+{yyval.obj = val_peek(0).obj;}
 break;
 case 136:
-//#line 245 "grammar4.y"
-{addOperatorToPolaca("/");}
+//#line 247 "grammar4.y"
+{addOperatorToPolaca("*");}
 break;
 case 137:
 //#line 248 "grammar4.y"
-{addOperatorToPolaca("+");}
+{addOperatorToPolaca("/");}
 break;
 case 138:
-//#line 249 "grammar4.y"
-{addOperatorToPolaca("-");}
+//#line 251 "grammar4.y"
+{addOperatorToPolaca("+");}
 break;
 case 139:
 //#line 252 "grammar4.y"
-{yyval.obj = null;}
+{addOperatorToPolaca("-");}
 break;
 case 140:
-//#line 253 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+//#line 255 "grammar4.y"
+{yyval.obj = null;}
 break;
 case 141:
-//#line 254 "grammar4.y"
-{yyval.obj = val_peek(0).obj;}
+//#line 256 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
 break;
 case 142:
 //#line 257 "grammar4.y"
-{yyval.obj = null;}
+{yyval.obj = val_peek(0).obj; if (val_peek(0).obj != null) { System.out.println( "Esto es lo que se llega al $$ en term: " + ((Token)yyval.obj).getLexeme() );} }
 break;
 case 143:
-//#line 258 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
+//#line 260 "grammar4.y"
+{yyval.obj = null;}
 break;
 case 144:
-//#line 259 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+//#line 261 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
 break;
 case 145:
-//#line 260 "grammar4.y"
-{yyval.obj = val_peek(0).obj;}
+//#line 262 "grammar4.y"
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
 break;
-case 148:
-//#line 267 "grammar4.y"
-{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = null; addFactor(((Token)val_peek(0).obj));}
+case 146:
+//#line 263 "grammar4.y"
+{yyval.obj = val_peek(0).obj; if (val_peek(0).obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)yyval.obj).getLexeme() );}}
 break;
 case 149:
-//#line 268 "grammar4.y"
-{yyval.obj = null; addFactor(((Token)val_peek(0).obj));}
+//#line 270 "grammar4.y"
+{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = null; addFactor(((Token)val_peek(0).obj));}
 break;
 case 150:
-//#line 269 "grammar4.y"
-{ yyval.obj = addVariableToPolaca( getVariable( ((Token)val_peek(0).obj).getLexeme(), false, false) ); }
+//#line 271 "grammar4.y"
+{yyval.obj = null; addFactor(((Token)val_peek(0).obj));}
 break;
 case 151:
-//#line 270 "grammar4.y"
-{ yyval.obj = addVariableToPolaca((Token)val_peek(0).obj); }
+//#line 272 "grammar4.y"
+{ yyval.obj = addVariableToPolaca( getVariable( ((Token)val_peek(0).obj).getLexeme(), false, false)); System.out.println( "Esto es lo que se asigna al $$: " + ((Token)yyval.obj).getLexeme() ); }
 break;
 case 152:
-//#line 271 "grammar4.y"
+//#line 273 "grammar4.y"
+{ yyval.obj = addVariableToPolaca( ((Token)val_peek(0).obj) ); }
+break;
+case 153:
+//#line 274 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 1988 "Parser.java"
+//#line 2013 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

@@ -1,0 +1,15 @@
+TEST%FUNC%DECL {
+    int VAR1, VAR2;
+
+    @funcion definida correctamente, con parámetros def
+    int F1(int A) {
+        int C;
+        int F1(int D){
+            D := F1.C * 20I;
+            return (F1.C);
+        }
+        C := F1(MAIN.VAR1 -> D);
+    }
+
+    VAR1 := F1(VAR2 -> A, VAR2 -> B);
+}

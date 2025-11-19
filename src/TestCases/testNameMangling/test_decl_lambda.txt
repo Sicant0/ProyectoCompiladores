@@ -1,0 +1,10 @@
+TEST%LAMBDA {
+    int VAR1;
+    @funcion definida correctamente, con parámetros lambda y cvr
+    int F3(lambda A, int C) {
+        @A(C);
+        return (C);
+    }
+    VAR1 := 20I;
+    VAR1 := F3( (int D) {print(D);} -> A, VAR1 -> C);
+}

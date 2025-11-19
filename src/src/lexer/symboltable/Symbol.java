@@ -13,7 +13,7 @@ public class Symbol {
     //atributos solo para funciones y/o parametros
     private String tipoDevuelto;
     private String tipoPasaje;
-    private List<String> parametosFunc;
+    private List<String> parametrosFunc;
     private String referenciaLambda;
 
 
@@ -59,7 +59,7 @@ public class Symbol {
         this.lexeme = lexeme;
         this.use = use;
         this.tipoDevuelto = "int";
-        this.parametosFunc = new ArrayList<>();
+        this.parametrosFunc = new ArrayList<>();
     }
 
     // Getters
@@ -92,7 +92,7 @@ public class Symbol {
     }
 
     public List<String> getParametersFunc() {
-        return parametosFunc;
+        return parametrosFunc;
     }
 
     public String getTipoPasaje() {
@@ -118,6 +118,6 @@ public class Symbol {
 
     // Otros
     public void addParameter(String parameter) {
-        this.parametosFunc.add(parameter);
+        this.parametrosFunc.add(parameter);
     }
 }

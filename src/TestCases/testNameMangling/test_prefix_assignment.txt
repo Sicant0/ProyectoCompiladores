@@ -1,0 +1,13 @@
+TEST%FUNC%DECL {
+    @funcion definida correctamente, con parámetros def
+    int F1(int A, int B) {
+        int A, B;
+        int F2 (int A){
+            A := F1.A;
+            return (A);
+        }
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+}

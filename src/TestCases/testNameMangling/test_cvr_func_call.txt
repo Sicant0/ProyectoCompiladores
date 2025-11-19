@@ -1,0 +1,10 @@
+TEST%FUNC%DECL {
+    int VAR1, VAR2;
+    @funcion definida correctamente, cvr
+    int F3(cvr int B) {
+        return (B);
+    }
+    VAR1 := 0I;
+    VAR2 := -120I;
+    VAR1 := F3(VAR2 -> B);
+}
