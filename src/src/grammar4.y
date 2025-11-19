@@ -33,7 +33,7 @@ decl_sent       : var_decl
                 | func_decl
                 ;
 
-var_decl        : INT_TYPE l_var ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de variable/s"); restartLvarList();}
+var_decl        : INT_TYPE l_var ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de variable/s"); checkVarDeclaration(); }
                 ;
 
 func_decl       : func_init func_final {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": declaracion de funcion");}
@@ -101,7 +101,7 @@ assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + ((Token)$
                 | prefix_var WA_ASSIGN expr error ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": falta de ';' en sentencia de asignacion");}
                 ;
 
-m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de asignacion multiple"); checkMassign(); restartLvarList(); restartLconstList();}
+m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de asignacion multiple"); checkMassign();}
                 | l_var '=' l_const {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": Error: falta de ';' en sentencia multiple_assign");}
                 ;
 
@@ -146,14 +146,14 @@ comparator      : EQ {assignComparator((Token)$1.obj);}
                 | '<' { operadorComparacion = "<" ;}
                 ;
 
-l_var           : l_var ',' ID {manageNameMangling((Token)$3.obj); addLvarList(getVariable( ((Token)$3.obj).getLexeme(), false, true ), false);}
+l_var           : l_var ',' ID {manageNameMangling((Token)$3.obj); addLvarList((Token)$3.obj, false);}
                 | l_var ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables");}
-                | ID {manageNameMangling((Token)$1.obj); addLvarList( getVariable( ((Token)$1.obj).getLexeme(), false, true), true);}
+                | ID {manageNameMangling((Token)$1.obj); addLvarList((Token)$1.obj, true);}
                 ;
 
-l_const         : l_const ',' int_const { addLconstList((Token)$3.obj, false); }
+l_const         : l_const ',' int_const { System.out.println( "Esto es lo que se llega al $$ en l_const: " + ((Token)$3.obj).getLexeme() ); addLconstList((Token)$3.obj, false); }
                 | l_const int_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes");}
-                | int_const {addLconstList((Token)$1.obj, true); }
+                | int_const {System.out.println( "Esto es lo que se llega al $$ en l_const: " + ((Token)$1.obj).getLexeme() ); addLconstList((Token)$1.obj, true); }
                 ;
 
 n_func_call     : ID '(' l_real_param ')' {System.out.println("Linea " + lexer.getLineNumber() + ": llamado a funcion");} {checkFunction((Token)$1.obj);}
@@ -184,11 +184,11 @@ lambda_cont     : '{' l_exec_sent '}' { deleteScopeFromStack(); }
                 | l_exec_sent {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda");}
                 ;
 
-lamb_func_call  : ID '(' ID ')' {}
-                | ID '(' prefix_var ')' {}
-                | ID '(' int_const ')' {}
-                | ID '(' neg_fl_const ')' {}
-                | ID '(' FL_CONST ')' {}
+lamb_func_call  : ID '(' ID ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), (getVariable( ((Token)$3.obj).getLexeme(), false, false)).getLexeme() );}
+                | ID '(' prefix_var ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), ((Token)$3.obj).getLexeme() );}
+                | ID '(' int_const ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), null);}
+                | ID '(' neg_fl_const ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), null);}
+                | ID '(' FL_CONST ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), null);}
                 ;
 
 lambda_stmt     : lamb_func_call ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
@@ -229,14 +229,14 @@ cpo_for         : '{' l_exec_sent '}' {bodyOfFor();}
 prefix_var      : ID '.' ID { $$.obj = getVariable( ((Token)$1.obj).getLexeme() + "." + ((Token)$3.obj).getLexeme(), true, false); }
                 ;
 
-int_const       : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj).getLexeme(), ((Token)$1.obj).getNumberLine()); $$.obj = (Token)$1.obj;}
-                | neg_i_const {$$.obj = (Token)$1.obj;}
+int_const       : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj).getLexeme(), ((Token)$1.obj).getNumberLine()); $$.obj = $1.obj;}
+                | neg_i_const {System.out.println( "Esto es lo que se llega al $$ en int_const: " + ((Token)$1.obj).getLexeme() ); $$.obj = $1.obj;}
                 ;
 
-neg_fl_const    : '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); $$.obj = (Token)$2.obj;}
+neg_fl_const    : '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); $$.obj = $2.obj;}
                 ;
 
-neg_i_const     : '-' INT_CONST {check_integer_const_bounds_negative( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); $$.obj = (Token)$2.obj;}
+neg_i_const     : '-' INT_CONST {check_integer_const_bounds_negative( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); System.out.println( "Esto es lo que se llega al $$ en neg_i_const: " + ((Token)$2.obj).getLexeme() );  $$.obj = $2.obj;}
                 ;
 
 factor          : neg_fl_const {$$.obj = null; addFactor((Token)$1.obj);}
@@ -371,8 +371,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 //SI NO EXCEDE BOUNDS, NO PUEDE CAMBIAR DE LEXEMA, Y COMO YA CHEQUE SI EXISTE O NO, SIMPLEMENTE LO AGREGO A LA TABLA DE SIMBOLOS
                 st.putSymbol(negLexeme.toString(),new Symbol(negLexeme.toString(), null, (float)negIntValue));
             }
-            intToken.setLexeme("-" + intToken.getLexeme());
         }
+        intToken.setLexeme("-" + intToken.getLexeme());
     }
 
     public void check_float_const_bounds(Token floatToken, int line){
@@ -437,31 +437,17 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 float floatValue = (float) doubleValue;
                 st.putSymbol(floatBuilt.toString(), new Symbol(floatBuilt.toString(), null, floatValue));
             }
-            floatToken.setLexeme("-" + floatToken.getLexeme());
         }
+        floatToken.setLexeme("-" + floatToken.getLexeme());
     }
 
     //FUNCIÓN QUE SE EJECUTA AL DECLARAR VARIABLES (PREGUNTA: deberia retornar algo?)
     void manageNameMangling(Token variable){ //namemangling de variables normales
-        //antes, debo eliminar la variable de la tabla de simbolos
+        //antes, debo eliminar la variable de la tabla de simbolos (si existe)
         st.deleteSymbol(variable.getLexeme());
         StringBuilder variableInCurrentScope = new StringBuilder(variable.getLexeme() + ":" + pilaExec.peek());
-        //ahora chequeo que la variable que se esta declarando no este declarada en el mismo ambito
-        if (!st.existSymbol(variableInCurrentScope.toString())){
-            //no existe la variable al alcance, debo crearla en el ambito actual
-            st.putSymbol(variableInCurrentScope.toString(), new Symbol(variableInCurrentScope.toString(), "variable")); //CHECK SI ESTO ESTA BIEEEN
-            if (st.existSymbol(variableInCurrentScope.toString())){
-                System.out.println("La variable se agrego correctamente a la tabla de simbolos");
-            } else {
-                System.out.println("La variable no se agrega con el mismo String, algo raro hay");
-            }
-            variable.setLexeme(variableInCurrentScope.toString()); //corrige el lexema del token, para que se pueda seguir utilizando en la gramatica
-            System.out.println("el manage devuelve: " + variable.getLexeme());
-            //System.out.println("Nombre variable: " + variableInCurrentScope);
-            //System.out.println("Nombre en token: " + variable.getLexeme());
-        } else {
-            variable.setLexeme(variableInCurrentScope.toString());
-        }
+        //setea el token con el lexema en el ambito nuevo, para que luego se chequee su validez.
+        variable.setLexeme(variableInCurrentScope.toString());
     }
 
     // FUNCIÓN QUE SE EJECUTA AL DECLARAR FUNCIÓN (primer branch de la función)
@@ -794,7 +780,44 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
 
-    //funcion que se ejecuta en la regla de lista de variables
+    //funcion que se ejecuta en la regla de declaración de variables (var_decl)
+    void checkVarDeclaration(){
+        //quito el elemento vacio del string builder en una copia de la lista de variables (para poder hacerlo en otros metodos)
+        StringBuilder l_varListCopy = new StringBuilder(l_varList.toString());
+        l_varListCopy.deleteCharAt(l_varListCopy.length() - 1);
+
+        //hago un arreglo de strings con cada variable separada
+        String[] vars = l_varListCopy.toString().split("\\.");
+
+        //convertimos a ArrayList
+        ArrayList<String> vbles = new ArrayList<>(Arrays.asList(vars));
+
+        //evaluo una por una las variables que se quieren declarar para ver si ya han sido declaradas
+        for (int i = 0; i < vbles.size(); i++) {
+            String v = vbles.get(i);
+            //ahora chequeo que la variable que se esta declarando no este declarada en el mismo ambito
+            if (!st.existSymbol(v)){
+                //no existe la variable al alcance, debo crearla en el ambito actual
+                st.putSymbol(v, new Symbol(v, "variable")); //CHECK SI ESTO ESTA BIEEEN
+                if (st.existSymbol(v)){
+                    System.out.println("La variable se agrego correctamente a la tabla de simbolos");
+                } else {
+                    System.out.println("La variable no se agrega con el mismo String, algo raro hay");
+                }
+                System.out.println("el varDeclaration devuelve: " + v);
+                //System.out.println("Nombre variable: " + variableInCurrentScope);
+                //System.out.println("Nombre en token: " + variable.getLexeme());
+            } else {
+                System.out.println("Error de re-declaración: la variable " + v + " ya ha sido declarada.");
+                break;
+            }
+        }
+
+        //limpio la lista de variables
+        restartLvarList();
+    }
+
+    //funcion que se ejecuta en la regla de lista de variables (l_var)
     void addLvarList(Token variable, boolean first){
         //uso el string l_varList para tener las variables con el formato: variable1.variable2.etc
         if (first) {
@@ -814,13 +837,15 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     //funcion que se ejecuta al hacer una asignacion multiple
     void checkMassign(){
-        //quito los elementos vacios de los string builder
-        l_varList.deleteCharAt(l_varList.length() - 1);
-        l_constList.deleteCharAt(l_constList.length() - 1);
+        //quito los elementos vacios de los string builder en una copia de las listas (para poder hacerlo en otros metodos)
+        StringBuilder l_varListCopy = new StringBuilder(l_varList.toString());
+        StringBuilder l_constListCopy = new StringBuilder(l_constList.toString());
+        l_varListCopy.deleteCharAt(l_varListCopy.length() - 1);
+        l_constListCopy.deleteCharAt(l_constListCopy.length() - 1);
 
         //hago arreglos de strings con cada variable separada
-        String[] vars = l_varList.toString().split("\\.");
-        String[] consts = l_constList.toString().split("\\.");
+        String[] vars = l_varListCopy.toString().split("\\.");
+        String[] consts = l_constListCopy.toString().split("\\.");
 
         // convertimos a ArrayLists
         ArrayList<String> vbles = new ArrayList<>(Arrays.asList(vars));
@@ -849,11 +874,14 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 }
             }
             for (int i = 0; i < max; i++) {
+                System.out.println("A la variable " + vbles.get(i) + " le asigno la constante " + ctes.get(i));
                 polacaInversa.add(ctes.get(i));
                 polacaInversa.add(vbles.get(i));
                 polacaInversa.add(":=");
             }
         }
+        restartLvarList();
+        restartLconstList();
     }
 
     //funcion que se ejecuta cuando se declaran variables o cuando se hace una asignacion multiple
@@ -1003,8 +1031,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     }
 
     //ESTA FUNCION DEBERIA EJECUTARSE EN LA REGLA (lamb_func_call)
-    void checkLambdaCall(String formalParamName, String realParamName, boolean isPrefixed){
-        //el formalParamName no viene namemangleado, por ello lo hago aqui.
+    void checkLambdaCall(String formalParamName, String realParamName){
+        //el formalParamName de la funcion donde es llamada la lambda no viene namemangleado, por ello lo hago aqui.
         StringBuilder formalParamLambdaName = new StringBuilder(formalParamName + ":" + pilaExec.peek());
         Symbol symbolFormalParamLambda = st.getSymbol(formalParamLambdaName.toString());
         if (symbolFormalParamLambda == null){
@@ -1013,29 +1041,20 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         } else {
             //existe el param formal, hay que chequear que sea de tipo lambda
             if (symbolFormalParamLambda.getType().equals("lambda")) {
-                //es de tipo lambda, ahora debo chequear lo que me pasan como param_real y hacer la copia sobre el param formal de la lambda, que tengo que buscar la lambda en la tabla de simbolos.
-                //el realParamName si no es null, debo chequear isPrefixed, ya que si lo es, viene namemangled, sino, debo hacer namemangling aqui.
+                //check para ver si tengo q agregar realParam o no, si es constante ya fue agregado y no debo hacer nada.
                 if (realParamName != null){
-                    //es una variable, debo chequear isPrefixed. Antes, obtengo el nombre del parametro formal de la funciona lambda original.
-                    String lambdaName = symbolFormalParamLambda.getReferenciaLambda(); //uso getStringValue()? no se si usar otro metodo
-                    Symbol lambdaSymbol = st.getSymbol(lambdaName);
-                    List<String> lambdaParam = lambdaSymbol.getParametersFunc();
-                    String formalParamFromLambda = lambdaParam.get(0);
-                    if (!isPrefixed){
-                        //ya viene nameMangled, genero instrucciones de polaca.
-                        polacaInversa.add(realParamName);
-                    } else {
-                        //debo ejecutar check de alcance, sin antes namemanglear el ID.
-                        StringBuilder varNameMangledToSearch = new StringBuilder(realParamName + ":" + pilaExec.peek());
-                        String varNameMangled = (getVariable(varNameMangledToSearch.toString(), false, true)).getLexeme();
-                        //este al alcance o no, debo generar instrucciones de polaca igualmente (si no esta al alcance, agregara null)
-                        polacaInversa.add(varNameMangled);
-                    }
-                    //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
-                    polacaInversa.add(formalParamFromLambda);
-                    polacaInversa.add(":=");
-                    polacaInversa.add("CALL " + lambdaName);
+                    polacaInversa.add(realParamName);
                 }
+                //codigo para encontrar la funcion lambda y obtener el nombre propio de ella
+                String lambdaName = symbolFormalParamLambda.getReferenciaLambda();
+                Symbol lambdaSymbol = st.getSymbol(lambdaName);
+                //obtengo el unico parametro formal de la func
+                List<String> lambdaParam = lambdaSymbol.getParametersFunc();
+                String formalParamFromLambda = lambdaParam.get(0);
+                //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
+                polacaInversa.add(formalParamFromLambda);
+                polacaInversa.add(":=");
+                polacaInversa.add("CALL " + lambdaName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
             }

@@ -1,0 +1,6 @@
+P1 {
+    int VAR1, VAR2;
+    VAR1 := -12I;
+    VAR1, VAR2 = 12I, -12I;
+    int VAR1;
+}

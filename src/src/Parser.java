@@ -750,8 +750,8 @@ final static String yyrule[] = {
                 //SI NO EXCEDE BOUNDS, NO PUEDE CAMBIAR DE LEXEMA, Y COMO YA CHEQUE SI EXISTE O NO, SIMPLEMENTE LO AGREGO A LA TABLA DE SIMBOLOS
                 st.putSymbol(negLexeme.toString(),new Symbol(negLexeme.toString(), null, (float)negIntValue));
             }
-            intToken.setLexeme("-" + intToken.getLexeme());
         }
+        intToken.setLexeme("-" + intToken.getLexeme());
     }
 
     public void check_float_const_bounds(Token floatToken, int line){
@@ -816,31 +816,17 @@ final static String yyrule[] = {
                 float floatValue = (float) doubleValue;
                 st.putSymbol(floatBuilt.toString(), new Symbol(floatBuilt.toString(), null, floatValue));
             }
-            floatToken.setLexeme("-" + floatToken.getLexeme());
         }
+        floatToken.setLexeme("-" + floatToken.getLexeme());
     }
 
     //FUNCIÓN QUE SE EJECUTA AL DECLARAR VARIABLES (PREGUNTA: deberia retornar algo?)
     void manageNameMangling(Token variable){ //namemangling de variables normales
-        //antes, debo eliminar la variable de la tabla de simbolos
+        //antes, debo eliminar la variable de la tabla de simbolos (si existe)
         st.deleteSymbol(variable.getLexeme());
         StringBuilder variableInCurrentScope = new StringBuilder(variable.getLexeme() + ":" + pilaExec.peek());
-        //ahora chequeo que la variable que se esta declarando no este declarada en el mismo ambito
-        if (!st.existSymbol(variableInCurrentScope.toString())){
-            //no existe la variable al alcance, debo crearla en el ambito actual
-            st.putSymbol(variableInCurrentScope.toString(), new Symbol(variableInCurrentScope.toString(), "variable")); //CHECK SI ESTO ESTA BIEEEN
-            if (st.existSymbol(variableInCurrentScope.toString())){
-                System.out.println("La variable se agrego correctamente a la tabla de simbolos");
-            } else {
-                System.out.println("La variable no se agrega con el mismo String, algo raro hay");
-            }
-            variable.setLexeme(variableInCurrentScope.toString()); //corrige el lexema del token, para que se pueda seguir utilizando en la gramatica
-            System.out.println("el manage devuelve: " + variable.getLexeme());
-            //System.out.println("Nombre variable: " + variableInCurrentScope);
-            //System.out.println("Nombre en token: " + variable.getLexeme());
-        } else {
-            variable.setLexeme(variableInCurrentScope.toString());
-        }
+        //setea el token con el lexema en el ambito nuevo, para que luego se chequee su validez.
+        variable.setLexeme(variableInCurrentScope.toString());
     }
 
     // FUNCIÓN QUE SE EJECUTA AL DECLARAR FUNCIÓN (primer branch de la función)
@@ -1173,7 +1159,44 @@ final static String yyrule[] = {
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
 
-    //funcion que se ejecuta en la regla de lista de variables
+    //funcion que se ejecuta en la regla de declaración de variables (var_decl)
+    void checkVarDeclaration(){
+        //quito el elemento vacio del string builder en una copia de la lista de variables (para poder hacerlo en otros metodos)
+        StringBuilder l_varListCopy = new StringBuilder(l_varList.toString());
+        l_varListCopy.deleteCharAt(l_varListCopy.length() - 1);
+
+        //hago un arreglo de strings con cada variable separada
+        String[] vars = l_varListCopy.toString().split("\\.");
+
+        //convertimos a ArrayList
+        ArrayList<String> vbles = new ArrayList<>(Arrays.asList(vars));
+
+        //evaluo una por una las variables que se quieren declarar para ver si ya han sido declaradas
+        for (int i = 0; i < vbles.size(); i++) {
+            String v = vbles.get(i);
+            //ahora chequeo que la variable que se esta declarando no este declarada en el mismo ambito
+            if (!st.existSymbol(v)){
+                //no existe la variable al alcance, debo crearla en el ambito actual
+                st.putSymbol(v, new Symbol(v, "variable")); //CHECK SI ESTO ESTA BIEEEN
+                if (st.existSymbol(v)){
+                    System.out.println("La variable se agrego correctamente a la tabla de simbolos");
+                } else {
+                    System.out.println("La variable no se agrega con el mismo String, algo raro hay");
+                }
+                System.out.println("el varDeclaration devuelve: " + v);
+                //System.out.println("Nombre variable: " + variableInCurrentScope);
+                //System.out.println("Nombre en token: " + variable.getLexeme());
+            } else {
+                System.out.println("Error de re-declaración: la variable " + v + " ya ha sido declarada.");
+                break;
+            }
+        }
+
+        //limpio la lista de variables
+        restartLvarList();
+    }
+
+    //funcion que se ejecuta en la regla de lista de variables (l_var)
     void addLvarList(Token variable, boolean first){
         //uso el string l_varList para tener las variables con el formato: variable1.variable2.etc
         if (first) {
@@ -1193,13 +1216,15 @@ final static String yyrule[] = {
 
     //funcion que se ejecuta al hacer una asignacion multiple
     void checkMassign(){
-        //quito los elementos vacios de los string builder
-        l_varList.deleteCharAt(l_varList.length() - 1);
-        l_constList.deleteCharAt(l_constList.length() - 1);
+        //quito los elementos vacios de los string builder en una copia de las listas (para poder hacerlo en otros metodos)
+        StringBuilder l_varListCopy = new StringBuilder(l_varList.toString());
+        StringBuilder l_constListCopy = new StringBuilder(l_constList.toString());
+        l_varListCopy.deleteCharAt(l_varListCopy.length() - 1);
+        l_constListCopy.deleteCharAt(l_constListCopy.length() - 1);
 
         //hago arreglos de strings con cada variable separada
-        String[] vars = l_varList.toString().split("\\.");
-        String[] consts = l_constList.toString().split("\\.");
+        String[] vars = l_varListCopy.toString().split("\\.");
+        String[] consts = l_constListCopy.toString().split("\\.");
 
         // convertimos a ArrayLists
         ArrayList<String> vbles = new ArrayList<>(Arrays.asList(vars));
@@ -1228,11 +1253,14 @@ final static String yyrule[] = {
                 }
             }
             for (int i = 0; i < max; i++) {
+                System.out.println("A la variable " + vbles.get(i) + " le asigno la constante " + ctes.get(i));
                 polacaInversa.add(ctes.get(i));
                 polacaInversa.add(vbles.get(i));
                 polacaInversa.add(":=");
             }
         }
+        restartLvarList();
+        restartLconstList();
     }
 
     //funcion que se ejecuta cuando se declaran variables o cuando se hace una asignacion multiple
@@ -1382,8 +1410,8 @@ final static String yyrule[] = {
     }
 
     //ESTA FUNCION DEBERIA EJECUTARSE EN LA REGLA (lamb_func_call)
-    void checkLambdaCall(String formalParamName, String realParamName, boolean isPrefixed){
-        //el formalParamName no viene namemangleado, por ello lo hago aqui.
+    void checkLambdaCall(String formalParamName, String realParamName){
+        //el formalParamName de la funcion donde es llamada la lambda no viene namemangleado, por ello lo hago aqui.
         StringBuilder formalParamLambdaName = new StringBuilder(formalParamName + ":" + pilaExec.peek());
         Symbol symbolFormalParamLambda = st.getSymbol(formalParamLambdaName.toString());
         if (symbolFormalParamLambda == null){
@@ -1392,29 +1420,20 @@ final static String yyrule[] = {
         } else {
             //existe el param formal, hay que chequear que sea de tipo lambda
             if (symbolFormalParamLambda.getType().equals("lambda")) {
-                //es de tipo lambda, ahora debo chequear lo que me pasan como param_real y hacer la copia sobre el param formal de la lambda, que tengo que buscar la lambda en la tabla de simbolos.
-                //el realParamName si no es null, debo chequear isPrefixed, ya que si lo es, viene namemangled, sino, debo hacer namemangling aqui.
+                //check para ver si tengo q agregar realParam o no, si es constante ya fue agregado y no debo hacer nada.
                 if (realParamName != null){
-                    //es una variable, debo chequear isPrefixed. Antes, obtengo el nombre del parametro formal de la funciona lambda original.
-                    String lambdaName = symbolFormalParamLambda.getReferenciaLambda(); //uso getStringValue()? no se si usar otro metodo
-                    Symbol lambdaSymbol = st.getSymbol(lambdaName);
-                    List<String> lambdaParam = lambdaSymbol.getParametersFunc();
-                    String formalParamFromLambda = lambdaParam.get(0);
-                    if (!isPrefixed){
-                        //ya viene nameMangled, genero instrucciones de polaca.
-                        polacaInversa.add(realParamName);
-                    } else {
-                        //debo ejecutar check de alcance, sin antes namemanglear el ID.
-                        StringBuilder varNameMangledToSearch = new StringBuilder(realParamName + ":" + pilaExec.peek());
-                        String varNameMangled = (getVariable(varNameMangledToSearch.toString(), false, true)).getLexeme();
-                        //este al alcance o no, debo generar instrucciones de polaca igualmente (si no esta al alcance, agregara null)
-                        polacaInversa.add(varNameMangled);
-                    }
-                    //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
-                    polacaInversa.add(formalParamFromLambda);
-                    polacaInversa.add(":=");
-                    polacaInversa.add("CALL " + lambdaName);
+                    polacaInversa.add(realParamName);
                 }
+                //codigo para encontrar la funcion lambda y obtener el nombre propio de ella
+                String lambdaName = symbolFormalParamLambda.getReferenciaLambda();
+                Symbol lambdaSymbol = st.getSymbol(lambdaName);
+                //obtengo el unico parametro formal de la func
+                List<String> lambdaParam = lambdaSymbol.getParametersFunc();
+                String formalParamFromLambda = lambdaParam.get(0);
+                //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
+                polacaInversa.add(formalParamFromLambda);
+                polacaInversa.add(":=");
+                polacaInversa.add("CALL " + lambdaName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
             }
@@ -1428,7 +1447,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("PRINT");
     }
-//#line 1360 "Parser.java"
+//#line 1379 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1608,7 +1627,7 @@ case 10:
 break;
 case 13:
 //#line 36 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": declaracion de variable/s"); restartLvarList();}
+{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": declaracion de variable/s"); checkVarDeclaration(); }
 break;
 case 14:
 //#line 39 "grammar4.y"
@@ -1688,7 +1707,7 @@ case 47:
 break;
 case 48:
 //#line 104 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(3).obj).getNumberLine() + ": sentencia de asignacion multiple"); checkMassign(); restartLvarList(); restartLconstList();}
+{System.out.println("Linea " + ((Token)val_peek(3).obj).getNumberLine() + ": sentencia de asignacion multiple"); checkMassign();}
 break;
 case 49:
 //#line 105 "grammar4.y"
@@ -1808,7 +1827,7 @@ case 78:
 break;
 case 79:
 //#line 149 "grammar4.y"
-{manageNameMangling((Token)val_peek(0).obj); addLvarList(getVariable( ((Token)val_peek(0).obj).getLexeme(), false, true ), false);}
+{manageNameMangling((Token)val_peek(0).obj); addLvarList((Token)val_peek(0).obj, false);}
 break;
 case 80:
 //#line 150 "grammar4.y"
@@ -1816,11 +1835,11 @@ case 80:
 break;
 case 81:
 //#line 151 "grammar4.y"
-{manageNameMangling((Token)val_peek(0).obj); addLvarList( getVariable( ((Token)val_peek(0).obj).getLexeme(), false, true), true);}
+{manageNameMangling((Token)val_peek(0).obj); addLvarList((Token)val_peek(0).obj, true);}
 break;
 case 82:
 //#line 154 "grammar4.y"
-{ addLconstList((Token)val_peek(0).obj, false); }
+{ System.out.println( "Esto es lo que se llega al $$ en l_const: " + ((Token)val_peek(0).obj).getLexeme() ); addLconstList((Token)val_peek(0).obj, false); }
 break;
 case 83:
 //#line 155 "grammar4.y"
@@ -1828,7 +1847,7 @@ case 83:
 break;
 case 84:
 //#line 156 "grammar4.y"
-{addLconstList((Token)val_peek(0).obj, true); }
+{System.out.println( "Esto es lo que se llega al $$ en l_const: " + ((Token)val_peek(0).obj).getLexeme() ); addLconstList((Token)val_peek(0).obj, true); }
 break;
 case 85:
 //#line 159 "grammar4.y"
@@ -1884,23 +1903,23 @@ case 99:
 break;
 case 100:
 //#line 187 "grammar4.y"
-{}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), (getVariable( ((Token)val_peek(1).obj).getLexeme(), false, false)).getLexeme() );}
 break;
 case 101:
 //#line 188 "grammar4.y"
-{}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), ((Token)val_peek(1).obj).getLexeme() );}
 break;
 case 102:
 //#line 189 "grammar4.y"
-{}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), null);}
 break;
 case 103:
 //#line 190 "grammar4.y"
-{}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), null);}
 break;
 case 104:
 //#line 191 "grammar4.y"
-{}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), null);}
 break;
 case 105:
 //#line 194 "grammar4.y"
@@ -1996,19 +2015,19 @@ case 128:
 break;
 case 129:
 //#line 232 "grammar4.y"
-{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
+{check_integer_const_bounds_positive( ((Token)val_peek(0).obj).getLexeme(), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = val_peek(0).obj;}
 break;
 case 130:
 //#line 233 "grammar4.y"
-{yyval.obj = (Token)val_peek(0).obj;}
+{System.out.println( "Esto es lo que se llega al $$ en int_const: " + ((Token)val_peek(0).obj).getLexeme() ); yyval.obj = val_peek(0).obj;}
 break;
 case 131:
 //#line 236 "grammar4.y"
-{check_float_const_bounds( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
+{check_float_const_bounds( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = val_peek(0).obj;}
 break;
 case 132:
 //#line 239 "grammar4.y"
-{check_integer_const_bounds_negative( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); yyval.obj = (Token)val_peek(0).obj;}
+{check_integer_const_bounds_negative( ((Token)val_peek(0).obj), ((Token)val_peek(0).obj).getNumberLine()); System.out.println( "Esto es lo que se llega al $$ en neg_i_const: " + ((Token)val_peek(0).obj).getLexeme() );  yyval.obj = val_peek(0).obj;}
 break;
 case 133:
 //#line 242 "grammar4.y"
@@ -2086,7 +2105,7 @@ case 153:
 //#line 274 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2013 "Parser.java"
+//#line 2032 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
