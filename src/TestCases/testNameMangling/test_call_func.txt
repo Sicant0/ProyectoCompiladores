@@ -19,9 +19,9 @@ TEST%FUNC%DECL {
     }
 
     @funcion definida correctamente, con parámetros lambda y cvr
-    int F3(lambda A, cvr int B) {
-        return (B);
-    }
+    @int F3(lambda A, cvr int B) {
+     @   return (B);
+    @}
 
     @declaro variables
     int VAR1, VAR2, VAR3;
@@ -36,5 +36,5 @@ TEST%FUNC%DECL {
     VAR2 := F1(22I -> B, 240I -> A);
 
     @llamo a F3
-    VAR3 := F3 ( (int C) { C := 2I; PRINT(C);} -> A, 20I -> B);
+    @VAR3 := F3 ( (int C) { C := 2I; PRINT(C);} -> A, 20I -> B);
 }

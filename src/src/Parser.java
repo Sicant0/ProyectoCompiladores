@@ -865,7 +865,7 @@ final static String yyrule[] = {
             System.out.println("Cantidad de elementos en la pila: " + pilaExec.size());
             //NUEVO
             //DEBO AGREGAR UN DELIMITADOR DE COMIENZO DE LA FUNCION A LA POLACA INVERSA
-            polacaInversa.add(functionName.toString());
+            polacaInversa.add("BEGIN " + functionName.toString());
         }
     }
 
@@ -1006,12 +1006,6 @@ final static String yyrule[] = {
         polacaInversa.set(pilaBI.pop(), String.valueOf(polacaInversa.size()));
     }
 
-    //ejecutada en la regla return_stmt
-    void addFunctionResult(){
-        polacaInversa.add("func_result");
-        polacaInversa.add(":=");
-    }
-
     //se ejecuta cuando se hace un llamado de funcion
     void checkFunction(Token funcion) {
         Symbol functionSymbol = checkFunctionScope(funcion);
@@ -1064,6 +1058,7 @@ final static String yyrule[] = {
                             } else {
                                 //el parametro real (sea expresion, constante o llamado a funcion) ya se encuentra en la polaca (SE SABE SI ES DE TIPO LAMBDA O NO ACA?)
                                 int posicionRellenar = filaExprParamReal.remove(0);
+                                System.out.println("Posicion a rellenar: " + posicionRellenar);
                                 polacaInversa.set(posicionRellenar, formalParameterSymbol.getLexeme());
                             }
                         } else {
@@ -1099,7 +1094,7 @@ final static String yyrule[] = {
                 System.out.println("Error: se pasaron menos parametros reales de la cantidad de parametros formales que tiene la función");
             } else {
                 //se agrega la call a la funcion
-                polacaInversa.add("CALL " + funcion.getLexeme());
+                polacaInversa.add("CALL " + functionSymbol.getLexeme());
 
                 //hago la asignación de VUELTA de los parametros reales respecto a los parametros reales:
                 String[] pairsCVR = parametersCVR.toString().split(";");
@@ -1122,11 +1117,12 @@ final static String yyrule[] = {
     }
 
     //esta funcion se ejecuta cuando tenemos el return de una funcion, se ASIGNA A UNA VARIABLE ESPECIAL AUXILIAR EN LA TABLA DE SIMBOLOS, LLAMADO !RET_VALUE
-    void saveReturnValueOfFunction(Token expr){
+    void saveReturnValueOfFunction(Object expr){
         //debo guardar el valor de retorno de la expresion, si es una variable prefijada o una variable normal (ya en teoria se chequea q este al alcance en niveles inferiores de reglas), debo agregarlo asi nomas. Si es expr compuesta, debo guardarme el valor de esa expresion de alguna manera.
-        if (expr.getLexeme() != null){
+        Token tokenExpr = (Token)expr;
+        if (expr != null){
             //es una variable prefijada o variable sin prefijar, simplemente me guardo el lexema.
-            polacaInversa.add(expr.getLexeme());
+            polacaInversa.add(tokenExpr.getLexeme());
         }
         polacaInversa.add("!RET_VALUE");
         polacaInversa.add(":=");
@@ -1170,7 +1166,7 @@ final static String yyrule[] = {
             parametroReal = "null";
             //como son solo expresiones, solo se debe chequear que el parametro formal
             polacaInversa.add("");
-            filaExprParamReal.add(polacaInversa.size()); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
+            filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             polacaInversa.add(":=");
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
@@ -1428,7 +1424,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("PRINT");
     }
-//#line 1360 "Parser.java"
+//#line 1356 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1664,7 +1660,7 @@ case 28:
 break;
 case 35:
 //#line 83 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return"); saveReturnValueOfFunction(val_peek(2).obj);}
 break;
 case 36:
 //#line 84 "grammar4.y"
@@ -2062,7 +2058,7 @@ case 152:
 //#line 271 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 1989 "Parser.java"
+//#line 1985 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####
