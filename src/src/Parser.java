@@ -1049,6 +1049,8 @@ final static String yyrule[] = {
                         Symbol realParameterSymbol = st.getSymbol(real.toString());
                         Symbol formalParameterSymbol = st.getSymbol(formal.toString());
 
+                        System.out.println("El error no pasa por aqui, y aqui llega el parametro formal: " + realParameterSymbol.getLexeme());
+
                         if (realParameterSymbol == null) {
                             //expresion, constante o llamado a funcion
                             System.out.println("el tipo de pasaje del formal param es: " + formalParameterSymbol.getTipoPasaje() + " y el formal param es: " + formalParameterSymbol.getLexeme());
@@ -1062,6 +1064,7 @@ final static String yyrule[] = {
                                 polacaInversa.set(posicionRellenar, formalParameterSymbol.getLexeme());
                             }
                         } else {
+                            System.out.println("El error no pasa por aqui, y aqui llega el parametro formal: " + realParameterSymbol.getLexeme());
                             //variable normal o prefijada y funciones lambda
                             if ( !(realParameterSymbol.getLexeme().startsWith("@")) && formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
@@ -1424,7 +1427,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("PRINT");
     }
-//#line 1356 "Parser.java"
+//#line 1359 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2058,7 +2061,7 @@ case 152:
 //#line 271 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 1985 "Parser.java"
+//#line 1988 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

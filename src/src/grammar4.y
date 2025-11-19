@@ -664,6 +664,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                         Symbol realParameterSymbol = st.getSymbol(real.toString());
                         Symbol formalParameterSymbol = st.getSymbol(formal.toString());
 
+                        System.out.println("El error no pasa por aqui, y aqui llega el parametro formal: " + realParameterSymbol.getLexeme());
+
                         if (realParameterSymbol == null) {
                             //expresion, constante o llamado a funcion
                             System.out.println("el tipo de pasaje del formal param es: " + formalParameterSymbol.getTipoPasaje() + " y el formal param es: " + formalParameterSymbol.getLexeme());
@@ -677,6 +679,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                                 polacaInversa.set(posicionRellenar, formalParameterSymbol.getLexeme());
                             }
                         } else {
+                            System.out.println("El error no pasa por aqui, y aqui llega el parametro formal: " + realParameterSymbol.getLexeme());
                             //variable normal o prefijada y funciones lambda
                             if ( !(realParameterSymbol.getLexeme().startsWith("@")) && formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
