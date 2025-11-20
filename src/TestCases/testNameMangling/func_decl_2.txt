@@ -1,0 +1,15 @@
+@TIENE TODOS LOS TIPOS DE PARAMETROS QUE PUEDE HABER, Y LLAMADOS CORRECTOS
+TEST {
+    int F1(int A, cvr int B, lambda C){
+        A := B * 24.5F-20 ;
+        C(A);
+        B := -22.F-22 + A;
+        return(B);
+    }
+
+    int VAR1,VAR2,VAR3;
+    VAR1 := 2I;
+    VAR2 := -2I;
+
+    VAR3 := F1(VAR1 -> B, VAR2 -> A, (int D) { print(D);} -> C);
+}

@@ -1,0 +1,5 @@
+TEST {
+    int VAR1;
+    @intenta llamar una funcion que no ha sido declarada
+    VAR1 := F1(20I -> A);
+}

@@ -1,0 +1,4 @@
+TEST {
+    @intenta usar una variable que no ha sido declarada aun.
+    VAR1 := 20I;
+}

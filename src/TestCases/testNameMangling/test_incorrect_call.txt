@@ -1,0 +1,18 @@
+@TIENE TODOS LOS TIPOS DE PARAMETROS QUE PUEDE HABER, Y LLAMADOS CORRECTOS
+TEST {
+    int F1(int A, cvr int B, lambda C){
+        A := B * 24.5F-20 ;
+        C(A);
+        B := -22.F-22 + A;
+        return(B);
+    }
+
+    int VAR1, VAR2;
+
+    @intentar llamar una funcion donde mandas varios parametros reales a un mismo parametro formal
+    @ Se manda un param_real lambda a un param_formal no lambda, se manda una param_real que es expresion a un parametro_formal CVR, se manda un parametro_real a un param_formal lambda
+    VAR1 := F1( (int D) { print(D);} -> A, -22I + -24.7F+22 -> B, 22I -> C);
+
+    @intenta llamar a una funcion enviando multiples parametros reales a un mismo parametro formal (ademas de no enviar todos los parametros reales para los correspondientes parametros formales)
+    VAR2 := F1(22I -> A, -240.5F -> A, (int D) { print(D);} -> C);
+}

@@ -114,7 +114,7 @@ cpo_if          : cpo_then ENDIF ';' {thirdPartOfIf();}
                 | cpo_then ELSE cpo_else ';' {System.out.println("Linea " + ((Token)$4.obj).getNumberLine() + ": Error: falta de ENDIF en IF con rama ELSE");}
                 | cpo_then ELSE cpo_else ENDIF {System.out.println("Linea " + ((Token)$4.obj).getNumberLine() + ": Error: falta de ';' en IF con rama ELSE");}
                 | cpo_then ENDIF {System.out.println("Linea " + ((Token)$2.obj).getNumberLine() + ": Error: falta de ';' en IF sin rama ELSE");}
-                | cpo_then error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en uno o ambos cuerpos de IF");}
+                | cpo_then error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: definicion incorrecta de if");}
                 ;
 
 cpo_then        : '{' l_exec_sent '}' {secondPartOfIf();}
@@ -233,13 +233,13 @@ int_const       : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 | neg_i_const {System.out.println( "Esto es lo que se llega al $$ en int_const: " + ((Token)$1.obj).getLexeme() ); $$.obj = $1.obj;}
                 ;
 
-neg_fl_const    : '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); $$.obj = $2.obj;}
+neg_fl_const    : '-' FL_CONST {check_float_const_bounds( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en neg_fl_const: " + ((Token)$$.obj).getLexeme() );} $$.obj = $2.obj;}
                 ;
 
 neg_i_const     : '-' INT_CONST {check_integer_const_bounds_negative( ((Token)$2.obj), ((Token)$2.obj).getNumberLine()); System.out.println( "Esto es lo que se llega al $$ en neg_i_const: " + ((Token)$2.obj).getLexeme() );  $$.obj = $2.obj;}
                 ;
 
-factor          : neg_fl_const {$$.obj = null; addFactor((Token)$1.obj);}
+factor          : neg_fl_const {$$.obj = null; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en factor: " + ((Token)$1.obj).getLexeme() );} addFactor((Token)$1.obj);}
                 | neg_i_const {$$.obj = null; addFactor((Token)$1.obj);}
                 | factor_simple {$$.obj = $1.obj;}
                 ;
@@ -268,7 +268,7 @@ term_simple     : term_simple operador_term factor_simple
                 ;
 
 factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj).getLexeme(), ((Token)$1.obj).getNumberLine()); $$.obj = null; addFactor(((Token)$1.obj));}
-                | FL_CONST {$$.obj = null; addFactor(((Token)$1.obj));}
+                | FL_CONST {$$.obj = null; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en factor simple: " + ((Token)$1.obj).getLexeme() );} addFactor(((Token)$1.obj));}
                 | ID { $$.obj = addVariableToPolaca( getVariable( ((Token)$1.obj).getLexeme(), false, false)); System.out.println( "Esto es lo que se asigna al $$: " + ((Token)$$.obj).getLexeme() ); }
                 | prefix_var { $$.obj = addVariableToPolaca( ((Token)$1.obj) ); }
                 | n_func_call { $$.obj = null;}
@@ -290,7 +290,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     public int currentLambdaCounter;
     public String currentLambdaName;
     String returnValue;
-    StringBuilder parameterList;
+    StringBuilder parameterList = new StringBuilder();
     StringBuilder l_varList;
     StringBuilder l_constList;
 
@@ -455,7 +455,6 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         // En el primer branch, en func_init, se agrega el nombre de la función (ahora con name mangling) a la pila
         String latestScope = pilaExec.peek();
         StringBuilder functionName =  new StringBuilder(funcion.getLexeme() + ":" + latestScope);
-        parameterList = new StringBuilder();
         System.out.println("El nombre de la funcion namemangled es: " + functionName.toString());
         if (st.existSymbol(functionName.toString())){
             System.out.println("Linea " + lineNumber  + ": ya existe una función en el mismo ámbito con el nombre: " + funcion.getLexeme());
@@ -615,7 +614,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     void checkFunction(Token funcion) {
         Symbol functionSymbol = checkFunctionScope(funcion);
         if (functionSymbol == null) { //si la función no está al alcance da error
-            System.out.println("Error: la funcion: " + funcion.getLexeme() + " no está al alcance del ámbito: " + pilaExec.peek());
+            System.out.println("Linea " + lexer.getLineNumber() + ": Error: la funcion: " + funcion.getLexeme() + " no está al alcance del ámbito: " + pilaExec.peek());
         } else {
             /*hago la asignación de IDA de los parametros reales respecto a los parametros reales:
                 -->si el parametro formal referenciado existe, lo quito de la lista para asegurar que no es referenciado mas de una vez
@@ -648,8 +647,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
                     if (!parametrosFormales.remove(formal.toString())) {
                         //si el parametro formal referenciado no existe en la función entonces da error
-                        System.out.println("Error: el parametro formal: " + formal + " no es parte de la funcion: " + funcion.getLexeme() + " o es referenciado por más de un parametro real.");
+                        System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal: " + formal + " no es parte de la funcion: " + funcion.getLexeme() + " o es referenciado por más de un parametro real.");
                     } else {
+                        System.out.println("Se elimino el parametro formal de la lista: " + formal.toString());
                         //le agrego al par de parametros su nameMangling y busco sus simbolos
                         Symbol realParameterSymbol = st.getSymbol(real.toString());
                         Symbol formalParameterSymbol = st.getSymbol(formal.toString());
@@ -659,7 +659,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                             System.out.println("el tipo de pasaje del formal param es: " + formalParameterSymbol.getTipoPasaje() + " y el formal param es: " + formalParameterSymbol.getLexeme());
                             if ( formalParameterSymbol.getTipoPasaje().equals("cvr") || formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
-                                System.out.println("Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (cvr) o con el tipo de parametro formal (lambda).");
+                                System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (cvr) o con el tipo de parametro formal (lambda).");
                             } else {
                                 //el parametro real (sea expresion, constante o llamado a funcion) ya se encuentra en la polaca (SE SABE SI ES DE TIPO LAMBDA O NO ACA?)
                                 int posicionRellenar = filaExprParamReal.remove(0);
@@ -671,10 +671,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                             //variable normal o prefijada y funciones lambda
                             if ( !(realParameterSymbol.getLexeme().startsWith("@")) && formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
-                                System.out.println("Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (lambda).");
+                                System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (lambda).");
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && !(formalParameterSymbol.getType().equals("lambda")) ) {
                                 //si el parametro real es una lambda pero el formal no es de tipo lambda
-                                System.out.println("Error: el parametro real es una función lambda que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", el cual no es de tipo lambda.");
+                                System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real es una función lambda que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", el cual no es de tipo lambda.");
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && formalParameterSymbol.getType().equals("lambda") ) {
                                 //parametro real nombre de lambda y parametro formal lambda NO HAGO NINGUNA ASIGNACION EN LA POLACA (PREGUNTAR)
                                 System.out.println("Entro bien el parametro real lambda: " + realParameterSymbol.getLexeme() + " y entra con el parametro formal: " + formalParameterSymbol.getLexeme());
@@ -700,7 +700,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
             //hay parametros formales que no fueron referenciados
             if (!parametrosFormales.isEmpty()) {
-                System.out.println("Error: se pasaron menos parametros reales de la cantidad de parametros formales que tiene la función");
+                System.out.println("Linea " + lexer.getLineNumber() + ": Error: hay parametros formales que no fueron referenciados.");
             } else {
                 //se agrega la call a la funcion
                 polacaInversa.add("CALL " + functionSymbol.getLexeme());
@@ -743,7 +743,6 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         //ciclo por los ambitos superiores del scope actual para ver si la función esta al alcance
         for(int i=0; i<parts.length; i++){
             funcionObtenida = st.getSymbol(funcionEncontrada.toString());
-            System.out.println("funcion al alcance: " + funcionObtenida.getLexeme());
             if (funcionObtenida != null){ //la funcion esta dentro del ambito alcanzable
                 System.out.println("Devuelvo la funcion obtenida al alcance: " + funcionObtenida.getLexeme());
                 return funcionObtenida;
@@ -768,14 +767,17 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             //variables normales o prefijadas o funciones lambda
             parametroReal = parameterReal.getLexeme();
             System.out.println("Aca el parametro real no es null y es: " + parametroReal);
+            if (!parameterReal.getLexeme().startsWith("@")){
+                polacaInversa.add("");
+                filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
+                polacaInversa.add(":=");
+            }
         } else {
             parametroReal = "null";
-            System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
-        }
-        if (!parameterReal.getLexeme().startsWith("@")){
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             polacaInversa.add(":=");
+            System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
@@ -913,6 +915,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         if (st.existSymbol(nameMangledVariable.toString())){
             return new Token(0, nameMangledVariable.toString(), true, 0);
         } else {
+            System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
             return null;
         }
     }
@@ -938,12 +941,12 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                     System.out.println("La variable prefijada se encuentra y es: " + nameMangledVariable.toString());
                     return new Token(0, nameMangledVariable.toString(), true, 0);
                 } else {
-                    System.out.println("La variable no es encontrada en la tabla de simbolos.");
+                    System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable prefijada no ha sido declarada aun en el ambito indicado.");
                     return null;
                 }
             }
         }
-        System.out.println("Se quedo sin ambitos a recorrer, no esta al alcance.");
+        System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable prefijada no esta al alcance en ambitos superiores.");
         return null;
     }
 
@@ -956,13 +959,19 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         } else {
             varNameMangled = getLocalVariable(variable, isNameMangled);
         }
-        System.out.println("getVariable " + varNameMangled.getLexeme());
+        if (varNameMangled != null){
+            System.out.println("getVariable " + varNameMangled.getLexeme());
+        }
         return varNameMangled;
     }
 
     Token addVariableToPolaca(Token variable){
-        polacaInversa.add(variable.getLexeme());
-        System.out.println("add lado derecho " + variable.getLexeme());
+        if (variable != null){
+            polacaInversa.add(variable.getLexeme());
+            System.out.println("add lado derecho " + variable.getLexeme());
+        } else {
+            polacaInversa.add("null");
+        }
         return variable;
     }
 
@@ -1001,8 +1010,12 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     //agregar asignacion (:=), previo a esto debe chequearse que el ID este al alcance para hacer (ASSIGN_STMT)
     void addAssignmentOperation(Token variable){
-        polacaInversa.add(variable.getLexeme());
-        System.out.println("add lado izquierdo " + variable.getLexeme());
+        if (variable != null){
+            polacaInversa.add(variable.getLexeme());
+            System.out.println("add lado izquierdo " + variable.getLexeme());
+        } else {
+            polacaInversa.add("null");
+        }
         polacaInversa.add(":=");
     }
 
@@ -1032,16 +1045,14 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     //ESTA FUNCION DEBERIA EJECUTARSE EN LA REGLA (lamb_func_call)
     void checkLambdaCall(String formalParamName, String realParamName){
-        //el formalParamName de la funcion donde es llamada la lambda no viene namemangleado, por ello lo hago aqui.
-        StringBuilder formalParamLambdaName = new StringBuilder(formalParamName + ":" + pilaExec.peek());
-        Symbol symbolFormalParamLambda = st.getSymbol(formalParamLambdaName.toString());
+        Symbol symbolFormalParamLambda = st.getSymbol(formalParamName);
         if (symbolFormalParamLambda == null){
             //no existe siquiera el parametro indicado de la funcion, error.
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no existe.");
         } else {
             //existe el param formal, hay que chequear que sea de tipo lambda
             if (symbolFormalParamLambda.getType().equals("lambda")) {
-                //check para ver si tengo q agregar realParam o no, si es constante ya fue agregado y no debo hacer nada.
+                /*check para ver si tengo q agregar realParam o no, si es constante ya fue agregado y no debo hacer nada.
                 if (realParamName != null){
                     polacaInversa.add(realParamName);
                 }
@@ -1053,8 +1064,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 String formalParamFromLambda = lambdaParam.get(0);
                 //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
                 polacaInversa.add(formalParamFromLambda);
-                polacaInversa.add(":=");
-                polacaInversa.add("CALL " + lambdaName);
+                polacaInversa.add(":=");*/
+                //en teoria, la asignacion de los parametros formalesdebe hacer por llamado obteniendo el nombre del lambda
+                polacaInversa.add("CALL " + formalParamName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
             }

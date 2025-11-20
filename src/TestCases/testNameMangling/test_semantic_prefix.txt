@@ -1,0 +1,20 @@
+TEST {
+    int VAR1, VAR2;
+
+    @Error porque intenta usar una variable de un scope que SI existe, pero que aun esa variable no ha sido declarada.
+    int F1 (cvr int A){
+        int F2 (int C){
+            C := F1.VAR; @intenta usar una variable de F1 que aun no ha sido declarada
+            return (C);
+        }
+        int VAR1;
+        VAR1 := F2(MAIN.VAR);
+    }
+
+    VAR1 := F1(VAR2 -> A);
+
+    @Error porque intenta utilizar una variable de un scope que NO existe.
+    int F3(int D){
+        D := F4.F; @no existe ni la funcion ni la variable.
+    }
+}

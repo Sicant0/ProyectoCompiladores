@@ -1,0 +1,17 @@
+@operadores de comparacion <=, ==, =!, >= --> PROBARLOS
+
+TEST%RECURSION {
+    int F1(int A){
+        int B;
+        B := A + 1I;
+        if (B < 5I){
+            B := F1(B -> A);
+        } endif;
+        return (B);
+    }
+
+    int VAR1;
+    VAR1 := 0I;
+
+    VAR1 := F1(VAR1 -> A);
+}
