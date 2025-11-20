@@ -8,5 +8,3 @@ P2 {
         }
     }
 }
-
-//for anidados funcionan bien. tanto ascendentes como descendentes.

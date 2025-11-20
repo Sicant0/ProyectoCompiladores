@@ -7,3 +7,13 @@ P1 {
     @menor cantidad de variables que constantes (error)
     VAR1 = -20I, 220I;
 }
+
+VAR1 := 220I + 240I * 2I;
+
+240I
+2I
+*
+220i
++
+VAR1
+:=

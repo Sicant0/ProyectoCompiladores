@@ -7,6 +7,7 @@ import java.util.HashMap;
 
 public class SemanticActionSimpleCharacters implements SemanticAction {
     private final HashMap<String, Integer> keywords;
+    private int[] error;
 
     private HashMap<String, Integer> createKeywordMap() {
         HashMap<String, Integer> map = new HashMap<String, Integer>();
@@ -24,8 +25,9 @@ public class SemanticActionSimpleCharacters implements SemanticAction {
         return map;
     }
 
-    public SemanticActionSimpleCharacters() {
+    public SemanticActionSimpleCharacters(int[] error) {
         this.keywords = createKeywordMap();
+        this.error = error;
     }
 
     public Integer getTokenType(String keyword) {
@@ -38,6 +40,7 @@ public class SemanticActionSimpleCharacters implements SemanticAction {
         if (tokenType == null) {
             if (lastChar != '$') {
                 System.out.println("Linea " + currentLine[0] + ": Error: el caracter '"+lastChar+"' no se corresponde con ningun caracter reconocible por el lenguaje. Dicho caracter sera descartado.");
+                error[0] = error[0] + 1;
             }
             return null;
         }

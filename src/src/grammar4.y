@@ -69,6 +69,7 @@ lambda_param    : LAMBDA ID {addDefaultFormalParameter(((Token)$2.obj), "lambda"
                 ;
 
 func_body       : l_sent_func ret_sent
+                | l_sent_func {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de sentencia de retorno en cuerpo de función.");}
                 | ret_sent
                 ;
 
@@ -244,20 +245,20 @@ factor          : neg_fl_const {$$.obj = null; if ($1.obj != null) { System.out.
                 | factor_simple {$$.obj = $1.obj;}
                 ;
 
-operador_term   : '*' {addOperatorToPolaca("*");}
-                | '/' {addOperatorToPolaca("/");}
+operador_term   : '*' {$$.sval = "*"; }
+                | '/' {$$.sval = "/"; }
                 ;
 
-operador_expr   : '+' {addOperatorToPolaca("+");}
-                | '-' {addOperatorToPolaca("-");}
+operador_expr   : '+' { $$.sval = "+"; }
+                | '-' { $$.sval = "-"; }
                 ;
 
-term            : term operador_term factor {$$.obj = null;}
+term            : term operador_term factor {$$.obj = null; addOperatorToPolaca($2.sval);}
                 | term operador_term error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
                 | factor {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en term: " + ((Token)$$.obj).getLexeme() );} }
                 ;
 
-expr            : expr operador_expr term {$$.obj = null;}
+expr            : expr operador_expr term {$$.obj = null; addOperatorToPolaca($2.sval);}
                 | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
                 | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
                 | term {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)$$.obj).getLexeme() );}}
@@ -287,6 +288,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     public Stack<String> currentForVar = new Stack<>();
     public Stack<Boolean> incrementFlag = new Stack<>();
     public List<Integer> filaExprParamReal = new ArrayList<>();
+    public List<String> queueExpression = new ArrayList<>();
     public int currentLambdaCounter;
     public String currentLambdaName;
     String returnValue;
@@ -903,7 +905,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     //agregar "+", "-", "*", "/" (este no habria que modificarlo en teoria)
     void addOperatorToPolaca(String operador){
-        polacaInversa.add(operador);
+        queueExpression.add(operador);
+        //polacaInversa.add(operador);
     }
 
     // ESTA FUNCION RETORNA EL NOMBRE DE LA VARIABLE LOCAL, PERO CON SU NOMBRE COMPLETO (CON NAME MANGLING) SI EXISTE, SINO DEVUELVE NULL
@@ -915,7 +918,6 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         if (st.existSymbol(nameMangledVariable.toString())){
             return new Token(0, nameMangledVariable.toString(), true, 0);
         } else {
-            System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
             return null;
         }
     }
@@ -967,10 +969,12 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     Token addVariableToPolaca(Token variable){
         if (variable != null){
-            polacaInversa.add(variable.getLexeme());
+            queueExpression.add(variable.getLexeme());
+            //polacaInversa.add(variable.getLexeme());
             System.out.println("add lado derecho " + variable.getLexeme());
         } else {
-            polacaInversa.add("null");
+            //polacaInversa.add("null");
+            queueExpression.add("null");
         }
         return variable;
     }
@@ -1012,16 +1016,23 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     void addAssignmentOperation(Token variable){
         if (variable != null){
             polacaInversa.add(variable.getLexeme());
-            System.out.println("add lado izquierdo " + variable.getLexeme());
+            while(!queueExpression.isEmpty()){
+                polacaInversa.add(queueExpression.remove(0));
+            }
+            //polacaInversa.add(variable.getLexeme());
+            //System.out.println("add lado izquierdo " + variable.getLexeme());
         } else {
+            System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
             polacaInversa.add("null");
+            queueExpression.clear(); //se limpia
         }
         polacaInversa.add(":=");
     }
 
     //utilizado al agregar un factor de cualquier tipo a la polaca inversa, previo a esto, debe chequearse que el factor este al alcance de la unidad actual
     void addFactor(Token factor){
-        polacaInversa.add(factor.getLexeme());
+        queueExpression.add(factor.getLexeme());
+       //polacaInversa.add(factor.getLexeme());
     }
 
     //utilizado para renombrar lambdas y separar lambdas en la polaca (SE EJECUTA EN LAMBDA_FIRST)

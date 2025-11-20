@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class Main {
+    public static int[] amountErrors = new int[1];
+
     public static void main(String[] args) {
         LexicalAnalyzer lexer = new LexicalAnalyzer();
         SymbolTable symbolTable = new SymbolTable();
@@ -18,8 +20,11 @@ public class Main {
                 throw new RuntimeException(e);
             }
             lexer.setSymbolTable(symbolTable);
+            amountErrors[0] = 0;
+            lexer.setErrorLexical(amountErrors);
             Parser parser = new Parser (lexer, symbolTable, polacaInversa);
             parser.run();
+            //controlar si hay errores.
             System.out.println("Fin de compilacion");
             symbolTable.printSymbolTable();
             System.out.println("Polaca Inversa");

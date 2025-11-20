@@ -4,11 +4,13 @@ import lexer.semanticactions.SemanticAction;
 import lexer.symboltable.SymbolTable;
 import lexer.token.Token;
 
+
 import java.util.HashMap;
 import java.util.Iterator;
 
 public class SemanticActionKeywordBuilder implements SemanticAction {
     private final HashMap<String, Integer> keywords;
+    private int[] error;
 
     private HashMap<String, Integer> createKeywordMap(){
         HashMap<String, Integer> map = new HashMap<>();
@@ -26,8 +28,9 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
         return map;
     }
 
-    public SemanticActionKeywordBuilder() {
+    public SemanticActionKeywordBuilder(int[] error) {
         this.keywords = createKeywordMap();
+        this.error = error;
     }
 
     public Integer getTokenType(String keyword){
@@ -56,6 +59,7 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
         int lexemeContent = isLexemeContent(currentLexeme.toString());
         if (lexemeContent == -1) {
             System.out.println("Linea " + currentLine[0] + ": Error: el lexema actual '"+currentLexeme.toString()+"' no se corresponde con ninguna palabra reservada. Los caracteres leidos seran descartados.");
+            error[0] = error[0] + 1;
             currentIndex[0]--;
             currentLexeme.setLength(0); //Tomamos la acción de borrar el contenido del lexema actual.
             return new Token(-1, "", false, currentLine[0]);

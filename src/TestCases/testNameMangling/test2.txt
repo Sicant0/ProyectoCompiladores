@@ -1,0 +1,7 @@
+TEST {
+    int A, B, C, D, E, F, Z;
+
+    @VAR1 := 50I - 240I / 22I + 22I * 12I;
+    Z := A + B * C - D;
+
+}

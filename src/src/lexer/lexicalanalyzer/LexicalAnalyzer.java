@@ -23,6 +23,7 @@ public class LexicalAnalyzer {
     private int[] lineCounter; //debemos tener contador de lineas para imprimir errores
     private int[] indexRead;
     private String file;
+    private int[] lexicalErrors;
 
     public LexicalAnalyzer() {
         stateTransitionMatrix = new int[17][28];
@@ -32,10 +33,10 @@ public class LexicalAnalyzer {
 
         //creo instancias de SA
         SemanticActionBuilder B = new SemanticActionBuilder();
-        SemanticActionSimpleCharacters SC = new SemanticActionSimpleCharacters();
+        SemanticActionSimpleCharacters SC = new SemanticActionSimpleCharacters(lexicalErrors);
         SemanticActionComplexCharactersPrim CCP = new SemanticActionComplexCharactersPrim();
         SemanticActionComplexCharactersSec CCS = new SemanticActionComplexCharactersSec();
-        SemanticActionKeywordBuilder KB = new SemanticActionKeywordBuilder();
+        SemanticActionKeywordBuilder KB = new SemanticActionKeywordBuilder(lexicalErrors);
         SemanticActionIdentifiers ID = new SemanticActionIdentifiers();
         SemanticActionLineFeed LF =  new SemanticActionLineFeed();
         SemanticActionDummy D = new SemanticActionDummy();
@@ -230,6 +231,10 @@ public class LexicalAnalyzer {
         for(int i=0; i<cols.length; i++){
             stateTransitionMatrix[row][cols[i]] = state;
         }
+    }
+
+    public void setErrorLexical(int[] amountErrors){
+        lexicalErrors = amountErrors;
     }
 
 
