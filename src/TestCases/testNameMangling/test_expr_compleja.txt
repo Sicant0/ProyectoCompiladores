@@ -1,0 +1,12 @@
+TEST {
+
+    int F1(int A, int B) {
+        A := 22I;
+        B := 220I;
+        return (A+B);
+    }
+
+    int VAR1, VAR2;
+    VAR1, VAR2 = 0I, 22I;
+    VAR1 := F1(VAR1 -> B, VAR2 -> A) / 20I + 250I * 2I;
+}

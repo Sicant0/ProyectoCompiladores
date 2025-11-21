@@ -917,8 +917,9 @@ final static String yyrule[] = {
                 incrementFlag.push(false);
             }
             //ahora al poner la constante, solo utilizo la que es inicial
-            polacaInversa.add(const1.getLexeme());
             polacaInversa.add(nombreVariableNameMangled.toString());
+            polacaInversa.add(const1.getLexeme());
+            //polacaInversa.add(nombreVariableNameMangled.toString());
             polacaInversa.add(":=");
             //ahora debo guardar la proxima posicion que es cuando empieza la comparacion del FOR, ya que debo volver con salto incondicional cada vez que termina el cuerpo.
             polacaInversa.add(nombreVariableNameMangled.toString());
@@ -945,6 +946,7 @@ final static String yyrule[] = {
         //genero las instrucciones de la polaca inversa para la suma de la variable del FOR
         String variableAIncrementar = currentForVar.pop();
         polacaInversa.add(variableAIncrementar);
+        polacaInversa.add(variableAIncrementar);
         polacaInversa.add("1I");
         boolean increment = incrementFlag.pop();
         if(increment){
@@ -952,7 +954,7 @@ final static String yyrule[] = {
         }else {
             polacaInversa.add("-");
         }
-        polacaInversa.add(variableAIncrementar);
+        //polacaInversa.add(variableAIncrementar);
         polacaInversa.add(":=");
         //genero las instrucciones del salto incondicional al inicio de la comparacion del FOR
         polacaInversa.add(String.valueOf(pilaBIFor.pop()));
@@ -965,6 +967,11 @@ final static String yyrule[] = {
     //agregar operador de comparacion del if a la polaca inversa
     void firstPartOfIf(){
         //agrego el operador de comparacion del if (la operacion lo precede, asi que la comparacion se daria correctamente)
+        //AGREGADO NUEVO ESTO
+        while (!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
+        }
+        //ACA TERMINA LO NUEVO AGREGADO
         polacaInversa.add(operadorComparacion);
         //debo generar el espacio para el branch condicional por falso (BF)
         polacaInversa.add("");
@@ -1093,12 +1100,14 @@ final static String yyrule[] = {
                         String[] partsCVR = pairCVR.split("\\."); // ["a", "x"]
                         String realCVR = partsCVR[0];
                         String formalCVR = partsCVR[1];
-                        polacaInversa.add(formalCVR);
                         polacaInversa.add(realCVR);
+                        polacaInversa.add(formalCVR);
+                        //polacaInversa.add(realCVR);
                         polacaInversa.add(":=");
                     }
                 }
-                polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
+                queueExpression.add("!RET_VALUE");
+                //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
             parameterList.setLength(0);
@@ -1109,7 +1118,12 @@ final static String yyrule[] = {
     //esta funcion se ejecuta cuando tenemos el return de una funcion, se ASIGNA A UNA VARIABLE ESPECIAL AUXILIAR EN LA TABLA DE SIMBOLOS, LLAMADO !RET_VALUE
     void saveReturnValueOfFunction(Object expr){
         //debo guardar el valor de retorno de la expresion, si es una variable prefijada o una variable normal (ya en teoria se chequea q este al alcance en niveles inferiores de reglas), debo agregarlo asi nomas. Si es expr compuesta, debo guardarme el valor de esa expresion de alguna manera.
+        //polacaInversa.add("!RET_VALUE");
+        //polacaInversa.add(":=");
         polacaInversa.add("!RET_VALUE");
+        while(!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
+        }
         polacaInversa.add(":=");
     }
 
@@ -1151,6 +1165,10 @@ final static String yyrule[] = {
             if (!parameterReal.getLexeme().startsWith("@")){
                 polacaInversa.add("");
                 filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
+                //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
+                while(!queueExpression.isEmpty()){
+                    polacaInversa.add(queueExpression.remove(0));
+                }
                 polacaInversa.add(":=");
             }
         } else {
@@ -1158,6 +1176,10 @@ final static String yyrule[] = {
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             polacaInversa.add(":=");
+            //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
+            while(!queueExpression.isEmpty()){
+                polacaInversa.add(queueExpression.remove(0));
+            }
             System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
@@ -1465,12 +1487,16 @@ final static String yyrule[] = {
 
     void funcAddPrintToPolaca(String mString){
         //cualquier cosa que haya antes, excepto que sea un M_STRING, esta en la polaca
+        //polacaInversa.add("PRINT");
+        while(!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
+        }
         if (mString != null){
             polacaInversa.add(mString);
         }
         polacaInversa.add("PRINT");
     }
-//#line 1402 "Parser.java"
+//#line 1428 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2098,7 +2124,7 @@ case 143:
 break;
 case 144:
 //#line 261 "grammar4.y"
-{yyval.obj = null; addOperatorToPolaca(val_peek(1).sval);}
+{yyval.obj = null; addOperatorToPolaca(val_peek(1).sval); }
 break;
 case 145:
 //#line 262 "grammar4.y"
@@ -2110,7 +2136,7 @@ case 146:
 break;
 case 147:
 //#line 264 "grammar4.y"
-{yyval.obj = val_peek(0).obj; if (val_peek(0).obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)yyval.obj).getLexeme() );}}
+{yyval.obj = val_peek(0).obj; if (val_peek(0).obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)yyval.obj).getLexeme() );} }
 break;
 case 150:
 //#line 271 "grammar4.y"
@@ -2132,7 +2158,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2059 "Parser.java"
+//#line 2085 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

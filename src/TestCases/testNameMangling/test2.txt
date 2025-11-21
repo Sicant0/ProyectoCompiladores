@@ -4,4 +4,5 @@ TEST {
     @VAR1 := 50I - 240I / 22I + 22I * 12I;
     Z := A + B * C - D;
 
+    print (A+B*C/D);
 }

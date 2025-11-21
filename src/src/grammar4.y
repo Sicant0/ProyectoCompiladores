@@ -258,10 +258,10 @@ term            : term operador_term factor {$$.obj = null; addOperatorToPolaca(
                 | factor {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en term: " + ((Token)$$.obj).getLexeme() );} }
                 ;
 
-expr            : expr operador_expr term {$$.obj = null; addOperatorToPolaca($2.sval);}
+expr            : expr operador_expr term {$$.obj = null; addOperatorToPolaca($2.sval); }
                 | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
                 | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
-                | term {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)$$.obj).getLexeme() );}}
+                | term {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)$$.obj).getLexeme() );} }
                 ;
 
 term_simple     : term_simple operador_term factor_simple
@@ -538,8 +538,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 incrementFlag.push(false);
             }
             //ahora al poner la constante, solo utilizo la que es inicial
-            polacaInversa.add(const1.getLexeme());
             polacaInversa.add(nombreVariableNameMangled.toString());
+            polacaInversa.add(const1.getLexeme());
+            //polacaInversa.add(nombreVariableNameMangled.toString());
             polacaInversa.add(":=");
             //ahora debo guardar la proxima posicion que es cuando empieza la comparacion del FOR, ya que debo volver con salto incondicional cada vez que termina el cuerpo.
             polacaInversa.add(nombreVariableNameMangled.toString());
@@ -566,6 +567,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         //genero las instrucciones de la polaca inversa para la suma de la variable del FOR
         String variableAIncrementar = currentForVar.pop();
         polacaInversa.add(variableAIncrementar);
+        polacaInversa.add(variableAIncrementar);
         polacaInversa.add("1I");
         boolean increment = incrementFlag.pop();
         if(increment){
@@ -573,7 +575,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         }else {
             polacaInversa.add("-");
         }
-        polacaInversa.add(variableAIncrementar);
+        //polacaInversa.add(variableAIncrementar);
         polacaInversa.add(":=");
         //genero las instrucciones del salto incondicional al inicio de la comparacion del FOR
         polacaInversa.add(String.valueOf(pilaBIFor.pop()));
@@ -586,6 +588,11 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     //agregar operador de comparacion del if a la polaca inversa
     void firstPartOfIf(){
         //agrego el operador de comparacion del if (la operacion lo precede, asi que la comparacion se daria correctamente)
+        //AGREGADO NUEVO ESTO
+        while (!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
+        }
+        //ACA TERMINA LO NUEVO AGREGADO
         polacaInversa.add(operadorComparacion);
         //debo generar el espacio para el branch condicional por falso (BF)
         polacaInversa.add("");
@@ -714,12 +721,14 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                         String[] partsCVR = pairCVR.split("\\."); // ["a", "x"]
                         String realCVR = partsCVR[0];
                         String formalCVR = partsCVR[1];
-                        polacaInversa.add(formalCVR);
                         polacaInversa.add(realCVR);
+                        polacaInversa.add(formalCVR);
+                        //polacaInversa.add(realCVR);
                         polacaInversa.add(":=");
                     }
                 }
-                polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
+                queueExpression.add("!RET_VALUE");
+                //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
             parameterList.setLength(0);
@@ -730,7 +739,12 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     //esta funcion se ejecuta cuando tenemos el return de una funcion, se ASIGNA A UNA VARIABLE ESPECIAL AUXILIAR EN LA TABLA DE SIMBOLOS, LLAMADO !RET_VALUE
     void saveReturnValueOfFunction(Object expr){
         //debo guardar el valor de retorno de la expresion, si es una variable prefijada o una variable normal (ya en teoria se chequea q este al alcance en niveles inferiores de reglas), debo agregarlo asi nomas. Si es expr compuesta, debo guardarme el valor de esa expresion de alguna manera.
+        //polacaInversa.add("!RET_VALUE");
+        //polacaInversa.add(":=");
         polacaInversa.add("!RET_VALUE");
+        while(!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
+        }
         polacaInversa.add(":=");
     }
 
@@ -772,6 +786,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             if (!parameterReal.getLexeme().startsWith("@")){
                 polacaInversa.add("");
                 filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
+                //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
+                while(!queueExpression.isEmpty()){
+                    polacaInversa.add(queueExpression.remove(0));
+                }
                 polacaInversa.add(":=");
             }
         } else {
@@ -779,6 +797,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             polacaInversa.add(":=");
+            //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
+            while(!queueExpression.isEmpty()){
+                polacaInversa.add(queueExpression.remove(0));
+            }
             System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
@@ -1086,6 +1108,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     void funcAddPrintToPolaca(String mString){
         //cualquier cosa que haya antes, excepto que sea un M_STRING, esta en la polaca
+        //polacaInversa.add("PRINT");
+        while(!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
+        }
         if (mString != null){
             polacaInversa.add(mString);
         }
