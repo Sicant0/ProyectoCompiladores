@@ -23,9 +23,10 @@ public class LexicalAnalyzer {
     private int[] lineCounter; //debemos tener contador de lineas para imprimir errores
     private int[] indexRead;
     private String file;
-    private int[] lexicalErrors;
+    public int[] lexicalErrors;
 
-    public LexicalAnalyzer() {
+    public LexicalAnalyzer(int[] amountErrors) {
+        lexicalErrors = amountErrors;
         stateTransitionMatrix = new int[17][28];
         semanticActionMatrix = new SemanticAction[17][28];
         lineCounter = new int[1];
@@ -232,11 +233,6 @@ public class LexicalAnalyzer {
             stateTransitionMatrix[row][cols[i]] = state;
         }
     }
-
-    public void setErrorLexical(int[] amountErrors){
-        lexicalErrors = amountErrors;
-    }
-
 
     public void setSymbolTable(SymbolTable symbolTable) {
         this.symbolTable = symbolTable;

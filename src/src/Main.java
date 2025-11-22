@@ -7,7 +7,8 @@ public class Main {
     public static int[] amountErrors = new int[1];
 
     public static void main(String[] args) {
-        LexicalAnalyzer lexer = new LexicalAnalyzer();
+        amountErrors[0] = 0;
+        LexicalAnalyzer lexer = new LexicalAnalyzer(amountErrors);
         SymbolTable symbolTable = new SymbolTable();
         ArrayList<String> polacaInversa = new ArrayList<>();
         if (args.length == 0){
@@ -20,9 +21,7 @@ public class Main {
                 throw new RuntimeException(e);
             }
             lexer.setSymbolTable(symbolTable);
-            amountErrors[0] = 0;
-            lexer.setErrorLexical(amountErrors);
-            Parser parser = new Parser (lexer, symbolTable, polacaInversa);
+            Parser parser = new Parser (lexer, symbolTable, polacaInversa, amountErrors);
             parser.run();
             //controlar si hay errores.
             System.out.println("Fin de compilacion");
@@ -30,6 +29,9 @@ public class Main {
             System.out.println("Polaca Inversa");
             for(int i=0; i<polacaInversa.size(); i++){
                 System.out.println("Indice: " + i + ". Elemento: " + polacaInversa.get(i));
+            }
+            if (amountErrors[0] == 0) {
+                //genero el código assembler
             }
         }
     }

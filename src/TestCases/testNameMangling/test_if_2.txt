@@ -1,0 +1,7 @@
+TEST {
+    if (20I > 2I){
+        print(2I);
+    } else {
+        print(20I);
+    }endif;
+}

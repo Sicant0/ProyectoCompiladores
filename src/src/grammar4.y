@@ -14,10 +14,10 @@
 
 %%
 program         : ID '{' l_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": inicio de programa");}
-                | '{' l_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de identificador de programa");}
-                | ID l_sent '}' {System.out.println("Linea " + (((Token)$1.obj).getNumberLine()+1) + ": Error: falta de llave de inicio de programa");}
-                | ID '{' l_sent {System.out.println("Linea " + (((Token)$3.obj).getNumberLine()+1) + ": Error: falta de llave de cierre de programa");}
-                | ID l_sent {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambos delimitadores de programa");}
+                | '{' l_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de identificador de programa"); syntacticErrors++;}
+                | ID l_sent '}' {System.out.println("Linea " + (((Token)$1.obj).getNumberLine()+1) + ": Error: falta de llave de inicio de programa"); syntacticErrors++;}
+                | ID '{' l_sent {System.out.println("Linea " + (((Token)$3.obj).getNumberLine()+1) + ": Error: falta de llave de cierre de programa"); syntacticErrors++;}
+                | ID l_sent {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambos delimitadores de programa"); syntacticErrors++;}
                 ;
 
 l_sent          : l_sent sent
@@ -26,7 +26,7 @@ l_sent          : l_sent sent
 
 sent            : exec_sent
                 | decl_sent
-                | error ';' {System.out.println("Error en la sintaxis de la sentencia. Sincronizo con token ';' en linea: " + ((Token)$2.obj).getNumberLine());}
+                | error ';' {System.out.println("Error en la sintaxis de la sentencia. Sincronizo con token ';' en linea: " + ((Token)$2.obj).getNumberLine()); syntacticErrors++;}
                 ;
 
 decl_sent       : var_decl
@@ -40,7 +40,7 @@ func_decl       : func_init func_final {System.out.println("Linea " + ((Token)$1
                 ;
 
 func_init       : INT_TYPE ID {addScopeToStack((Token)$2.obj, lexer.getLineNumber());}
-                | INT_TYPE {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de identificador de funcion");}
+                | INT_TYPE {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de identificador de funcion"); syntacticErrors++;}
                 ;
 
 func_final      : '(' l_form_param ')' '{' func_body '}' {deleteScopeFromStack();}
@@ -54,22 +54,22 @@ l_form_param    : l_form_param ',' form_param
 form_param      : def_param {addFormalParameter((Token)$1.obj);}
                 | cvr_param {addFormalParameter((Token)$1.obj);}
                 | lambda_param {addFormalParameter((Token)$1.obj);}
-                | ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de tipo de parametro formal");}
+                | ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de tipo de parametro formal"); syntacticErrors++;}
                 ;
 
 def_param       : INT_TYPE ID {addDefaultFormalParameter(((Token)$2.obj), "def"); $$.obj = $2.obj;}
-                | INT_TYPE {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal");}
+                | INT_TYPE {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal"); syntacticErrors++;}
                 ;
 
 cvr_param       : CVR def_param {changeParameterSemantic(((Token)$2.obj)); $$.obj = $2.obj;}
                 ;
 
 lambda_param    : LAMBDA ID {addDefaultFormalParameter(((Token)$2.obj), "lambda"); $$.obj = $2.obj;}
-                | LAMBDA {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal lambda");}
+                | LAMBDA {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal lambda"); syntacticErrors++;}
                 ;
 
 func_body       : l_sent_func ret_sent
-                | l_sent_func {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de sentencia de retorno en cuerpo de función.");}
+                | l_sent_func {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de sentencia de retorno en cuerpo de función."); syntacticErrors++;}
                 | ret_sent
                 ;
 
@@ -82,7 +82,7 @@ func_sent       : sent
                 ;
 
 ret_sent        : RETURN '(' expr ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return"); saveReturnValueOfFunction($3.obj);}
-                | RETURN '(' expr ')'  {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia return");}
+                | RETURN '(' expr ')'  {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia return"); syntacticErrors++;}
                 ;
 
 exec_sent       : if_stmt
@@ -103,7 +103,7 @@ assign_stmt     : ID WA_ASSIGN expr ';' {System.out.println("Linea " + ((Token)$
                 ;
 
 m_assign_stmt   : l_var '=' l_const ';' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de asignacion multiple"); checkMassign();}
-                | l_var '=' l_const {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": Error: falta de ';' en sentencia multiple_assign");}
+                | l_var '=' l_const {System.out.println("Linea " + ((Token)$1.obj).getNumberLine()  + ": Error: falta de ';' en sentencia multiple_assign"); syntacticErrors++;}
                 ;
 
 if_stmt         : IF cond cpo_if {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de IF");}
@@ -111,32 +111,32 @@ if_stmt         : IF cond cpo_if {System.out.println("Linea " + ((Token)$1.obj).
 
 cpo_if          : cpo_then ENDIF ';' {thirdPartOfIf();}
                 | cpo_then ELSE cpo_else ENDIF ';'
-                | cpo_then ';' {System.out.println("Linea " + ((Token)$2.obj).getNumberLine() + ": Error: falta de ENDIF en IF sin rama ELSE");}
-                | cpo_then ELSE cpo_else ';' {System.out.println("Linea " + ((Token)$4.obj).getNumberLine() + ": Error: falta de ENDIF en IF con rama ELSE");}
-                | cpo_then ELSE cpo_else ENDIF {System.out.println("Linea " + ((Token)$4.obj).getNumberLine() + ": Error: falta de ';' en IF con rama ELSE");}
-                | cpo_then ENDIF {System.out.println("Linea " + ((Token)$2.obj).getNumberLine() + ": Error: falta de ';' en IF sin rama ELSE");}
-                | cpo_then error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: definicion incorrecta de if");}
+                | cpo_then ';' {System.out.println("Linea " + ((Token)$2.obj).getNumberLine() + ": Error: falta de ENDIF en IF sin rama ELSE"); syntacticErrors++;}
+                | cpo_then ELSE cpo_else ';' {System.out.println("Linea " + ((Token)$4.obj).getNumberLine() + ": Error: falta de ENDIF en IF con rama ELSE"); syntacticErrors++;}
+                | cpo_then ELSE cpo_else ENDIF {System.out.println("Linea " + ((Token)$4.obj).getNumberLine() + ": Error: falta de ';' en IF con rama ELSE"); syntacticErrors++;}
+                | cpo_then ENDIF {System.out.println("Linea " + ((Token)$2.obj).getNumberLine() + ": Error: falta de ';' en IF sin rama ELSE"); syntacticErrors++;}
+                | cpo_then error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: definicion incorrecta de if"); syntacticErrors++;}
                 ;
 
 cpo_then        : '{' l_exec_sent '}' {secondPartOfIf();}
-                | '{' '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF");}
-                | error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo THEN de IF");}
+                | '{' '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF"); syntacticErrors++;}
+                | error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo THEN de IF"); syntacticErrors++;}
                 ;
 
 cpo_else        : '{' l_exec_sent '}' {thirdPartOfIf();}
-                | '{' '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF");}
-                | error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo ELSE de IF");}
+                | '{' '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF"); syntacticErrors++;}
+                | error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo ELSE de IF"); syntacticErrors++;}
                 ;
 
 cond            : '(' expr comparator expr ')' {firstPartOfIf();}
-                | '(' expr comparator expr {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio en condicion de IF");}
-                | expr comparator expr ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre en condicion de IF");}
-                | expr comparator expr {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis en condicion de IF");}
-                | '(' expr term_simple ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en condicion de if");}
-                | '(' expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio y de operador en condicion de if");}
-                | expr term_simple ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre y de operador en condicion de if");}
-                | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis y de operador en condicion de if");}
-                | error '{' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de IF");}
+                | '(' expr comparator expr {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio en condicion de IF"); syntacticErrors++;}
+                | expr comparator expr ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre en condicion de IF"); syntacticErrors++;}
+                | expr comparator expr {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis en condicion de IF"); syntacticErrors++;}
+                | '(' expr term_simple ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en condicion de if"); syntacticErrors++;}
+                | '(' expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio y de operador en condicion de if"); syntacticErrors++;}
+                | expr term_simple ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre y de operador en condicion de if"); syntacticErrors++;}
+                | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis y de operador en condicion de if"); syntacticErrors++;}
+                | error '{' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de IF"); syntacticErrors++;}
                 ;
 
 comparator      : EQ {assignComparator((Token)$1.obj);}
@@ -148,12 +148,12 @@ comparator      : EQ {assignComparator((Token)$1.obj);}
                 ;
 
 l_var           : l_var ',' ID {manageNameMangling((Token)$3.obj); addLvarList((Token)$3.obj, false);}
-                | l_var ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables");}
+                | l_var ID {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables"); syntacticErrors++;}
                 | ID {manageNameMangling((Token)$1.obj); addLvarList((Token)$1.obj, true);}
                 ;
 
 l_const         : l_const ',' int_const { System.out.println( "Esto es lo que se llega al $$ en l_const: " + ((Token)$3.obj).getLexeme() ); addLconstList((Token)$3.obj, false); }
-                | l_const int_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes");}
+                | l_const int_const {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes"); syntacticErrors++;}
                 | int_const {System.out.println( "Esto es lo que se llega al $$ en l_const: " + ((Token)$1.obj).getLexeme() ); addLconstList((Token)$1.obj, true); }
                 ;
 
@@ -166,8 +166,8 @@ l_real_param    : l_real_param ',' real_param
 
 real_param      : expr ARROW ID {if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en real_param: " + ((Token)$1.obj).getLexeme() );} addParameterList((Token)$1.obj, (Token)$3.obj);}
                 | lambda_decl ARROW ID {if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en real_param: " + ((Token)$1.obj).getLexeme() );} addParameterList((Token)$1.obj, (Token)$3.obj);}
-                | expr ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real");}
-                | lambda_decl ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real");}
+                | expr ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real"); syntacticErrors++;}
+                | lambda_decl ARROW {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real"); syntacticErrors++;}
                 ;
 
 lambda_decl     :  lambda_first lambda_second lambda_cont {System.out.println("Linea " + lexer.getLineNumber() + ": definicion de funcion lambda"); $$.obj = $1.obj;}
@@ -180,9 +180,9 @@ lambda_second   : def_param ')' { addFormalParamToLambda((Token)$1.obj);}
                 ;
 
 lambda_cont     : '{' l_exec_sent '}' { deleteScopeFromStack(); }
-                | l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda");}
-                | '{' l_exec_sent {System.out.println("Linea " + (((Token)$1.obj).getNumberLine()) + ": Error: falta de llave de cierre en declaracion de lambda");};
-                | l_exec_sent {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda");}
+                | l_exec_sent '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda"); syntacticErrors++;}
+                | '{' l_exec_sent {System.out.println("Linea " + (((Token)$1.obj).getNumberLine()) + ": Error: falta de llave de cierre en declaracion de lambda"); syntacticErrors++;}
+                | l_exec_sent {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda"); syntacticErrors++;}
                 ;
 
 lamb_func_call  : ID '(' ID ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), (getVariable( ((Token)$3.obj).getLexeme(), false, false)).getLexeme() );}
@@ -193,14 +193,14 @@ lamb_func_call  : ID '(' ID ')' { checkLambdaCall( (getVariable( ((Token)$1.obj)
                 ;
 
 lambda_stmt     : lamb_func_call ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
-                | lamb_func_call {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda");}
+                | lamb_func_call {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda"); syntacticErrors++;}
                 ;
 
 print_stmt      : PRINT '(' expr ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca(null);}
                 | PRINT '(' M_STRING ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca( ((Token)$3.obj).getLexeme() );}
-                | PRINT '(' expr ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
-                | PRINT '(' M_STRING ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
-                | PRINT '(' ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT");}
+                | PRINT '(' expr ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT"); syntacticErrors++;}
+                | PRINT '(' M_STRING ')' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT"); syntacticErrors++;}
+                | PRINT '(' ')' ';' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT"); syntacticErrors++;}
                 ;
 
 for_stmt        : inicio_for cond_for cpo_for {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": sentencia de FOR");}
@@ -219,12 +219,12 @@ cond_for        : '(' ID FROM int_const TO int_const ')' {conditionOfFor( ((Toke
                 | '(' ID FROM TO int_const ')' {System.out.println("Linea " + lexer.getLineNumber() + ": falta de primera constante en condicion de FOR");}
                 | '(' ID FROM int_const TO ')' {System.out.println("Linea " + lexer.getLineNumber() + ": falta de segunda constante en condicion de FOR");}
                 | '(' ID FROM TO ')' {System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambas constantes en condicion de FOR");}
-                | error '{' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de FOR");}
+                | error '{' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de FOR"); syntacticErrors++;}
                 ;
 
 cpo_for         : '{' l_exec_sent '}' {bodyOfFor();}
-                | '{' '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de cuerpo de FOR");}
-                |  error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR");}
+                | '{' '}' {System.out.println("Linea " + ((Token)$1.obj).getNumberLine() + ": Error: falta de cuerpo de FOR"); syntacticErrors++;}
+                |  error '}' {System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR"); syntacticErrors++;}
                 ;
 
 prefix_var      : ID '.' ID { $$.obj = getVariable( ((Token)$1.obj).getLexeme() + "." + ((Token)$3.obj).getLexeme(), true, false); }
@@ -254,13 +254,13 @@ operador_expr   : '+' { $$.sval = "+"; }
                 ;
 
 term            : term operador_term factor {$$.obj = null; addOperatorToPolaca($2.sval);}
-                | term operador_term error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+                | term operador_term error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion"); syntacticErrors++;}
                 | factor {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en term: " + ((Token)$$.obj).getLexeme() );} }
                 ;
 
 expr            : expr operador_expr term {$$.obj = null; addOperatorToPolaca($2.sval); }
-                | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
-                | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+                | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion"); syntacticErrors++;}
+                | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion"); syntacticErrors++;}
                 | term {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)$$.obj).getLexeme() );} }
                 ;
 
@@ -295,12 +295,14 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     StringBuilder parameterList = new StringBuilder();
     StringBuilder l_varList;
     StringBuilder l_constList;
+    private int[] syntacticErrors;
 
-    public Parser(LexicalAnalyzer lexer, SymbolTable symboltable, ArrayList<String> polacaInversa){
+    public Parser(LexicalAnalyzer lexer, SymbolTable symboltable, ArrayList<String> polacaInversa, int[] amountErrors){
         this.lexer = lexer;
         this.st = symboltable;
         this.pilaExec.push("MAIN");
         this.polacaInversa = polacaInversa;
+        syntacticErrors = amountErrors;
     }
 
     public int yylex(){
@@ -459,7 +461,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         StringBuilder functionName =  new StringBuilder(funcion.getLexeme() + ":" + latestScope);
         System.out.println("El nombre de la funcion namemangled es: " + functionName.toString());
         if (st.existSymbol(functionName.toString())){
-            System.out.println("Linea " + lineNumber  + ": ya existe una función en el mismo ámbito con el nombre: " + funcion.getLexeme());
+            System.out.println("Linea " + lineNumber  + ": Error: ya existe una función en el mismo ámbito con el nombre: " + funcion.getLexeme());
+            syntacticErrors++;
         } else {
             pilaExec.push(functionName.toString());
             // Eliminar el identificador del identificador solo, crear la funcion (ahora con name mangling, uso y retorno)
@@ -471,14 +474,14 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             System.out.println("Cantidad de elementos en la pila: " + pilaExec.size());
             //NUEVO
             //DEBO AGREGAR UN DELIMITADOR DE COMIENZO DE LA FUNCION A LA POLACA INVERSA
-            polacaInversa.add("BEGIN " + functionName.toString());
+            polacaInversa.add("begin " + functionName.toString());
         }
     }
 
     // FUNCIÓN QUE SE EJECUTA AL DECLARAR FUNCION (segundo branch de la función)
     void deleteScopeFromStack(){
         // En el segundo branch, en func_final, se elimina el nombre de la función de la pila
-        polacaInversa.add("END " + pilaExec.pop()); //agrego delimitador de fin de funcion
+        polacaInversa.add("end " + pilaExec.pop()); //agrego delimitador de fin de funcion
         System.out.println("Cantidad de elementos en la pila: " + pilaExec.size());
     }
 
@@ -503,6 +506,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             formalParameter.setLexeme(nameMangledFormalParameter.toString()); //corrige el lexeme del token, asi se puede seguir utilizando en el resto de la gramatica
             return  nameMangledFormalParameter.toString(); //NO SE SI DEVOLVERLO O NO? CONSULTAR
         } else {
+            System.out.println("Linea " + lexer.getLineNumber()  + ": Error: no se puede definir más de una vez un parametro formal con el mismo nombre en una función.");
+            syntacticErrors++;
             return null;
         }
     }
@@ -543,8 +548,13 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             //polacaInversa.add(nombreVariableNameMangled.toString());
             polacaInversa.add(":=");
             //ahora debo guardar la proxima posicion que es cuando empieza la comparacion del FOR, ya que debo volver con salto incondicional cada vez que termina el cuerpo.
+            //ACA INSERTO EL ESPACIO VACIO Y EL LABEL
+            polacaInversa.add("");
+            StringBuilder label = new StringBuilder("l"+(polacaInversa.size()-1));
+            polacaInversa.set(polacaInversa.size()-1, label.toString());
+            pilaBIFor.push(polacaInversa.size()-1); //guardo la posicion
             polacaInversa.add(nombreVariableNameMangled.toString());
-            pilaBIFor.push(polacaInversa.lastIndexOf(nombreVariableNameMangled.toString())); //me guardo la posicion para el salto incondicional
+            //pilaBIFor.push(polacaInversa.lastIndexOf(nombreVariableNameMangled.toString())); //me guardo la posicion para el salto incondicional
             polacaInversa.add(const2.getLexeme());
             if (incrementFlag.peek()){
                 //debo comparar que const1 sea menor a const2
@@ -555,9 +565,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             }
             polacaInversa.add("");
             pilaBFFor.push(polacaInversa.lastIndexOf("")); //me guardo la posicion para el salto por falso para salir del for cuando sucede
-            polacaInversa.add("BF");
+            polacaInversa.add("bf");
         } else {
             System.out.println("Linea " + variable.getNumberLine() + ": Error: redeclaracion de variable local en unidad FOR");
+            syntacticErrors++;
         }
     }
 
@@ -579,10 +590,13 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         polacaInversa.add(":=");
         //genero las instrucciones del salto incondicional al inicio de la comparacion del FOR
         polacaInversa.add(String.valueOf(pilaBIFor.pop()));
-        polacaInversa.add("BI");
+        polacaInversa.add("bi");
+        polacaInversa.add("");
+        StringBuilder label = new StringBuilder("l"+(polacaInversa.size()-1));
+        polacaInversa.set(polacaInversa.size()-1, label.toString());
         //genero las instrucciones para rellenar el BF que me quedo suelto (para hacer salto incondicional correctamente)
         int posicionIndiceSalto = pilaBFFor.pop();
-        polacaInversa.set(posicionIndiceSalto, String.valueOf(polacaInversa.lastIndexOf("BI")+1));
+        polacaInversa.set(posicionIndiceSalto, String.valueOf(polacaInversa.size()-1));
     }
 
     //agregar operador de comparacion del if a la polaca inversa
@@ -598,7 +612,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         polacaInversa.add("");
         //antes de agregar el "BF", debo guardar el espacio de branching de la polaca actualmente
         pilaBF.push(polacaInversa.lastIndexOf(""));
-        polacaInversa.add("BF");
+        polacaInversa.add("bf");
     }
 
     //segunda parte del  if
@@ -608,15 +622,23 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         //antes de agregar el "BI", debo guardar el espacio de branching de la polaca actualmente.
         pilaBI.push(polacaInversa.lastIndexOf(""));
         //agrego BI
-        polacaInversa.add("BI");
+        polacaInversa.add("bi");
+        //genero polaca para label de salto
+        polacaInversa.add("");
+        StringBuilder label = new StringBuilder("l"+(polacaInversa.size()-1));
+        polacaInversa.set(polacaInversa.size()-1, label.toString());
         //relleno el BF anterior ()
-        polacaInversa.set(pilaBF.pop(), String.valueOf(polacaInversa.lastIndexOf("BI")+1));
+        polacaInversa.set(pilaBF.pop(), String.valueOf(polacaInversa.lastIndexOf("bi")+1));
     }
 
     //tercera parte del if
     void thirdPartOfIf(){
         //debo rellenar el salto incondicional dejado antes en el BI
         polacaInversa.set(pilaBI.pop(), String.valueOf(polacaInversa.size()));
+        //genero polaca para label de salto
+        polacaInversa.add("");
+        StringBuilder label = new StringBuilder("l"+(polacaInversa.size()-1));
+        polacaInversa.set(polacaInversa.size()-1, label.toString());
     }
 
     //se ejecuta cuando se hace un llamado de funcion
@@ -624,6 +646,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         Symbol functionSymbol = checkFunctionScope(funcion);
         if (functionSymbol == null) { //si la función no está al alcance da error
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: la funcion: " + funcion.getLexeme() + " no está al alcance del ámbito: " + pilaExec.peek());
+            syntacticErrors++;
         } else {
             /*hago la asignación de IDA de los parametros reales respecto a los parametros reales:
                 -->si el parametro formal referenciado existe, lo quito de la lista para asegurar que no es referenciado mas de una vez
@@ -657,6 +680,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                     if (!parametrosFormales.remove(formal.toString())) {
                         //si el parametro formal referenciado no existe en la función entonces da error
                         System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal: " + formal + " no es parte de la funcion: " + funcion.getLexeme() + " o es referenciado por más de un parametro real.");
+                        syntacticErrors++;
                     } else {
                         System.out.println("Se elimino el parametro formal de la lista: " + formal.toString());
                         //le agrego al par de parametros su nameMangling y busco sus simbolos
@@ -669,6 +693,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                             if ( formalParameterSymbol.getTipoPasaje().equals("cvr") || formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
                                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (cvr) o con el tipo de parametro formal (lambda).");
+                                syntacticErrors++;
                             } else {
                                 //el parametro real (sea expresion, constante o llamado a funcion) ya se encuentra en la polaca (SE SABE SI ES DE TIPO LAMBDA O NO ACA?)
                                 int posicionRellenar = filaExprParamReal.remove(0);
@@ -681,9 +706,11 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                             if ( !(realParameterSymbol.getLexeme().startsWith("@")) && formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
                                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (lambda).");
+                                syntacticErrors++;
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && !(formalParameterSymbol.getType().equals("lambda")) ) {
                                 //si el parametro real es una lambda pero el formal no es de tipo lambda
                                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real es una función lambda que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", el cual no es de tipo lambda.");
+                                syntacticErrors++;
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && formalParameterSymbol.getType().equals("lambda") ) {
                                 //parametro real nombre de lambda y parametro formal lambda NO HAGO NINGUNA ASIGNACION EN LA POLACA (PREGUNTAR)
                                 System.out.println("Entro bien el parametro real lambda: " + realParameterSymbol.getLexeme() + " y entra con el parametro formal: " + formalParameterSymbol.getLexeme());
@@ -710,9 +737,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             //hay parametros formales que no fueron referenciados
             if (!parametrosFormales.isEmpty()) {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: hay parametros formales que no fueron referenciados.");
+                syntacticErrors++;
             } else {
                 //se agrega la call a la funcion
-                polacaInversa.add("CALL " + functionSymbol.getLexeme());
+                polacaInversa.add("call " + functionSymbol.getLexeme());
 
                 //hago la asignación de VUELTA de los parametros reales respecto a los parametros reales:
                 String[] pairsCVR = parametersCVR.toString().split(";");
@@ -727,7 +755,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                         polacaInversa.add(":=");
                     }
                 }
-                queueExpression.add("!RET_VALUE");
+                StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
+                //polacaInversa.add(retName.toString());
+                queueExpression.add(retName.toString());
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -741,7 +771,12 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         //debo guardar el valor de retorno de la expresion, si es una variable prefijada o una variable normal (ya en teoria se chequea q este al alcance en niveles inferiores de reglas), debo agregarlo asi nomas. Si es expr compuesta, debo guardarme el valor de esa expresion de alguna manera.
         //polacaInversa.add("!RET_VALUE");
         //polacaInversa.add(":=");
-        polacaInversa.add("!RET_VALUE");
+
+        //CREAR SIMBOLO DE RET_VALUE DE LA FUNCION (ESTAMOS DENTRO DEL SCOPE, EL NOMBRE LO TENGO) Y AGREGARLO A LA FILA
+        StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + pilaExec.peek());
+        Symbol retSymbol = new Symbol(retName.toString());
+        st.putSymbol(retName.toString(), retSymbol);
+        polacaInversa.add(retName.toString());
         while(!queueExpression.isEmpty()){
             polacaInversa.add(queueExpression.remove(0));
         }
@@ -786,21 +821,41 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             if (!parameterReal.getLexeme().startsWith("@")){
                 polacaInversa.add("");
                 filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
-                //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
+                String expr;
+                String retExpr = null;
                 while(!queueExpression.isEmpty()){
-                    polacaInversa.add(queueExpression.remove(0));
+                    expr = queueExpression.remove(0);
+                    if (!expr.startsWith("!RET_VALUE")){
+                        polacaInversa.add(expr);
+                    } else {
+                        retExpr = expr;
+                    }
                 }
                 polacaInversa.add(":=");
+                if (retExpr != null){
+                    queueExpression.add(retExpr);
+                }
             }
         } else {
             parametroReal = "null";
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
-            polacaInversa.add(":=");
             //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
-            while(!queueExpression.isEmpty()){
-                polacaInversa.add(queueExpression.remove(0));
+            String expr;
+            String retExpr = null;
+            while(!queueExpression.isEmpty()){ //
+                expr = queueExpression.remove(0);
+                polacaInversa.add(expr);
+                /*if (!expr.startsWith("!RET_VALUE")){
+                    polacaInversa.add(expr);
+                } else {
+                    retExpr = expr;
+                }*/
             }
+            polacaInversa.add(":=");
+            /*if (retExpr != null){
+                queueExpression.add(retExpr);
+            }*/
             System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
@@ -835,6 +890,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 //System.out.println("Nombre en token: " + variable.getLexeme());
             } else {
                 System.out.println("Error de re-declaración: la variable " + v + " ya ha sido declarada.");
+                syntacticErrors++;
                 break;
             }
         }
@@ -882,6 +938,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         if (vars.length < consts.length){
             //mas elementos del lado derecho de la asignacion multiple
             System.out.println("Error: la asignación múltiple posee más constantes a asignar que variables donde asignarlas.");
+            syntacticErrors++;
         } else if (vars.length >= consts.length){
             max = vars.length;
             if (vars.length > consts.length){
@@ -966,11 +1023,13 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                     return new Token(0, nameMangledVariable.toString(), true, 0);
                 } else {
                     System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable prefijada no ha sido declarada aun en el ambito indicado.");
+                    syntacticErrors++;
                     return null;
                 }
             }
         }
         System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable prefijada no esta al alcance en ambitos superiores.");
+        syntacticErrors++;
         return null;
     }
 
@@ -1045,6 +1104,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             //System.out.println("add lado izquierdo " + variable.getLexeme());
         } else {
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
+            syntacticErrors++;
             polacaInversa.add("null");
             queueExpression.clear(); //se limpia
         }
@@ -1082,6 +1142,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         if (symbolFormalParamLambda == null){
             //no existe siquiera el parametro indicado de la funcion, error.
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no existe.");
+            syntacticErrors++;
         } else {
             //existe el param formal, hay que chequear que sea de tipo lambda
             if (symbolFormalParamLambda.getType().equals("lambda")) {
@@ -1102,18 +1163,19 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 polacaInversa.add("CALL " + formalParamName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
+                syntacticErrors++;
             }
         }
     }
 
     void funcAddPrintToPolaca(String mString){
         //cualquier cosa que haya antes, excepto que sea un M_STRING, esta en la polaca
-        //polacaInversa.add("PRINT");
+        //polacaInversa.add("print");
         while(!queueExpression.isEmpty()){
             polacaInversa.add(queueExpression.remove(0));
         }
         if (mString != null){
             polacaInversa.add(mString);
         }
-        polacaInversa.add("PRINT");
+        polacaInversa.add("print");
     }

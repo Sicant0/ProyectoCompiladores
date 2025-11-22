@@ -1,8 +1,8 @@
 TEST {
-    int A, B, C, D, E, F, Z;
-
-    @VAR1 := 50I - 240I / 22I + 22I * 12I;
-    Z := A + B * C - D;
-
-    print (A+B*C/D);
+    int A, B;
+    if (A < B){
+        A := 20I;
+    } else {
+        B := 220I;
+    } endif;
 }

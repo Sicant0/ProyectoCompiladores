@@ -14,7 +14,7 @@ public class Symbol {
     private String tipoDevuelto;
     private String tipoPasaje;
     private List<String> parametrosFunc;
-    private String referenciaLambda;
+    private List<String> referenciaLambda;
 
 
     // Constructores
@@ -33,6 +33,7 @@ public class Symbol {
         this.numericValue = null;
         this.stringValue = null;
         this.numberOfInstances = 1;
+        this.type = "int";
     }
 
     // Constructor para cadenas multilinea y constantes
@@ -60,6 +61,19 @@ public class Symbol {
         this.use = use;
         this.tipoDevuelto = "int";
         this.parametrosFunc = new ArrayList<>();
+    }
+
+    private Symbol (String lexeme, Float numericValue, String stringValue, int numberOfInstances, String type, String use, String tipoDevuelto, String tipoPasaje, List<String>parametrosFunc, List<String>referenciaLambda) {
+        this.lexeme = lexeme;
+        this.numericValue = numericValue;
+        this.stringValue = stringValue;
+        this.numberOfInstances = numberOfInstances;
+        this.type = type;
+        this.use = use;
+        this.tipoDevuelto = tipoDevuelto;
+        this.tipoPasaje = tipoPasaje;
+        this.parametrosFunc = new ArrayList<>(parametrosFunc);
+        this.referenciaLambda = new ArrayList<>(referenciaLambda);
     }
 
     // Getters
@@ -101,7 +115,17 @@ public class Symbol {
 
     public String getType() {return type;}
 
-    public String getReferenciaLambda() {return referenciaLambda;}
+    public String getReferenciaLambda() {
+        if (!referenciaLambda.isEmpty()) {
+            return referenciaLambda.remove(0);
+        } else {
+            return null;
+        }
+    }
+
+    public Symbol getCopy() {
+        return new Symbol(lexeme, numericValue, stringValue, numberOfInstances, type, use, tipoDevuelto, tipoPasaje, parametrosFunc, referenciaLambda);
+    }
 
     // Setters
     public void setTipoPasaje (String tipoPasaje) {
@@ -113,7 +137,11 @@ public class Symbol {
     }
 
     public void setReferenciaLambda(String referenciaLambda) {
-        this.referenciaLambda = referenciaLambda;
+        this.referenciaLambda.add(referenciaLambda);
+    }
+
+    public void setLexeme(String lexeme) {
+        this.lexeme = lexeme;
     }
 
     // Otros
