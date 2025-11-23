@@ -1137,6 +1137,7 @@ final static String yyrule[] = {
                 StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
                 //polacaInversa.add(retName.toString());
                 queueExpression.add(retName.toString());
+                System.out.println("Esto es lo que esta al principio de la fila: " + queueExpression.get(0));
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -1197,45 +1198,21 @@ final static String yyrule[] = {
             //variables normales o prefijadas o funciones lambda
             parametroReal = parameterReal.getLexeme();
             System.out.println("Aca el parametro real no es null y es: " + parametroReal);
-            if (!parameterReal.getLexeme().startsWith("@")){
-                polacaInversa.add("");
-                filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
-                String expr;
-                String retExpr = null;
-                while(!queueExpression.isEmpty()){
-                    expr = queueExpression.remove(0);
-                    if (!expr.startsWith("!RET_VALUE")){
-                        polacaInversa.add(expr);
-                    } else {
-                        retExpr = expr;
-                    }
-                }
-                polacaInversa.add(":=");
-                if (retExpr != null){
-                    queueExpression.add(retExpr);
-                }
-            }
         } else {
             parametroReal = "null";
+        }
+        if (parameterReal == null || !parameterReal.getLexeme().startsWith("@")){
+            //cualquiera menos lambda
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
-            //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
             String expr;
-            String retExpr = null;
-            while(!queueExpression.isEmpty()){ //
+            while(!queueExpression.isEmpty()){
                 expr = queueExpression.remove(0);
                 polacaInversa.add(expr);
-                /*if (!expr.startsWith("!RET_VALUE")){
-                    polacaInversa.add(expr);
-                } else {
-                    retExpr = expr;
-                }*/
             }
             polacaInversa.add(":=");
-            /*if (retExpr != null){
-                queueExpression.add(retExpr);
-            }*/
-            System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
+        } else {
+            //lambda
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
@@ -1558,7 +1535,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("print");
     }
-//#line 1490 "Parser.java"
+//#line 1467 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2186,7 +2163,7 @@ case 143:
 break;
 case 144:
 //#line 261 "grammar4.y"
-{yyval.obj = null; addOperatorToPolaca(val_peek(1).sval); }
+{yyval.obj = null; addOperatorToPolaca(val_peek(1).sval);}
 break;
 case 145:
 //#line 262 "grammar4.y"
@@ -2220,7 +2197,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2147 "Parser.java"
+//#line 2124 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

@@ -258,7 +258,7 @@ term            : term operador_term factor {$$.obj = null; addOperatorToPolaca(
                 | factor {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en term: " + ((Token)$$.obj).getLexeme() );} }
                 ;
 
-expr            : expr operador_expr term {$$.obj = null; addOperatorToPolaca($2.sval); }
+expr            : expr operador_expr term {$$.obj = null; addOperatorToPolaca($2.sval);}
                 | expr term_simple {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion"); syntacticErrors[0]++;}
                 | expr operador_expr error {System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion"); syntacticErrors[0]++;}
                 | term {$$.obj = $1.obj; if ($1.obj != null) { System.out.println( "Esto es lo que se llega al $$ en expr: " + ((Token)$$.obj).getLexeme() );} }
@@ -758,6 +758,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
                 //polacaInversa.add(retName.toString());
                 queueExpression.add(retName.toString());
+                System.out.println("Esto es lo que esta al principio de la fila: " + queueExpression.get(0));
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -818,45 +819,21 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             //variables normales o prefijadas o funciones lambda
             parametroReal = parameterReal.getLexeme();
             System.out.println("Aca el parametro real no es null y es: " + parametroReal);
-            if (!parameterReal.getLexeme().startsWith("@")){
-                polacaInversa.add("");
-                filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
-                String expr;
-                String retExpr = null;
-                while(!queueExpression.isEmpty()){
-                    expr = queueExpression.remove(0);
-                    if (!expr.startsWith("!RET_VALUE")){
-                        polacaInversa.add(expr);
-                    } else {
-                        retExpr = expr;
-                    }
-                }
-                polacaInversa.add(":=");
-                if (retExpr != null){
-                    queueExpression.add(retExpr);
-                }
-            }
         } else {
             parametroReal = "null";
+        }
+        if (parameterReal == null || !parameterReal.getLexeme().startsWith("@")){
+            //cualquiera menos lambda
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
-            //ACA INSERTO EL DUMP DE EXPRESSIONSTACK
             String expr;
-            String retExpr = null;
-            while(!queueExpression.isEmpty()){ //
+            while(!queueExpression.isEmpty()){
                 expr = queueExpression.remove(0);
                 polacaInversa.add(expr);
-                /*if (!expr.startsWith("!RET_VALUE")){
-                    polacaInversa.add(expr);
-                } else {
-                    retExpr = expr;
-                }*/
             }
             polacaInversa.add(":=");
-            /*if (retExpr != null){
-                queueExpression.add(retExpr);
-            }*/
-            System.out.println("Aca el parametro real que llega pelado es null si se ejecuta esto");
+        } else {
+            //lambda
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
@@ -1171,11 +1148,12 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     void funcAddPrintToPolaca(String mString){
         //cualquier cosa que haya antes, excepto que sea un M_STRING, esta en la polaca
         //polacaInversa.add("print");
-        while(!queueExpression.isEmpty()){
-            polacaInversa.add(queueExpression.remove(0));
-        }
         if (mString != null){
             polacaInversa.add(mString);
+        } else {
+            while(!queueExpression.isEmpty()){
+                polacaInversa.add(queueExpression.remove(0));
+            }
         }
         polacaInversa.add("print");
     }

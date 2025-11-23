@@ -1,4 +1,11 @@
 TEST {
     int VAR1;
     VAR1 := 22I + 240I - 24I;
+
+    if (VAR1 + 24I < 22I){
+        if (VAR1 > 20I){
+            VAR1 := 250I;
+        } endif;
+        VAR1 := 20I;
+    } endif;
 }

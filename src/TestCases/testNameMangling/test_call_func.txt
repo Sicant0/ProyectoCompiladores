@@ -33,7 +33,7 @@ TEST%FUNC%DECL {
     VAR1 := F1(22I -> B, 240I -> A);
 
     @llamo a F2
-    VAR2 := F1(22I -> B, 240I -> A);
+    VAR2 := F2(22I -> B, 240I -> A);
 
     @llamo a F3
     @VAR3 := F3 ( (int C) { C := 2I; PRINT(C);} -> A, 20I -> B);

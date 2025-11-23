@@ -11,11 +11,16 @@ public class CodeGenerator {
     public List<String> registerNames;
     public StringBuilder codeSegment;
     public StringBuilder dataSegment;
+    public StringBuilder mainSegment;
+    public StringBuilder functionSegment;
     public String currentComparisonOperator;
     public RegisterManager registerManager;
     public int counterAuxVariables;
     public int counterConstInt;
     public int counterConstFloat;
+    public HashMap<String, StringBuilder> funcRecord;
+    public Stack<String> stackFunc;
+    public List<String> listaComparadores = new ArrayList<>(Arrays.asList("<", ">", "<=", ">=", "=!", "=="));
 
     public CodeGenerator(SymbolTable tablaSimbolos, List<String> polacaInversa) {
         this.st = tablaSimbolos;
@@ -56,7 +61,7 @@ public class CodeGenerator {
 
 
     public void dumpTablaSimboloContent() {
-        codeSegment.append(".DATA").append("\n");
+        dataSegment.append(".DATA").append("\n");
         Symbol simbolo;
         for (String key : st.getTable().keySet()) {
             simbolo = st.getSymbol(key);
@@ -74,6 +79,7 @@ public class CodeGenerator {
     }
 
     private void determineOperation(String parte){
+        StringBuilder currentSegment = obtainCurrentSegment();
         if (parte.startsWith("begin")) {
             //hay que insertar un TAG en el codigo indicando INICIO de funcion
             String nameFunc = parte.substring(parte.indexOf(" ") + 1);
@@ -83,10 +89,18 @@ public class CodeGenerator {
             } else {
                 nameFuncMASM = nameFunc.replace(":", "_");
             }
-            codeSegment.append(nameFuncMASM).append(":\n");
+            StringBuilder codigoFuncion = new StringBuilder();
+            codigoFuncion.append(nameFuncMASM).append(":\n");
+            //ahora debo crear un par en el funcRecord, para luego ver en donde incorporar instrucciones
+            funcRecord.put(nameFuncMASM, codigoFuncion);
+            stackFunc.push(nameFuncMASM);
         } else if (parte.startsWith("end")) {
-            //hay que insertar una instruccion de tipo RET de assembler en el codigo
-            codeSegment.append("RET\n");
+            //hay que insertar una instruccion de tipo RET de assembler en el codigo de la funcion actual
+            String nameFuncMASM = stackFunc.pop();
+            StringBuilder codigoFuncionActual = funcRecord.get(nameFuncMASM);
+            codigoFuncionActual.append("RET\n");
+            //ahora que agrego el RET, debo incluir esta parte en el funcSegment
+            functionSegment.append(codigoFuncionActual).append("\n");
         } else if (parte.startsWith("call")) {
             //hay que generar codigo de llamado de funcion
             String nameFunc = parte.substring(parte.indexOf(" ") + 1);
@@ -95,26 +109,23 @@ public class CodeGenerator {
             if (symbol.getReferenciaLambda() == null){ //es un llamado normal
                 String nombreFunc = symbol.getLexeme();
                 nameFuncMASM = nombreFunc.replace(":", "_");
-                codeSegment.append("CALL ").append(nameFuncMASM).append("\n");
+                currentSegment.append("CALL ").append(nameFuncMASM).append("\n");
             } else { //es un llamado a funcion lambdaa
                 //DEBEMOS INSERTAR ASIGNACION DE PARAM_REAL SOBRE FORMAL DE LAMBDA, PARA ESO, EN CHECK_FUNC_CALL DE GRAMMAR, DEBEMOS AGREGAR EN UNA LISTA DEL SIMBOLO DE LA LAMBDA, EL PARAM_REAL SE BUSCA EN LA TABLA DE RENOMBRADO Y LISTO, SE AGREGAN INSTRUCCIONES, Y SE TERMINA EL PROBLEMA.
                 String nombreFunc = symbol.getReferenciaLambda();
                 nameFuncMASM = nombreFunc.replace("@", "").replace(":", "_");
-                codeSegment.append("CALL ").append(nameFuncMASM).append("\n");
+                currentSegment.append("CALL ").append(nameFuncMASM).append("\n");
             }
         } else if (parte.startsWith("l")){
             //hay que agregar un label que divide el codigo
             String labelUppercase = parte.toUpperCase();
-            codeSegment.append(labelUppercase).append(":\n");
+            currentSegment.append(labelUppercase).append(":\n");
         } else if (parte.equals("bi")) {
             //es un branch incondicional, debo generar un label con el numero que esta en el tope de la pila en este momento
             String posicionSalto = operandos.pop();
-            codeSegment.append("JMP ").append("L").append(posicionSalto).append("\n");
+            currentSegment.append("JMP ").append("L").append(posicionSalto).append("\n");
         } else if (parte.equals("bf")) {
-            //es un branch por false, en teoria, cualquier otra operacion de comparacion que se haya hecho, me guarda en un registro especial el resultado de esa comparacion en ASM
-            String posicionSalto = operandos.pop();
-            String instruccionSalto = getInstruccionSalto();
-            codeSegment.append(instruccionSalto).append(" L").append(posicionSalto).append("\n");
+            generateFalseIfJump(currentSegment);
         } else if (parte.startsWith("print")){
             //es una instruccion de print, aun no se como se implementa.
         } else if (parte.matches("\\d+")) {
@@ -141,35 +152,63 @@ public class CodeGenerator {
             String upperOperand = operandos.pop();
             String lowerOperand = operandos.pop();
             if (parte.equals("+")){
-                addOrSubOperation(upperOperand, lowerOperand, "ADD");
+                addOrSubOperation(upperOperand, lowerOperand, "ADD", currentSegment);
             } else if (parte.equals("-")){
-                addOrSubOperation(upperOperand, lowerOperand, "SUB");
+                addOrSubOperation(upperOperand, lowerOperand, "SUB", currentSegment);
             } else if (parte.equals("*")){
-
+                mulOperation(upperOperand, lowerOperand, currentSegment);
             } else if (parte.equals("/")){
-
+                divOperation(upperOperand, lowerOperand, currentSegment);
+            } else if (listaComparadores.contains(parte)) {
+                operandos.add(parte);
             } else {
                 //es una operacion de asignacion
-                assignmentOperation(upperOperand, lowerOperand);
+                assignmentOperation(upperOperand, lowerOperand, currentSegment);
             }
         }
     }
 
-    private String getInstruccionSalto() {
-        if (currentComparisonOperator.equals(">")){
-            return "JG";
-        } else if (currentComparisonOperator.equals("<")){
-            return "JL";
-        } else if (currentComparisonOperator.equals(">=")){
-            return "JGE";
-        } else if (currentComparisonOperator.equals("<=")){
+    private String getInstruccionSalto(String comparador) {
+        //ESTA INVERTIDO PORQUE LOS SALTOS SON POR FALSO, NO POR TRUE
+        if (comparador.equals(">")){
             return "JLE";
-        } else if (currentComparisonOperator.equals("==")){
-            return "JE";
+        } else if (comparador.equals("<")){
+            return "JGE";
+        } else if (comparador.equals(">=")){
+            return "JL";
+        } else if (comparador.equals("<=")){
+            return "JG";
+        } else if (comparador.equals("==")){
+            return "JNE";
         } else {
             //es "=!"
-            return "JNE";
+            return "JE";
         }
+    }
+
+    private void generateFalseIfJump(StringBuilder currentSegment) {
+        //es un branch por false, en teoria, cualquier otra operacion de comparacion que se haya hecho, me guarda en un registro especial el resultado de esa comparacion en ASM
+        String posicionSalto = operandos.pop();
+        String operadorComparacion =  operandos.pop();
+        String operando2 =  operandos.pop();
+        String operando1 =  operandos.pop();
+        String instruccionSalto = getInstruccionSalto(operadorComparacion);
+
+        //antes debo ver si son float, y convertirlos en tal caso.
+        String auxVarFloatOP1 = getAuxVarConvertedIfFloatOperand(operando1);
+        String auxVarFloatOP2 = getAuxVarConvertedIfFloatOperand(operando2);
+
+        if (auxVarFloatOP1 != null){
+            operando1 = auxVarFloatOP1;
+        }
+        if (auxVarFloatOP2 != null){
+            operando2 = auxVarFloatOP2;
+        }
+
+        //genero la instruccion de comparacion
+        currentSegment.append("CMP ").append(operando1).append(", ").append(operando2).append("\n");
+        //genero la instruccion de salto a la etiqueta correspondiente
+        currentSegment.append(instruccionSalto).append(" L").append(posicionSalto).append("\n");
     }
 
     //LUEGO EN EL IF GRANDE, tengo q hacer doble condicion de si esta en la tabla de simbolos o en la tabla de renombre, y distinguir entre los dos.
@@ -231,15 +270,28 @@ public class CodeGenerator {
         return auxVar;
     }
 
+    private StringBuilder obtainCurrentSegment(){
+        StringBuilder segmentoActual;
+        if (stackFunc.isEmpty()){
+            //estoy en main
+            return mainSegment;
+        } else {
+            //estoy en una funcion
+            String nameFuncMASM = stackFunc.peek();
+            return funcRecord.get(nameFuncMASM);
+        }
+    }
+
     private String getConvertedFloat(String varFloat){
+        StringBuilder currentSegment = obtainCurrentSegment();
         String newAuxVar = getNewAuxVar();
-        codeSegment.append("FLD ").append(varFloat).append("\n"); //agrego al tope de la pila la const_float
-        codeSegment.append("FLD ST(0)").append("\n"); //agrega el float nuevamente a la pila [ST(0), ST(1)]
-        codeSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
-        codeSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
-        codeSegment.append("JNE error_perdida_info");
-        codeSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
-        codeSegment.append("FSTP ST(0)").append("\n");
+        currentSegment.append("FLD ").append(varFloat).append("\n"); //agrego al tope de la pila la const_float
+        currentSegment.append("FLD ST(0)").append("\n"); //agrega el float nuevamente a la pila [ST(0), ST(1)]
+        currentSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
+        currentSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
+        currentSegment.append("JNE error_perdida_info");
+        currentSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
+        currentSegment.append("FSTP ST(0)").append("\n");
         return newAuxVar;
     }
 
@@ -252,87 +304,136 @@ public class CodeGenerator {
     }
 
     //Sirve tanto suma como resta, MASMOperator puede ser "SUB" o "ADD", debe mandarse desde el IF de arriba
-    private void addOrSubOperation(String upperOperand, String lowerOperand, String MASMOperator) {
+    private void addOrSubOperation(String upperOperand, String lowerOperand, String MASMOperator, StringBuilder currentSegment) {
         String auxVarFloatUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
         String auxVarFloatLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
 
         //CARGAR LOWER_OPERAND EN AX
         //chequeo si debo agregar variable convertida o no
         if (auxVarFloatLower != null){
-            codeSegment.append("MOV AX").append(", ").append(auxVarFloatLower).append("\n");
+            currentSegment.append("MOV AX").append(", ").append(auxVarFloatLower).append("\n");
         } else {
-            codeSegment.append("MOV AX").append(", ").append(lowerOperand).append("\n");
+            currentSegment.append("MOV AX").append(", ").append(lowerOperand).append("\n");
         }
 
         //REALIZAR OPERACION CON AX Y UPPER_OPERAND
         //chequeo si debo usar la variable convertida o no
         if (auxVarFloatUpper != null){
-            codeSegment.append(MASMOperator).append(" AX").append(", ").append(auxVarFloatUpper).append("\n");
+            currentSegment.append(MASMOperator).append(" AX").append(", ").append(auxVarFloatUpper).append("\n");
         } else {
-            codeSegment.append(MASMOperator).append(" AX").append(", ").append(upperOperand).append("\n");
+            currentSegment.append(MASMOperator).append(" AX").append(", ").append(upperOperand).append("\n");
         }
 
         //GUARDAR RESULTADO EN VARIABLE AUXILIAR, Y CARGAR VARAUX EN PILA DE OPERANDOS
         String newVarAux =  getNewAuxVar();
-        codeSegment.append("MOV ").append(newVarAux).append(", ").append("AX").append("\n");
+        currentSegment.append("MOV ").append(newVarAux).append(", ").append("AX").append("\n");
         operandos.push(newVarAux);
     }
 
-    private void divOperation(String upperOperand, String lowerOperand){ //al lower le tengo q restar el upper
-        //aca ya llegan los operandos en formato entero, asi que me despreocupo de hacer cualquier tipo de conversion
+    private void divOperation(String upperOperand, String lowerOperand, StringBuilder currentSegment){
+        //debo chequear si debo hacer conversiones
+        String varFloatConvertedUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
+        String varFloatConvertedLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
+        String divisor, dividendo;
+        if (varFloatConvertedUpper != null){
+            divisor = varFloatConvertedUpper;
+        } else {
+            divisor = upperOperand;
+        }
+        if (varFloatConvertedLower != null){
+            dividendo = varFloatConvertedLower;
+        } else {
+            dividendo = lowerOperand;
+        }
+
+        //PRIMERO HAGO COMPARACION DE SI EL DIVISOR
+        currentSegment.append("CMP ").append(divisor).append(", 0\n"); //pregunto si el divisor es cero
+        currentSegment.append("JE error_div_cero").append("\n"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
+
+        //cargo el dividendo (numerador) en AX
+        currentSegment.append("MOV AX").append(", ").append(dividendo).append("\n"); //en teoria, debo agregarle ese "_" adelante
+
+        //extension de signo
+        currentSegment.append("CWD\n");
+
+        //Luego hago la operacion misma, en teoria, el resultado deberia estar en AX:DX.
+        currentSegment.append("IDIV ").append(divisor).append("\n");
+
+        //finalmente muevo el resultado a la variable auxiliar
         String newVarAux = getNewAuxVar();
-        if (!lowerOperand.startsWith("@")){
-            codeSegment.append("CMP _").append(lowerOperand).append(", 0").append("\n"); //pregunto si el divisor es cero
-            codeSegment.append("JE error_div_cero").append("\n"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
-            codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-        } else {
-            codeSegment.append("CMP ").append(lowerOperand).append(", 0").append("\n"); //pregunto si el divisor es cero
-            codeSegment.append("JE error_div_cero").append("\n"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
-            codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-        }
-        if (upperOperand.startsWith("@")){
-            codeSegment.append("IDIV EAX").append(", ").append(upperOperand).append("\n");
-        } else {
-            codeSegment.append("IDIV EAX").append(", _").append(upperOperand).append("\n");
-        }
-        //FALTAN CONTROLES DE OVERFLOW ACAAAA!!!!
-        codeSegment.append("MOV ").append(newVarAux).append(", ").append("EAX").append("\n");
+        currentSegment.append("MOV ").append(newVarAux).append(", ").append("AX").append("\n");
         operandos.push(newVarAux);
     }
 
-    private void mulOperation(String upperOperand, String lowerOperand){
-        //aca ya llegan los operandos en formato entero, asi que me despreocupo de hacer cualquier tipo de conversion
+    private void mulOperation(String upperOperand, String lowerOperand, StringBuilder currentSegment){
+        //debo chequear si debo hacer conversiones
+        String varFloatConvertedUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
+        String varFloatConvertedLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
+        String mul1, mul2;
+        if (varFloatConvertedUpper != null){
+            mul1 = varFloatConvertedUpper;
+        } else {
+            mul1 = upperOperand;
+        }
+        if (varFloatConvertedLower != null){
+            mul2 = varFloatConvertedLower;
+        } else {
+            mul2 = lowerOperand;
+        }
+
+        //CARGO EL MUL2 EN AX
+        currentSegment.append("MOV AX").append(", ").append(mul2).append("\n"); //en teoria, debo agregarle ese "_" adelante
+
+        //HAGO OPERACION DE MULTIPLICACION ENTRE AX (mul2) Y mul1
+        currentSegment.append("IMUL ").append(mul1).append("\n");
+
+        //CONTROLES DE OVERFLOW
+        currentSegment.append("JO error_overflow").append("\n");
+        currentSegment.append("JC error_overflow").append("\n");
+
+        //GUARDO RESULTADO EN VARAUX e INSERTO EN PILA DE OPERANDOS
         String newVarAux = getNewAuxVar();
-        if (!lowerOperand.startsWith("@")){
-            codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-        } else {
-            codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-        }
-        if (upperOperand.startsWith("@")){
-            codeSegment.append("IMUL EAX").append(", ").append(upperOperand).append("\n");
-        } else {
-            codeSegment.append("IMUL EAX").append(", _").append(upperOperand).append("\n");
-        }
-        //FALTAN CONTROLES DE OVERFLOW ACAAAA!!!!
-        codeSegment.append("JO error_overflow").append("\n");
-        codeSegment.append("JC error_overflow").append("\n");
-        codeSegment.append("MOV ").append(newVarAux).append(", ").append("EAX").append("\n");
+        currentSegment.append("MOV ").append(newVarAux).append(", ").append("AX").append("\n");
         operandos.push(newVarAux);
     }
 
-    private void assignmentOperation(String upperOperand, String lowerOperand){
+    private void assignmentOperation(String upperOperand, String lowerOperand, StringBuilder currentSegment){
         //aca el upper operand puede ser int_const, float_const, @AUX, o una variable normal
         //el lower operand solo puede ser una variable declarada por usuario
         String convFloatConstName = getAuxVarConvertedIfFloatOperand(upperOperand);
+        String value;
         if (convFloatConstName != null){
             //era una constante flotante
-            codeSegment.append("MOV AX, ").append(convFloatConstName).append("\n");
+            value = convFloatConstName;
         } else {
             //es una int_const, variable auxiliar o variable de usuario
-            codeSegment.append("MOV AX, ").append(upperOperand).append("\n");
+            value = upperOperand;
         }
-        //hago la operacion de asignacion sobre el lowerOperand
-        codeSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
+
+        //MUEVO EL VALOR DEL OPERANDO A AX
+        currentSegment.append("MOV AX, ").append(value).append("\n");
+
+        //HAGO LA OPERACION DE ASIGNACION SOBRE EL LOWEROPERAND
+        currentSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
+    }
+
+    private void addComparisonOperation(String upperOperand, String lowerOperand,  StringBuilder currentSegment){
+        //debo chequear si debo hacer conversiones
+        String varFloatConvertedUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
+        String varFloatConvertedLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
+        String upper, lower;
+        if (varFloatConvertedUpper != null){
+            upper = varFloatConvertedUpper;
+        } else {
+            upper = upperOperand;
+        }
+        if (varFloatConvertedLower != null){
+            lower = varFloatConvertedLower;
+        } else {
+            lower = lowerOperand;
+        }
+
+        //AHORA SIMPLEMENTE DEBO HACER LA COMPARACION
     }
 
     //FALTA CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS

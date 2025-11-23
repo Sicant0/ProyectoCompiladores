@@ -16,7 +16,7 @@ public class SemanticActionComplexCharactersSec implements SemanticAction {
     private HashMap<String, Integer> createKeywordMap(){
         HashMap<String, Integer> map = new HashMap<>();
         map.put("==", 257); //llega aca con =, debo consumir el char, y reconocerlo
-        map.put("!=", 258); //llega aca con =, debo consumir el char, y reconocerlo
+        map.put("=!", 258); //llega aca con =, debo consumir el char, y reconocerlo
         map.put("<=", 259); //llega aca con =, debo consumir el char, y reconocerlo
         map.put(">=", 260); //llega aca con =, debo consumir el char, y reconocerlo
         map.put("->", 261); //llega aca con >, debo consumir el char, y reconocerlo
