@@ -239,10 +239,12 @@ factor_simple   : INT_CONST
 
     private LexicalAnalyzer lexer;
     private SymbolTable st;
+    private int[] amountErrors;
 
-    public Parser(LexicalAnalyzer lexer, SymbolTable symboltable){
+    public Parser(LexicalAnalyzer lexer, SymbolTable symboltable, int[] amountErrors){
         this.lexer = lexer;
         this.st = symboltable;
+        this.amountErrors = amountErrors;
     }
 
     public int yylex(){

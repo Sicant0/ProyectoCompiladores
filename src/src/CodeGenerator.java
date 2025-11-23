@@ -25,6 +25,7 @@ public class CodeGenerator {
         this.registerNames = new ArrayList<>(Arrays.asList("EAX", "ECX", "EDX", "EBX"));
         this.registerManager = new RegisterManager();
         this.counterAuxVariables = this.counterConstFloat = this.counterConstInt = 0;
+        this.tablaRenombres = new HashMap<>();
     }
 
     /*// codigo_label   codigo_polaca
@@ -39,28 +40,37 @@ public class CodeGenerator {
         //codigo que imprime por pantalla error de division por cero, y termina ejecucion
     }*/
 
+    //esta funcion se encarga de generar el codigo final en el archivo .ASM
+    public void generacionCodigo(){
+        //generarLabelErrorOverflow();
+        //generarLabelDivisionCero();
+        codeSegment.append(".CODE").append("\n");
+        for(String parte :  polacaInversa){
+            determineOperation(parte);
+        }
+        dumpTablaSimboloContent();
+        //esto es SOLO DE TESTING
+        System.out.println(dataSegment.toString());
+        System.out.println(codeSegment.toString());
+    }
+
+
     public void dumpTablaSimboloContent() {
+        codeSegment.append(".DATA").append("\n");
         Symbol simbolo;
         for (String key : st.getTable().keySet()) {
             simbolo = st.getSymbol(key);
             if (key.startsWith("int_const")){
                 //debo declararlo como 16bits y obtener el valor entero y asignarlo
+                dataSegment.append(key).append(" DW ").append(simbolo.getNumericValue().intValue()).append("\n");
             } else if (key.startsWith("fl_const")){
                 //debo declararlo como 32bits y obtener el valor flotante y asignarlo
-            } else if (){
-
+                dataSegment.append(key).append(" DD ").append(simbolo.getNumericValue()).append("\n");
+            } else if (key.startsWith("@") || key.startsWith("_")){
+                //es variable auxiliar o variable de usuario
+                dataSegment.append(key).append(" DW ?").append("\n");
             }
         }
-    }
-
-    //esta funcion se encarga de generar el codigo final en el archivo .ASM
-    public void generacionCodigo(){
-        //generarLabelErrorOverflow();
-        //generarLabelDivisionCero();
-        for(String parte :  polacaInversa){
-            determineOperation(parte);
-        }
-        dumpTablaSimboloContent();
     }
 
     private void determineOperation(String parte){
@@ -110,15 +120,18 @@ public class CodeGenerator {
         } else if (parte.matches("\\d+")) {
             //es un numero solo, debo apilarlo en los operandos, sirve para ser consumido por bf o bi.
             operandos.push(parte);
-        }else if ( (st.existSymbol(parte)) || (tablaRenombres.get(parte) != null)) { //PODRIA HACER ACA LA TRANSFORMACION DE FLOAT A INT, Y QUE ME LLEGUE EL OPERANDO DIRECTAMENTE PARA GENERAR CADA OPERACION TRANQUILAMENTE
+        }else if ( (st.existSymbol(parte)) || (tablaRenombres.get(parte) != null)) {
             //es una constante o variable o variable auxiliar, incluyendo !RET_VALUE, apilar en la pila de operandos
-            if (tablaRenombres.get(parte) == null || !parte.startsWith("@AUX")) { //si esta en la tabla de renombre o empieza con @VAR, no rebo renombrar
+            String nombreParte = tablaRenombres.get(parte);
+            if (nombreParte == null) { //si esta en tabla de renombre, ignoro el nombre original y solo agrego a los operandos el nombre nuevo.
                 if(parte.contains(":") || (parte.contains("!"))){
                     //es variable
                     parte = getRenamedVariable(parte);
-                } else if (parte.contains("I") || parte.contains("F")){
+                } else {
                     parte = getRenamedConstant(parte);
                 }
+            } else {
+                parte = nombreParte;
             }
             //habiendo renombrado la parte o no, y habiendo convertido a float, o no, ya se agrega directamente a la pila de operandos.
             operandos.push(parte);
@@ -128,15 +141,16 @@ public class CodeGenerator {
             String upperOperand = operandos.pop();
             String lowerOperand = operandos.pop();
             if (parte.equals("+")){
-                addOperation(upperOperand, lowerOperand);
+                addOrSubOperation(upperOperand, lowerOperand, "ADD");
             } else if (parte.equals("-")){
-
+                addOrSubOperation(upperOperand, lowerOperand, "SUB");
             } else if (parte.equals("*")){
 
             } else if (parte.equals("/")){
 
             } else {
                 //es una operacion de asignacion
+                assignmentOperation(upperOperand, lowerOperand);
             }
         }
     }
@@ -158,40 +172,33 @@ public class CodeGenerator {
         }
     }
 
-    private Integer getIntValue(Symbol operand){
-        if(operand.getType().equals("int")){
-            return (operand.getNumericValue()).intValue();
-        } else {
-            return null;
-        }
-    }
-
     //LUEGO EN EL IF GRANDE, tengo q hacer doble condicion de si esta en la tabla de simbolos o en la tabla de renombre, y distinguir entre los dos.
     private String getRenamedVariable(String originalName){
         //PRIMERO DISTINGO ENTRE !RET_VALUE:F1, y VAR1:F1:ETC
         //LUEGO OBTENGO COPIA DE ESTE, CONFORMO NUEVO NOMBRE, OBTENGO COPIA DEL ORIGINAL, CAMBIO LEXEMA DE LA COPIA, AGREGO COPIA, ELIMINO ORIGINAL, Y AGREGO PAR <ORIGINAL, COPIA> en la tablaRenombre
         String renamedVariable;
+        StringBuilder renamedVariableBuilder = new StringBuilder();
         Symbol copyOfOriginalSymbol = (st.getSymbol(originalName)).getCopy();
         if (originalName.contains("!")) {
             //la variable es RET_VALUE
             renamedVariable = originalName.replace("!", "").replace(":", "_");
-            copyOfOriginalSymbol.setLexeme(renamedVariable);
         } else if (originalName.contains("@")) {
             //es param formal de una lambda
             renamedVariable = originalName.replace("@", "").replace(":", "_");
-            copyOfOriginalSymbol.setLexeme(renamedVariable);
         } else {
             //la variable es normal
             renamedVariable = originalName.replace(":", "_");
-            copyOfOriginalSymbol.setLexeme(renamedVariable);
         }
+        String renamedVariableLowercase = renamedVariable.toLowerCase();
+        renamedVariableBuilder.append("_").append(renamedVariableLowercase);
+        copyOfOriginalSymbol.setLexeme(renamedVariableBuilder.toString());
         //elimino el simbolo original
         st.deleteSymbol(originalName);
         //agrego el simbolo nuevo
-        st.putSymbol(renamedVariable, copyOfOriginalSymbol);
+        st.putSymbol(renamedVariableBuilder.toString(), copyOfOriginalSymbol);
         //agrego los pares <nombreViejo, nombreNuevo> a la tabla de renombre
-        tablaRenombres.put(originalName, renamedVariable);
-        return renamedVariable;
+        tablaRenombres.put(originalName, renamedVariableBuilder.toString());
+        return renamedVariableBuilder.toString();
     }
 
     private String getRenamedConstant(String originalName){
@@ -204,7 +211,7 @@ public class CodeGenerator {
             counterConstInt++;
             copyOfOriginalSymbol.setLexeme(renamedConstant);
         } else {
-            renamedConstant = "fl_const" + counterConstInt;
+            renamedConstant = "fl_const" + counterConstFloat;
             counterConstFloat++;
             copyOfOriginalSymbol.setLexeme(renamedConstant);
         }
@@ -217,46 +224,57 @@ public class CodeGenerator {
         return renamedConstant;
     }
 
-    private void addOperation(String upperOperand, String lowerOperand){
-        //aca ya llegan los operandos en formato entero, asi que me despreocupo de hacer cualquier tipo de conversion
-        String newVarAux = getNewAuxVar();
-        if (!lowerOperand.startsWith("@")){
-            codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-        } else {
-            codeSegment.append("MOV EAX").append(", ").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-        }
-        if (upperOperand.startsWith("@")){
-            codeSegment.append("ADD EAX").append(", ").append(upperOperand).append("\n");
-        } else {
-            codeSegment.append("ADD EAX").append(", _").append(upperOperand).append("\n");
-        }
-        //FALTAN CONTROLES DE OVERFLOW ACAAAA!!!!
-        codeSegment.append("MOV ").append(newVarAux).append(", ").append("EAX").append("\n");
-        operandos.push(newVarAux);
-    }
-
     private String getNewAuxVar(){
         String auxVar = "@AUX" + counterAuxVariables;
-        st.putSymbol(auxVar, new Symbol(auxVar));
+        st.putSymbol(auxVar, new Symbol(auxVar)); //la agrega a la tabla de simbolos, como corresponde
         counterAuxVariables++;
         return auxVar;
     }
 
-    private void subOperation(String upperOperand, String lowerOperand){ //al lower le tengo q restar el upper
-        //aca ya llegan los operandos en formato entero, asi que me despreocupo de hacer cualquier tipo de conversion
-        String newVarAux = getNewAuxVar();
-        if (!lowerOperand.startsWith("@")){
-            codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
+    private String getConvertedFloat(String varFloat){
+        String newAuxVar = getNewAuxVar();
+        codeSegment.append("FLD ").append(varFloat).append("\n"); //agrego al tope de la pila la const_float
+        codeSegment.append("FLD ST(0)").append("\n"); //agrega el float nuevamente a la pila [ST(0), ST(1)]
+        codeSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
+        codeSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
+        codeSegment.append("JNE error_perdida_info");
+        codeSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
+        codeSegment.append("FSTP ST(0)").append("\n");
+        return newAuxVar;
+    }
+
+    String getAuxVarConvertedIfFloatOperand(String operand){
+        if (operand.startsWith("fl_const")){
+            return getConvertedFloat(operand);
         } else {
-            codeSegment.append("MOV EAX").append(", ").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
+            return null;
         }
-        if (upperOperand.startsWith("@")){
-            codeSegment.append("SUB EAX").append(", ").append(upperOperand).append("\n");
+    }
+
+    //Sirve tanto suma como resta, MASMOperator puede ser "SUB" o "ADD", debe mandarse desde el IF de arriba
+    private void addOrSubOperation(String upperOperand, String lowerOperand, String MASMOperator) {
+        String auxVarFloatUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
+        String auxVarFloatLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
+
+        //CARGAR LOWER_OPERAND EN AX
+        //chequeo si debo agregar variable convertida o no
+        if (auxVarFloatLower != null){
+            codeSegment.append("MOV AX").append(", ").append(auxVarFloatLower).append("\n");
         } else {
-            codeSegment.append("SUB EAX").append(", _").append(upperOperand).append("\n");
+            codeSegment.append("MOV AX").append(", ").append(lowerOperand).append("\n");
         }
-        //FALTAN CONTROLES DE OVERFLOW ACAAAA!!!!
-        codeSegment.append("MOV ").append(newVarAux).append(", ").append("EAX").append("\n");
+
+        //REALIZAR OPERACION CON AX Y UPPER_OPERAND
+        //chequeo si debo usar la variable convertida o no
+        if (auxVarFloatUpper != null){
+            codeSegment.append(MASMOperator).append(" AX").append(", ").append(auxVarFloatUpper).append("\n");
+        } else {
+            codeSegment.append(MASMOperator).append(" AX").append(", ").append(upperOperand).append("\n");
+        }
+
+        //GUARDAR RESULTADO EN VARIABLE AUXILIAR, Y CARGAR VARAUX EN PILA DE OPERANDOS
+        String newVarAux =  getNewAuxVar();
+        codeSegment.append("MOV ").append(newVarAux).append(", ").append("AX").append("\n");
         operandos.push(newVarAux);
     }
 
@@ -265,11 +283,11 @@ public class CodeGenerator {
         String newVarAux = getNewAuxVar();
         if (!lowerOperand.startsWith("@")){
             codeSegment.append("CMP _").append(lowerOperand).append(", 0").append("\n"); //pregunto si el divisor es cero
-            codeSegment.append("JE error_div_cero"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
+            codeSegment.append("JE error_div_cero").append("\n"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
             codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
         } else {
             codeSegment.append("CMP ").append(lowerOperand).append(", 0").append("\n"); //pregunto si el divisor es cero
-            codeSegment.append("JE error_div_cero"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
+            codeSegment.append("JE error_div_cero").append("\n"); //CREAR ESTE CODIGO DONDE TERMINA LA EJECUCION DEL PROGRAMA, TIRANDO POR PANTALLA QUE HUBO DIVISION POR ZERO.
             codeSegment.append("MOV EAX").append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
         }
         if (upperOperand.startsWith("@")){
@@ -296,22 +314,25 @@ public class CodeGenerator {
             codeSegment.append("IMUL EAX").append(", _").append(upperOperand).append("\n");
         }
         //FALTAN CONTROLES DE OVERFLOW ACAAAA!!!!
-        codeSegment.append("JO error_overflow");
-        codeSegment.append("JC error_overflow");
+        codeSegment.append("JO error_overflow").append("\n");
+        codeSegment.append("JC error_overflow").append("\n");
         codeSegment.append("MOV ").append(newVarAux).append(", ").append("EAX").append("\n");
         operandos.push(newVarAux);
     }
 
-    private String getConvertedFloat(String varFloat){
-        String newAuxVar = getNewAuxVar();
-        codeSegment.append("FLD ").append(varFloat).append("\n"); //agrego al tope de la pila la const_float
-        codeSegment.append("FLD ST(0)").append("\n"); //agrega el float nuevamente a la pila [ST(0), ST(1)]
-        codeSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
-        codeSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
-        codeSegment.append("JNE error_perdida_info");
-        codeSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
-        codeSegment.append("FSTP ST(0)").append("\n");
-        return newAuxVar;
+    private void assignmentOperation(String upperOperand, String lowerOperand){
+        //aca el upper operand puede ser int_const, float_const, @AUX, o una variable normal
+        //el lower operand solo puede ser una variable declarada por usuario
+        String convFloatConstName = getAuxVarConvertedIfFloatOperand(upperOperand);
+        if (convFloatConstName != null){
+            //era una constante flotante
+            codeSegment.append("MOV AX, ").append(convFloatConstName).append("\n");
+        } else {
+            //es una int_const, variable auxiliar o variable de usuario
+            codeSegment.append("MOV AX, ").append(upperOperand).append("\n");
+        }
+        //hago la operacion de asignacion sobre el lowerOperand
+        codeSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
     }
 
     //FALTA CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS

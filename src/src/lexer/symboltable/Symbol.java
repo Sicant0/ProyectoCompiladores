@@ -124,7 +124,12 @@ public class Symbol {
     }
 
     public Symbol getCopy() {
-        return new Symbol(lexeme, numericValue, stringValue, numberOfInstances, type, use, tipoDevuelto, tipoPasaje, parametrosFunc, referenciaLambda);
+        List<String> copiaParametros =
+                (parametrosFunc == null) ? new ArrayList<>() : new ArrayList<>(parametrosFunc);
+
+        List<String> copiaReferencias =
+                (referenciaLambda == null) ? new ArrayList<>() : new ArrayList<>(referenciaLambda);
+        return new Symbol(lexeme, numericValue, stringValue, numberOfInstances, type, use, tipoDevuelto, tipoPasaje, copiaParametros, copiaReferencias);
     }
 
     // Setters

@@ -674,12 +674,14 @@ final static String yyrule[] = {
     StringBuilder parameterList = new StringBuilder();
     StringBuilder l_varList;
     StringBuilder l_constList;
+    private int[] syntacticErrors;
 
-    public Parser(LexicalAnalyzer lexer, SymbolTable symboltable, ArrayList<String> polacaInversa){
+    public Parser(LexicalAnalyzer lexer, SymbolTable symboltable, ArrayList<String> polacaInversa, int[] amountErrors){
         this.lexer = lexer;
         this.st = symboltable;
         this.pilaExec.push("MAIN");
         this.polacaInversa = polacaInversa;
+        syntacticErrors = amountErrors;
     }
 
     public int yylex(){
@@ -838,7 +840,8 @@ final static String yyrule[] = {
         StringBuilder functionName =  new StringBuilder(funcion.getLexeme() + ":" + latestScope);
         System.out.println("El nombre de la funcion namemangled es: " + functionName.toString());
         if (st.existSymbol(functionName.toString())){
-            System.out.println("Linea " + lineNumber  + ": ya existe una función en el mismo ámbito con el nombre: " + funcion.getLexeme());
+            System.out.println("Linea " + lineNumber  + ": Error: ya existe una función en el mismo ámbito con el nombre: " + funcion.getLexeme());
+            syntacticErrors[0]++;
         } else {
             pilaExec.push(functionName.toString());
             // Eliminar el identificador del identificador solo, crear la funcion (ahora con name mangling, uso y retorno)
@@ -882,6 +885,8 @@ final static String yyrule[] = {
             formalParameter.setLexeme(nameMangledFormalParameter.toString()); //corrige el lexeme del token, asi se puede seguir utilizando en el resto de la gramatica
             return  nameMangledFormalParameter.toString(); //NO SE SI DEVOLVERLO O NO? CONSULTAR
         } else {
+            System.out.println("Linea " + lexer.getLineNumber()  + ": Error: no se puede definir más de una vez un parametro formal con el mismo nombre en una función.");
+            syntacticErrors[0]++;
             return null;
         }
     }
@@ -942,6 +947,7 @@ final static String yyrule[] = {
             polacaInversa.add("bf");
         } else {
             System.out.println("Linea " + variable.getNumberLine() + ": Error: redeclaracion de variable local en unidad FOR");
+            syntacticErrors[0]++;
         }
     }
 
@@ -1019,6 +1025,7 @@ final static String yyrule[] = {
         Symbol functionSymbol = checkFunctionScope(funcion);
         if (functionSymbol == null) { //si la función no está al alcance da error
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: la funcion: " + funcion.getLexeme() + " no está al alcance del ámbito: " + pilaExec.peek());
+            syntacticErrors[0]++;
         } else {
             /*hago la asignación de IDA de los parametros reales respecto a los parametros reales:
                 -->si el parametro formal referenciado existe, lo quito de la lista para asegurar que no es referenciado mas de una vez
@@ -1052,6 +1059,7 @@ final static String yyrule[] = {
                     if (!parametrosFormales.remove(formal.toString())) {
                         //si el parametro formal referenciado no existe en la función entonces da error
                         System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal: " + formal + " no es parte de la funcion: " + funcion.getLexeme() + " o es referenciado por más de un parametro real.");
+                        syntacticErrors[0]++;
                     } else {
                         System.out.println("Se elimino el parametro formal de la lista: " + formal.toString());
                         //le agrego al par de parametros su nameMangling y busco sus simbolos
@@ -1064,6 +1072,7 @@ final static String yyrule[] = {
                             if ( formalParameterSymbol.getTipoPasaje().equals("cvr") || formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
                                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (cvr) o con el tipo de parametro formal (lambda).");
+                                syntacticErrors[0]++;
                             } else {
                                 //el parametro real (sea expresion, constante o llamado a funcion) ya se encuentra en la polaca (SE SABE SI ES DE TIPO LAMBDA O NO ACA?)
                                 int posicionRellenar = filaExprParamReal.remove(0);
@@ -1076,9 +1085,11 @@ final static String yyrule[] = {
                             if ( !(realParameterSymbol.getLexeme().startsWith("@")) && formalParameterSymbol.getType().equals("lambda")) {
                                 //si el parametro real que referencia al parametro formal, no es compatible con su tipo de pasaje da error
                                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", no es compatible con el tipo de pasaje del mismo (lambda).");
+                                syntacticErrors[0]++;
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && !(formalParameterSymbol.getType().equals("lambda")) ) {
                                 //si el parametro real es una lambda pero el formal no es de tipo lambda
                                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro real es una función lambda que referencia al parametro formal: " + formalParameterSymbol.getLexeme() + ", el cual no es de tipo lambda.");
+                                syntacticErrors[0]++;
                             } else if ( realParameterSymbol.getLexeme().startsWith("@") && formalParameterSymbol.getType().equals("lambda") ) {
                                 //parametro real nombre de lambda y parametro formal lambda NO HAGO NINGUNA ASIGNACION EN LA POLACA (PREGUNTAR)
                                 System.out.println("Entro bien el parametro real lambda: " + realParameterSymbol.getLexeme() + " y entra con el parametro formal: " + formalParameterSymbol.getLexeme());
@@ -1105,6 +1116,7 @@ final static String yyrule[] = {
             //hay parametros formales que no fueron referenciados
             if (!parametrosFormales.isEmpty()) {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: hay parametros formales que no fueron referenciados.");
+                syntacticErrors[0]++;
             } else {
                 //se agrega la call a la funcion
                 polacaInversa.add("call " + functionSymbol.getLexeme());
@@ -1257,6 +1269,7 @@ final static String yyrule[] = {
                 //System.out.println("Nombre en token: " + variable.getLexeme());
             } else {
                 System.out.println("Error de re-declaración: la variable " + v + " ya ha sido declarada.");
+                syntacticErrors[0]++;
                 break;
             }
         }
@@ -1304,6 +1317,7 @@ final static String yyrule[] = {
         if (vars.length < consts.length){
             //mas elementos del lado derecho de la asignacion multiple
             System.out.println("Error: la asignación múltiple posee más constantes a asignar que variables donde asignarlas.");
+            syntacticErrors[0]++;
         } else if (vars.length >= consts.length){
             max = vars.length;
             if (vars.length > consts.length){
@@ -1388,11 +1402,13 @@ final static String yyrule[] = {
                     return new Token(0, nameMangledVariable.toString(), true, 0);
                 } else {
                     System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable prefijada no ha sido declarada aun en el ambito indicado.");
+                    syntacticErrors[0]++;
                     return null;
                 }
             }
         }
         System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable prefijada no esta al alcance en ambitos superiores.");
+        syntacticErrors[0]++;
         return null;
     }
 
@@ -1467,6 +1483,7 @@ final static String yyrule[] = {
             //System.out.println("add lado izquierdo " + variable.getLexeme());
         } else {
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
+            syntacticErrors[0]++;
             polacaInversa.add("null");
             queueExpression.clear(); //se limpia
         }
@@ -1504,6 +1521,7 @@ final static String yyrule[] = {
         if (symbolFormalParamLambda == null){
             //no existe siquiera el parametro indicado de la funcion, error.
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no existe.");
+            syntacticErrors[0]++;
         } else {
             //existe el param formal, hay que chequear que sea de tipo lambda
             if (symbolFormalParamLambda.getType().equals("lambda")) {
@@ -1524,6 +1542,7 @@ final static String yyrule[] = {
                 polacaInversa.add("CALL " + formalParamName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
+                syntacticErrors[0]++;
             }
         }
     }
@@ -1539,7 +1558,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("print");
     }
-//#line 1471 "Parser.java"
+//#line 1490 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1699,23 +1718,23 @@ case 1:
 break;
 case 2:
 //#line 17 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": Error: falta de identificador de programa");}
+{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine() + ": Error: falta de identificador de programa"); syntacticErrors[0]++;}
 break;
 case 3:
 //#line 18 "grammar4.y"
-{System.out.println("Linea " + (((Token)val_peek(2).obj).getNumberLine()+1) + ": Error: falta de llave de inicio de programa");}
+{System.out.println("Linea " + (((Token)val_peek(2).obj).getNumberLine()+1) + ": Error: falta de llave de inicio de programa"); syntacticErrors[0]++;}
 break;
 case 4:
 //#line 19 "grammar4.y"
-{System.out.println("Linea " + (((Token)val_peek(0).obj).getNumberLine()+1) + ": Error: falta de llave de cierre de programa");}
+{System.out.println("Linea " + (((Token)val_peek(0).obj).getNumberLine()+1) + ": Error: falta de llave de cierre de programa"); syntacticErrors[0]++;}
 break;
 case 5:
 //#line 20 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de ambos delimitadores de programa");}
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de ambos delimitadores de programa"); syntacticErrors[0]++;}
 break;
 case 10:
 //#line 29 "grammar4.y"
-{System.out.println("Error en la sintaxis de la sentencia. Sincronizo con token ';' en linea: " + ((Token)val_peek(0).obj).getNumberLine());}
+{System.out.println("Error en la sintaxis de la sentencia. Sincronizo con token ';' en linea: " + ((Token)val_peek(0).obj).getNumberLine()); syntacticErrors[0]++;}
 break;
 case 13:
 //#line 36 "grammar4.y"
@@ -1731,7 +1750,7 @@ case 15:
 break;
 case 16:
 //#line 43 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de identificador de funcion");}
+{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de identificador de funcion"); syntacticErrors[0]++;}
 break;
 case 17:
 //#line 46 "grammar4.y"
@@ -1751,7 +1770,7 @@ case 22:
 break;
 case 23:
 //#line 57 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de tipo de parametro formal");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de tipo de parametro formal"); syntacticErrors[0]++;}
 break;
 case 24:
 //#line 60 "grammar4.y"
@@ -1759,7 +1778,7 @@ case 24:
 break;
 case 25:
 //#line 61 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal"); syntacticErrors[0]++;}
 break;
 case 26:
 //#line 64 "grammar4.y"
@@ -1771,11 +1790,11 @@ case 27:
 break;
 case 28:
 //#line 68 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal lambda");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de identificador de parametro formal lambda"); syntacticErrors[0]++;}
 break;
 case 30:
 //#line 72 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de sentencia de retorno en cuerpo de función.");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de sentencia de retorno en cuerpo de función."); syntacticErrors[0]++;}
 break;
 case 36:
 //#line 84 "grammar4.y"
@@ -1783,7 +1802,7 @@ case 36:
 break;
 case 37:
 //#line 85 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia return");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia return"); syntacticErrors[0]++;}
 break;
 case 45:
 //#line 99 "grammar4.y"
@@ -1807,7 +1826,7 @@ case 49:
 break;
 case 50:
 //#line 106 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine()  + ": Error: falta de ';' en sentencia multiple_assign");}
+{System.out.println("Linea " + ((Token)val_peek(2).obj).getNumberLine()  + ": Error: falta de ';' en sentencia multiple_assign"); syntacticErrors[0]++;}
 break;
 case 51:
 //#line 109 "grammar4.y"
@@ -1819,23 +1838,23 @@ case 52:
 break;
 case 54:
 //#line 114 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ENDIF en IF sin rama ELSE");}
+{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ENDIF en IF sin rama ELSE"); syntacticErrors[0]++;}
 break;
 case 55:
 //#line 115 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ENDIF en IF con rama ELSE");}
+{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ENDIF en IF con rama ELSE"); syntacticErrors[0]++;}
 break;
 case 56:
 //#line 116 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ';' en IF con rama ELSE");}
+{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ';' en IF con rama ELSE"); syntacticErrors[0]++;}
 break;
 case 57:
 //#line 117 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ';' en IF sin rama ELSE");}
+{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ';' en IF sin rama ELSE"); syntacticErrors[0]++;}
 break;
 case 58:
 //#line 118 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: definicion incorrecta de if");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: definicion incorrecta de if"); syntacticErrors[0]++;}
 break;
 case 59:
 //#line 121 "grammar4.y"
@@ -1843,11 +1862,11 @@ case 59:
 break;
 case 60:
 //#line 122 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF");}
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF"); syntacticErrors[0]++;}
 break;
 case 61:
 //#line 123 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo THEN de IF");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo THEN de IF"); syntacticErrors[0]++;}
 break;
 case 62:
 //#line 126 "grammar4.y"
@@ -1855,11 +1874,11 @@ case 62:
 break;
 case 63:
 //#line 127 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF");}
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo en rama de IF"); syntacticErrors[0]++;}
 break;
 case 64:
 //#line 128 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo ELSE de IF");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en cuerpo ELSE de IF"); syntacticErrors[0]++;}
 break;
 case 65:
 //#line 131 "grammar4.y"
@@ -1867,35 +1886,35 @@ case 65:
 break;
 case 66:
 //#line 132 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio en condicion de IF");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio en condicion de IF"); syntacticErrors[0]++;}
 break;
 case 67:
 //#line 133 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre en condicion de IF");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre en condicion de IF"); syntacticErrors[0]++;}
 break;
 case 68:
 //#line 134 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis en condicion de IF");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis en condicion de IF"); syntacticErrors[0]++;}
 break;
 case 69:
 //#line 135 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en condicion de if");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en condicion de if"); syntacticErrors[0]++;}
 break;
 case 70:
 //#line 136 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio y de operador en condicion de if");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de inicio y de operador en condicion de if"); syntacticErrors[0]++;}
 break;
 case 71:
 //#line 137 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre y de operador en condicion de if");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parentesis de cierre y de operador en condicion de if"); syntacticErrors[0]++;}
 break;
 case 72:
 //#line 138 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis y de operador en condicion de if");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ambos parentesis y de operador en condicion de if"); syntacticErrors[0]++;}
 break;
 case 73:
 //#line 139 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de IF");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de IF"); syntacticErrors[0]++;}
 break;
 case 74:
 //#line 142 "grammar4.y"
@@ -1927,7 +1946,7 @@ case 80:
 break;
 case 81:
 //#line 151 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre variables en declaracion de variables"); syntacticErrors[0]++;}
 break;
 case 82:
 //#line 152 "grammar4.y"
@@ -1939,7 +1958,7 @@ case 83:
 break;
 case 84:
 //#line 156 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta ',' entre constantes en declaracion de constantes"); syntacticErrors[0]++;}
 break;
 case 85:
 //#line 157 "grammar4.y"
@@ -1963,11 +1982,11 @@ case 91:
 break;
 case 92:
 //#line 169 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real"); syntacticErrors[0]++;}
 break;
 case 93:
 //#line 170 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de parametro formal correspondiente a parametro real"); syntacticErrors[0]++;}
 break;
 case 94:
 //#line 173 "grammar4.y"
@@ -1987,15 +2006,15 @@ case 97:
 break;
 case 98:
 //#line 183 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda");}
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de llave de inicio en declaracion de lambda"); syntacticErrors[0]++;}
 break;
 case 99:
 //#line 184 "grammar4.y"
-{System.out.println("Linea " + (((Token)val_peek(1).obj).getNumberLine()) + ": Error: falta de llave de cierre en declaracion de lambda");}
+{System.out.println("Linea " + (((Token)val_peek(1).obj).getNumberLine()) + ": Error: falta de llave de cierre en declaracion de lambda"); syntacticErrors[0]++;}
 break;
 case 100:
 //#line 185 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda");}
+{System.out.println("Linea " + ((Token)val_peek(0).obj).getNumberLine() + ": Error: falta de ambas llaves de declaracion de lambda"); syntacticErrors[0]++;}
 break;
 case 101:
 //#line 188 "grammar4.y"
@@ -2023,7 +2042,7 @@ case 106:
 break;
 case 107:
 //#line 196 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de llamado a funcion lambda"); syntacticErrors[0]++;}
 break;
 case 108:
 //#line 199 "grammar4.y"
@@ -2035,15 +2054,15 @@ case 109:
 break;
 case 110:
 //#line 201 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT"); syntacticErrors[0]++;}
 break;
 case 111:
 //#line 202 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de ';' en sentencia de PRINT"); syntacticErrors[0]++;}
 break;
 case 112:
 //#line 203 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de argumento en sentencia de PRINT"); syntacticErrors[0]++;}
 break;
 case 113:
 //#line 206 "grammar4.y"
@@ -2055,43 +2074,43 @@ case 115:
 break;
 case 116:
 //#line 213 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambos parentesis en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambos parentesis en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 117:
 //#line 214 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de parentesis de inicio en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de parentesis de inicio en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 118:
 //#line 215 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de parentesis de cierre en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de parentesis de cierre en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 119:
 //#line 216 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de identificador de variable en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de identificador de variable en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 120:
 //#line 217 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de FROM en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de FROM en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 121:
 //#line 218 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de TO en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de TO en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 122:
 //#line 219 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de primera constante en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de primera constante en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 123:
 //#line 220 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de segunda constante en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de segunda constante en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 124:
 //#line 221 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambas constantes en condicion de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": falta de ambas constantes en condicion de FOR"); syntacticErrors[0]++;}
 break;
 case 125:
 //#line 222 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: en la condición de FOR"); syntacticErrors[0]++;}
 break;
 case 126:
 //#line 225 "grammar4.y"
@@ -2099,11 +2118,11 @@ case 126:
 break;
 case 127:
 //#line 226 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo de FOR");}
+{System.out.println("Linea " + ((Token)val_peek(1).obj).getNumberLine() + ": Error: falta de cuerpo de FOR"); syntacticErrors[0]++;}
 break;
 case 128:
 //#line 227 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: cuerpo de FOR"); syntacticErrors[0]++;}
 break;
 case 129:
 //#line 230 "grammar4.y"
@@ -2159,7 +2178,7 @@ case 141:
 break;
 case 142:
 //#line 257 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion"); syntacticErrors[0]++;}
 break;
 case 143:
 //#line 258 "grammar4.y"
@@ -2171,11 +2190,11 @@ case 144:
 break;
 case 145:
 //#line 262 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de operador en expresion"); syntacticErrors[0]++;}
 break;
 case 146:
 //#line 263 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion");}
+{System.out.println("Linea " + lexer.getLineNumber() + ": Error: falta de segundo operando en expresion"); syntacticErrors[0]++;}
 break;
 case 147:
 //#line 264 "grammar4.y"
@@ -2201,7 +2220,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2128 "Parser.java"
+//#line 2147 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

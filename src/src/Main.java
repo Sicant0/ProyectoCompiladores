@@ -32,6 +32,8 @@ public class Main {
             }
             if (amountErrors[0] == 0) {
                 //genero el código assembler
+                CodeGenerator codeGenerator = new CodeGenerator(symbolTable, polacaInversa);
+                codeGenerator.generacionCodigo();
             }
         }
     }

@@ -1,0 +1,4 @@
+TEST {
+    int VAR1;
+    VAR1 := 22I + 240I - 24I;
+}
