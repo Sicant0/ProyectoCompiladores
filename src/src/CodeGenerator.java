@@ -13,7 +13,7 @@ public class CodeGenerator {
     public StringBuilder dataSegment;
     public StringBuilder mainSegment;
     public StringBuilder functionSegment;
-    public String currentComparisonOperator;
+    public StringBuilder headerSegment;
     public RegisterManager registerManager;
     public int counterAuxVariables;
     public int counterConstInt;
@@ -25,8 +25,15 @@ public class CodeGenerator {
     public CodeGenerator(SymbolTable tablaSimbolos, List<String> polacaInversa) {
         this.st = tablaSimbolos;
         this.polacaInversa = polacaInversa;
-        this.codeSegment = new StringBuilder();
-        this.dataSegment = new StringBuilder();
+        this.codeSegment = new StringBuilder(".CODE\nstart:\n");
+        this.dataSegment = new StringBuilder(".DATA\n");
+        this.headerSegment = new StringBuilder();
+        headerSegment.append(".386\n")
+                .append(".MODEL flat, stdcall\n")
+                .append("option casemap:none\n\n")
+                .append("include \\masm32\\include\\masm32rt.inc\n")
+                .append("includelib \\masm32\\lib\\kernel32.lib\n")
+                .append("includelib \\masm32\\lib\\masm32.lib\n");
         this.functionSegment = new StringBuilder();
         this.mainSegment = new StringBuilder();
         this.registerNames = new ArrayList<>(Arrays.asList("EAX", "ECX", "EDX", "EBX"));
@@ -54,13 +61,15 @@ public class CodeGenerator {
     public void generacionCodigo(){
         //generarLabelErrorOverflow();
         //generarLabelDivisionCero();
-        codeSegment.append(".CODE").append("\n");
-        codeSegment.append("start:").append("\n");
+        //agrego antes las rutinas de error que tratamos en el segmento de funciones
+        generateErrorRoutines();
         for(String parte :  polacaInversa){
             determineOperation(parte);
         }
         dumpTablaSimboloContent();
         //esto es SOLO DE TESTING
+        System.out.println(""); //solo para separarlo de la polaca
+        System.out.println(headerSegment.toString());
         System.out.println(dataSegment.toString());
         mainSegment.append("invoke ExitProcess, 0\n");
         codeSegment.append(mainSegment).append("\n");
@@ -70,7 +79,6 @@ public class CodeGenerator {
     }
 
     public void dumpTablaSimboloContent() {
-        dataSegment.append(".DATA").append("\n");
         Symbol simbolo;
         for (String key : st.getTable().keySet()) {
             simbolo = st.getSymbol(key);
@@ -448,6 +456,36 @@ public class CodeGenerator {
 
         //HAGO LA OPERACION DE ASIGNACION SOBRE EL LOWEROPERAND
         currentSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
+    }
+
+    private void generateErrorRoutines(){
+        generateErrorDivZero();
+        generateErrorMulOverflow();
+        generateFloatLostInfoError();
+    }
+
+    private void generateErrorDivZero(){
+        functionSegment.append("error_div_cero:\n");
+        functionSegment.append("INVOKE STDOUT, ADDR msg_div_zero:\n");
+        functionSegment.append("INVOKE EXITPROCESS, 1:\n\n");
+        //agregar en el data segment el mensaje
+        dataSegment.append("msg_div_zero DB \"Error: division por cero\", 0\n");
+    }
+
+    private void generateErrorMulOverflow(){
+        functionSegment.append("error_overflow:\n");
+        functionSegment.append("INVOKE STDOUT, ADDR msg_overflow:\n");
+        functionSegment.append("INVOKE EXITPROCESS, 1:\n\n");
+        //agregar en el data_segment el mensaje
+        dataSegment.append("msg_overflow DB \"Error: overflow en operacion de multiplicacion\", 0\n");
+    }
+
+    private void generateFloatLostInfoError(){
+        functionSegment.append("error_perdida_info:\n");
+        functionSegment.append("INVOKE STDOUT, ADDR msg_lost_info:\n");
+        functionSegment.append("INVOKE EXITPROCESS, 1:\n\n");
+        //agregar en el data_segment el mensaje
+        dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");
     }
 
     //FALTA CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS
