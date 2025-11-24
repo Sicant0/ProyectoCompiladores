@@ -7,7 +7,7 @@ public class CodeGenerator {
     public SymbolTable st;
     public List<String> polacaInversa;
     public HashMap<String, String> tablaRenombres;
-    public Stack<String> operandos = new Stack<>();
+    public Stack<String> operandos;
     public List<String> registerNames;
     public StringBuilder codeSegment;
     public StringBuilder dataSegment;
@@ -35,6 +35,7 @@ public class CodeGenerator {
         this.tablaRenombres = new HashMap<>();
         this.stackFunc = new Stack<>();
         this.funcRecord = new HashMap<>();
+        this.operandos = new Stack<>();
     }
 
     /*// codigo_label   codigo_polaca
@@ -81,7 +82,7 @@ public class CodeGenerator {
                 dataSegment.append(key).append(" DD ").append(simbolo.getNumericValue()).append("\n");
             } else if (key.startsWith("@") || key.startsWith("_")){
                 //es variable auxiliar o variable de usuario
-                if (simbolo.getType() == null){
+                if (simbolo.getType() == null || simbolo.getType().equals("int")){
                     dataSegment.append(key).append(" DW ?").append("\n");
                 }
             }
@@ -140,7 +141,9 @@ public class CodeGenerator {
             }
             //habiendo renombrado la parte o no, y habiendo convertido a float, o no, ya se agrega directamente a la pila de operandos.
             operandos.push(parte);
-        } else {
+        } else if (listaComparadores.contains(parte)) {
+            operandos.add(parte);}
+        else {
             //si no cumple con ninguna de esas posibilidades, es un operador, y por tanto debo hacer operaciones
             //si no entiendo mal, todas las operaciones existentes cuentan con dos operandos, por tanto puedo unificar el desapilado de ambos operandos
             String upperOperand = operandos.pop();
@@ -153,8 +156,6 @@ public class CodeGenerator {
                 mulOperation(upperOperand, lowerOperand, currentSegment);
             } else if (parte.equals("/")){
                 divOperation(upperOperand, lowerOperand, currentSegment);
-            } else if (listaComparadores.contains(parte)) {
-                operandos.add(parte);
             } else {
                 //es una operacion de asignacion
                 assignmentOperation(upperOperand, lowerOperand, currentSegment);

@@ -960,6 +960,9 @@ final static String yyrule[] = {
         polacaInversa.add(variableAIncrementar);
         polacaInversa.add(variableAIncrementar);
         polacaInversa.add("1I");
+        if (!st.existSymbol("1I")){
+            st.putSymbol("1I", new Symbol("1I", null, (float)1));
+        }
         boolean increment = incrementFlag.pop();
         if(increment){
             polacaInversa.add("+");
@@ -1138,9 +1141,8 @@ final static String yyrule[] = {
                 }
                 StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
                 //polacaInversa.add(retName.toString());
-                List<String> filaActual = pilaExpresiones.peek();
-                filaActual.add(retName.toString());
-                System.out.println("Esto es lo que esta al principio de la fila: " + filaActual.get(0));
+                queueExpression.add(retName.toString());
+                System.out.println("Esto es lo que esta al principio de la fila: " + queueExpression.get(0));
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -1547,7 +1549,7 @@ final static String yyrule[] = {
         pilaExpresiones.push(queueExpression);
         queueExpression = new ArrayList<>();
     }
-//#line 1479 "Parser.java"
+//#line 1481 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2209,7 +2211,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2136 "Parser.java"
+//#line 2138 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

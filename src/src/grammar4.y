@@ -581,6 +581,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         polacaInversa.add(variableAIncrementar);
         polacaInversa.add(variableAIncrementar);
         polacaInversa.add("1I");
+        if (!st.existSymbol("1I")){
+            st.putSymbol("1I", new Symbol("1I", null, (float)1));
+        }
         boolean increment = incrementFlag.pop();
         if(increment){
             polacaInversa.add("+");

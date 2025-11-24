@@ -1,11 +1,15 @@
 TEST {
-    int VAR1;
+    int VAR1, VAR3;
     VAR1 := 22I + 240I - 24I;
 
-    if (VAR1 + 24I < 22I){
-        if (VAR1 > 20I){
-            VAR1 := 250I;
-        } endif;
-        VAR1 := 20I;
-    } endif;
+    @if (VAR1 + 24I < 22I){
+       @ if (VAR1 > 20I){
+        @    VAR1 := 250I;
+      @  } endif;
+     @   @VAR1 := 20I;
+    @} endif;
+
+    for(VAR2 from 0I to 50I){
+        VAR3 := VAR3 + VAR2;
+    }
 }
