@@ -1,0 +1,23 @@
+TEST {
+    int F1(int A, cvr int B){
+        A := B * 24.5F-20;
+        B := -22.F-22 + A;
+        return(B + B - A * A); @EXPRESION en retorno
+    }
+
+    int F2(int A, cvr int B){
+        A := B * 24.5F-20;
+        B := -22.F-22 + A;
+        return(B + B - A * A); @EXPRESION en retorno
+    }
+
+    int VAR1, VAR2;
+
+    VAR2 := F1(22I - 240.5F * 30I -> A, VAR1 -> B) + F2(22I - 240.5F * 30I -> A, VAR1 -> B) - F2(22I - 240.5F * 30I -> A, VAR1 -> B);
+
+    VAR1 := 22I * 25I + 568I / 24.5; @EXPRESION EN ASIGNACION
+
+    if (45I - 32I < 50I) { @EXPRESION en cond
+        print (45I - 32I / 50I); @EXPRESION en print
+    } endif;
+}

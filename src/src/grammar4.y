@@ -287,7 +287,6 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     public Stack<Integer> pilaBI = new Stack<>();
     public Stack<String> currentForVar = new Stack<>();
     public Stack<Boolean> incrementFlag = new Stack<>();
-    public Stack<List<String>> pilaExpresiones = new Stack<>();
     public List<Integer> filaExprParamReal = new ArrayList<>();
     public List<String> queueExpression = new ArrayList<>();
     public int currentLambdaCounter;
@@ -607,9 +606,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
     void firstPartOfIf(){
         //agrego el operador de comparacion del if (la operacion lo precede, asi que la comparacion se daria correctamente)
         //AGREGADO NUEVO ESTO
-        List<String> filaActual = pilaExpresiones.pop();
-        while (!filaActual.isEmpty()){
-            polacaInversa.add(filaActual.remove(0));
+        while (!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
         }
         //ACA TERMINA LO NUEVO AGREGADO
         polacaInversa.add(operadorComparacion);
@@ -762,8 +760,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 }
                 StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
                 //polacaInversa.add(retName.toString());
+
                 queueExpression.add(retName.toString());
-                System.out.println("Esto es lo que esta al principio de la fila: " + queueExpression.get(0));
+
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -783,9 +782,8 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         Symbol retSymbol = new Symbol(retName.toString());
         st.putSymbol(retName.toString(), retSymbol);
         polacaInversa.add(retName.toString());
-        List<String> filaActual = pilaExpresiones.pop();
-        while(!filaActual.isEmpty()){
-            polacaInversa.add(filaActual.remove(0));
+        while(!queueExpression.isEmpty()){
+            polacaInversa.add(queueExpression.remove(0));
         }
         polacaInversa.add(":=");
     }
@@ -830,17 +828,17 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         }
         if (parameterReal == null || !parameterReal.getLexeme().startsWith("@")){
             //cualquiera menos lambda
-            List<String> filaActual = pilaExpresiones.pop();
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             String expr;
-            while(!filaActual.isEmpty()){
-                expr = filaActual.remove(0);
+            while(!queueExpression.isEmpty()){
+                expr = queueExpression.remove(0);
                 polacaInversa.add(expr);
             }
             polacaInversa.add(":=");
         } else {
-            //lambda
+            Symbol formalParameterLambda = st.getSymbol(parametroFormal);
+            formalParameterLambda.addParameterRealLambda(parametroReal);
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
@@ -1079,11 +1077,10 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
 
     //agregar asignacion (:=), previo a esto debe chequearse que el ID este al alcance para hacer (ASSIGN_STMT)
     void addAssignmentOperation(Token variable){
-        List<String> filaActual = pilaExpresiones.pop();
         if (variable != null){
             polacaInversa.add(variable.getLexeme());
-            while(!filaActual.isEmpty()){
-                polacaInversa.add(filaActual.remove(0));
+            while(!queueExpression.isEmpty()){
+                polacaInversa.add(queueExpression.remove(0));
             }
             //polacaInversa.add(variable.getLexeme());
             //System.out.println("add lado izquierdo " + variable.getLexeme());
@@ -1091,6 +1088,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
             syntacticErrors[0]++;
             polacaInversa.add("null");
+            queueExpression.clear();
         }
         polacaInversa.add(":=");
     }
@@ -1158,15 +1156,9 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         if (mString != null){
             polacaInversa.add(mString);
         } else {
-            List<String> filaActual = pilaExpresiones.pop();
-            while(!filaActual.isEmpty()){
-                polacaInversa.add(filaActual.remove(0));
+            while(!queueExpression.isEmpty()){
+                polacaInversa.add(queueExpression.remove(0));
             }
         }
         polacaInversa.add("print");
-    }
-
-    void addFilaExpresion(){
-        pilaExpresiones.push(queueExpression);
-        queueExpression = new ArrayList<>();
     }

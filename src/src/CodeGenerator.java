@@ -18,6 +18,7 @@ public class CodeGenerator {
     public int counterAuxVariables;
     public int counterConstInt;
     public int counterConstFloat;
+    public int counterString;
     public HashMap<String, StringBuilder> funcRecord;
     public Stack<String> stackFunc;
     public List<String> listaComparadores = new ArrayList<>(Arrays.asList("<", ">", "<=", ">=", "=!", "=="));
@@ -28,10 +29,7 @@ public class CodeGenerator {
         this.codeSegment = new StringBuilder(".CODE\nstart:\n");
         this.dataSegment = new StringBuilder(".DATA\n");
         this.headerSegment = new StringBuilder();
-        headerSegment.append(".386\n")
-                .append(".MODEL flat, stdcall\n")
-                .append("option casemap:none\n\n")
-                .append("include \\masm32\\include\\masm32rt.inc\n")
+        headerSegment.append("include \\masm32\\include\\masm32rt.inc\n")
                 .append("includelib \\masm32\\lib\\kernel32.lib\n")
                 .append("includelib \\masm32\\lib\\masm32.lib\n");
         this.functionSegment = new StringBuilder();
@@ -44,18 +42,6 @@ public class CodeGenerator {
         this.funcRecord = new HashMap<>();
         this.operandos = new Stack<>();
     }
-
-    /*// codigo_label   codigo_polaca
-    public void generarLabelErrorOverflow(){
-        codeSegment.append("error_overflow:").append(":\n");
-        //codigo que imprime por pantalla error de overflow, y termina ejecucion
-        codeSegment.append("invoke ExitProcess, 0"),append("\n");
-    }
-
-    public void generarLabelDivisionCero(){
-        codeSegment.append("error_div_cero:").append(":\n");
-        //codigo que imprime por pantalla error de division por cero, y termina ejecucion
-    }*/
 
     //esta funcion se encarga de generar el codigo final en el archivo .ASM
     public void generacionCodigo(){
@@ -85,9 +71,14 @@ public class CodeGenerator {
             if (key.startsWith("int_const")){
                 //debo declararlo como 16bits y obtener el valor entero y asignarlo
                 dataSegment.append(key).append(" DW ").append(simbolo.getNumericValue().intValue()).append("\n");
-            } else if (key.startsWith("fl_const")){
+            } else if (key.startsWith("fl_const")) {
                 //debo declararlo como 32bits y obtener el valor flotante y asignarlo
                 dataSegment.append(key).append(" DD ").append(simbolo.getNumericValue()).append("\n");
+            }else if (key.startsWith("string_seq")){
+                //es una cadena de caracteres
+                Symbol symbol = st.getSymbol(key);
+                String stringValue = "\"" + symbol.getStringValue() + "\"";
+                dataSegment.append(key).append(" DB ").append(stringValue).append(", 0\n");
             } else if (key.startsWith("@") || key.startsWith("_")){
                 //es variable auxiliar o variable de usuario
                 if (simbolo.getType() == null || simbolo.getType().equals("int")){
@@ -131,6 +122,7 @@ public class CodeGenerator {
             generateFalseIfJump(currentSegment);
         } else if (parte.startsWith("print")){
             //es una instruccion de print, aun no se como se implementa.
+            printFunc();
         } else if (parte.matches("\\d+")) {
             //es un numero solo, debo apilarlo en los operandos, sirve para ser consumido por bf o bi.
             operandos.push(parte);
@@ -141,7 +133,10 @@ public class CodeGenerator {
                 if(parte.contains(":") || (parte.contains("!"))){
                     //es variable
                     parte = getRenamedVariable(parte);
-                } else {
+                } else if (parte.contains("&")) {
+                    //es una cadena de caracteres
+                    parte = getRenamedStringChar(parte);
+                }else {
                     parte = getRenamedConstant(parte);
                 }
             } else {
@@ -304,6 +299,20 @@ public class CodeGenerator {
         return renamedConstant;
     }
 
+    private String getRenamedStringChar(String originalStringName){
+        String newNameString = "string_seq" + counterString;
+        counterString++;
+        //hago copia y cambio lexema sobre copia
+        Symbol copyOfOriginalSymbol = st.getSymbol(originalStringName).getCopy();
+        copyOfOriginalSymbol.setLexeme(newNameString);
+        //elimino original
+        st.deleteSymbol(originalStringName);
+        //inserto el nuevo
+        st.putSymbol(newNameString, copyOfOriginalSymbol);
+        tablaRenombres.put(originalStringName, newNameString); //lo agrego por si acaso llega una nueva cadena exactamente igual, no sucederia muy a menudo
+        return newNameString;
+    }
+
     private String getNewAuxVar(){
         String auxVar = "@AUX" + counterAuxVariables;
         st.putSymbol(auxVar, new Symbol(auxVar)); //la agrega a la tabla de simbolos, como corresponde
@@ -326,14 +335,35 @@ public class CodeGenerator {
     private String getConvertedFloat(String varFloat){
         StringBuilder currentSegment = obtainCurrentSegment();
         String newAuxVar = getNewAuxVar();
+        String auxInt = getNewAuxVar();
+        String auxState = getNewAuxVar();
         currentSegment.append("FLD ").append(varFloat).append("\n"); //agrego al tope de la pila la const_float
         currentSegment.append("FLD ST(0)").append("\n"); //agrega el float nuevamente a la pila [ST(0), ST(1)]
+        //ACA EMPIEZA LA VERSION NUEVA
+        currentSegment.append("FISTP ").append(auxInt).append("\n"); //trunca a entero de 16bit y guarda en auxInt
+        currentSegment.append("FILD ").append(auxInt).append("\n"); //reconvierte el entero de 16bit (que venia de float) y lo pone en la pila
+        //ahora hace la comparacion correcta (aca debo agregar flags de explicacion)
+        currentSegment.append("FCOM ST(1)").append("\n"); //hace la comparacion entre el float original (ST[0]) y el float convertido desde el int casteado (ST(1))
+        currentSegment.append("FSTSW ").append(auxState).append("\n"); //copia toda la palabra de estado del FPU a una variable auxiliar
+        currentSegment.append("MOV AX, ").append(auxState).append("\n"); //mueve a AX el contenido de la palabra de estado
+        currentSegment.append("SAHF").append("\n"); //copia los flags de AH (parte superior de AX) para poder hacer la comparacion
+        currentSegment.append("JNE error_perdida_info").append("\n");
+        //si no hubo error, guarda en newAuxVar
+        currentSegment.append("MOV AX, ").append(auxInt).append("\n"); //ahora que se chequeo que auxInt es valido (no se perdio info en la conversion), se asigna
+        currentSegment.append("MOV ").append(newAuxVar).append(", AX").append("\n");
+        //limpio pila
+        currentSegment.append("FSTP ST(0)").append("\n");
+        //retorno la variable
+        return newAuxVar;
+        /*
         currentSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
-        currentSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
+        //currentSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
+        currentSegment.append("FCOMI ST(1)").append("\n");                // compara ST0 con ST1
+        currentSegment.append("FSTP ST(0)").append("\n");
         currentSegment.append("JNE error_perdida_info").append("\n");
         currentSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
         currentSegment.append("FSTP ST(0)").append("\n");
-        return newAuxVar;
+        return newAuxVar;*/
     }
 
     String getAuxVarConvertedIfFloatOperand(String operand){
@@ -458,6 +488,32 @@ public class CodeGenerator {
         currentSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
     }
 
+    private void printFunc(StringBuilder currentSegment){
+        //consume un solo operando, esta justo arriba
+        String contenidoImpresion = operandos.pop();
+        if (contenidoImpresion.startsWith("string_seq")){
+            //es una cadena de caracteres
+            currentSegment.append("INVOKE printf, ADDR ").append(contenidoImpresion).append("\n");
+        } else if (contenidoImpresion.startsWith("fl_const")){
+            //es una constante flotante, debo promocionarlo a 64bit y pasarle el nombre de la variable auxiliar que hace eso
+            if (!st.existSymbol("@AUX_PRINT_FLOAT")){
+                Symbol nuevoSymbol = new Symbol("@AUX_PRINT_FLOAT");
+                st.putSymbol("@AUX_PRINT_FLOAT", nuevoSymbol);
+            }
+
+        } else {
+            //es una constante entera o una variable de usuario
+            if (!st.existSymbol("@AUX_PRINT_INT")){
+                Symbol nuevoSymbol = new Symbol("@AUX_PRINT_INT");
+                st.putSymbol("@AUX_PRINT_INT", nuevoSymbol);
+            }
+            currentSegment.append("MOV AX, ").append(contenidoImpresion).append("\n"); //MUEVE A AX EL CONTENIDO DE LA VAR O CONST
+            currentSegment.append("CWD"); //LO LLEVA A 32 BITS Y ESTA EN EAX
+            currentSegment.append("MOV @AUX_PRINT_INT, EAX"); //MUEVO ESE RESULTADO A @AUX_PRINT_INT
+            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), @AUX_PRINT_INT").append("\n"); //IMPRIMO RESULTADO CORRECTO
+        }
+    }
+
     private void generateErrorRoutines(){
         generateErrorDivZero();
         generateErrorMulOverflow();
@@ -466,24 +522,24 @@ public class CodeGenerator {
 
     private void generateErrorDivZero(){
         functionSegment.append("error_div_cero:\n");
-        functionSegment.append("INVOKE STDOUT, ADDR msg_div_zero:\n");
-        functionSegment.append("INVOKE EXITPROCESS, 1:\n\n");
+        functionSegment.append("INVOKE StdOut, ADDR msg_div_zero\n");
+        functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data segment el mensaje
         dataSegment.append("msg_div_zero DB \"Error: division por cero\", 0\n");
     }
 
     private void generateErrorMulOverflow(){
         functionSegment.append("error_overflow:\n");
-        functionSegment.append("INVOKE STDOUT, ADDR msg_overflow:\n");
-        functionSegment.append("INVOKE EXITPROCESS, 1:\n\n");
+        functionSegment.append("INVOKE StdOut, ADDR msg_overflow\n");
+        functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_overflow DB \"Error: overflow en operacion de multiplicacion\", 0\n");
     }
 
     private void generateFloatLostInfoError(){
         functionSegment.append("error_perdida_info:\n");
-        functionSegment.append("INVOKE STDOUT, ADDR msg_lost_info:\n");
-        functionSegment.append("INVOKE EXITPROCESS, 1:\n\n");
+        functionSegment.append("INVOKE StdOut, ADDR msg_lost_info\n");
+        functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");
     }

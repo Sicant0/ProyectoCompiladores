@@ -669,6 +669,7 @@ final static String yyrule[] = {
     public Stack<List<String>> pilaExpresiones = new Stack<>();
     public List<Integer> filaExprParamReal = new ArrayList<>();
     public List<String> queueExpression = new ArrayList<>();
+    public List<String> filaRetornos = new ArrayList<>();
     public int currentLambdaCounter;
     public String currentLambdaName;
     String returnValue;
@@ -1141,8 +1142,9 @@ final static String yyrule[] = {
                 }
                 StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
                 //polacaInversa.add(retName.toString());
-                queueExpression.add(retName.toString());
-                System.out.println("Esto es lo que esta al principio de la fila: " + queueExpression.get(0));
+
+                filaRetornos.add(retName.toString());
+
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -1464,6 +1466,9 @@ final static String yyrule[] = {
             while(!filaActual.isEmpty()){
                 polacaInversa.add(filaActual.remove(0));
             }
+            while(!filaRetornos.isEmpty()){
+                polacaInversa.add(filaRetornos.remove(0));
+            }
             //polacaInversa.add(variable.getLexeme());
             //System.out.println("add lado izquierdo " + variable.getLexeme());
         } else {
@@ -1546,10 +1551,14 @@ final static String yyrule[] = {
     }
 
     void addFilaExpresion(){
+        System.out.println("Contenido de queueExpression: ");
+        for (int i = 0; i < queueExpression.size(); i++) {
+            System.out.print(queueExpression.get(i) + " ");
+        }
         pilaExpresiones.push(queueExpression);
         queueExpression = new ArrayList<>();
     }
-//#line 1481 "Parser.java"
+//#line 1490 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2211,7 +2220,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2138 "Parser.java"
+//#line 2147 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

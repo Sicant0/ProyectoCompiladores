@@ -2,6 +2,7 @@ package lexer.symboltable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
 public class Symbol {
     private String lexeme;
@@ -15,6 +16,7 @@ public class Symbol {
     private String tipoPasaje;
     private List<String> parametrosFunc;
     private List<String> referenciaLambda;
+    private List<String> parametrosRealesLambda;
 
 
     // Constructores
@@ -63,7 +65,7 @@ public class Symbol {
         this.parametrosFunc = new ArrayList<>();
     }
 
-    private Symbol (String lexeme, Float numericValue, String stringValue, int numberOfInstances, String type, String use, String tipoDevuelto, String tipoPasaje, List<String>parametrosFunc, List<String>referenciaLambda) {
+    private Symbol (String lexeme, Float numericValue, String stringValue, int numberOfInstances, String type, String use, String tipoDevuelto, String tipoPasaje, List<String>parametrosFunc, List<String>referenciaLambda, List<String>parametrosRealesLambda) {
         this.lexeme = lexeme;
         this.numericValue = numericValue;
         this.stringValue = stringValue;
@@ -72,8 +74,9 @@ public class Symbol {
         this.use = use;
         this.tipoDevuelto = tipoDevuelto;
         this.tipoPasaje = tipoPasaje;
-        this.parametrosFunc = new ArrayList<>(parametrosFunc);
-        this.referenciaLambda = new ArrayList<>(referenciaLambda);
+        this.parametrosFunc = parametrosFunc;
+        this.referenciaLambda = referenciaLambda;
+        this.parametrosRealesLambda = parametrosRealesLambda;
     }
 
     // Getters
@@ -127,13 +130,29 @@ public class Symbol {
         }
     }
 
+    public String getParameterRealLambda() {
+        if (parametrosRealesLambda != null) {
+            if (!parametrosRealesLambda.isEmpty()) {
+                return parametrosRealesLambda.remove(0);
+            } else {
+                return null;
+            }
+        } else {
+            return null;
+        }
+    }
+
     public Symbol getCopy() {
         List<String> copiaParametros =
                 (parametrosFunc == null) ? new ArrayList<>() : new ArrayList<>(parametrosFunc);
 
         List<String> copiaReferencias =
                 (referenciaLambda == null) ? new ArrayList<>() : new ArrayList<>(referenciaLambda);
-        return new Symbol(lexeme, numericValue, stringValue, numberOfInstances, type, use, tipoDevuelto, tipoPasaje, copiaParametros, copiaReferencias);
+
+        List<String> copiaParametrosRealesLambda =
+                (referenciaLambda == null) ? new ArrayList<>() : new ArrayList<>(parametrosRealesLambda);
+
+        return new Symbol(lexeme, numericValue, stringValue, numberOfInstances, type, use, tipoDevuelto, tipoPasaje, copiaParametros, copiaReferencias, copiaParametrosRealesLambda);
     }
 
     // Setters
@@ -157,4 +176,12 @@ public class Symbol {
     public void addParameter(String parameter) {
         this.parametrosFunc.add(parameter);
     }
+
+    public void addParameterRealLambda(String parameter) {
+        if (this.parametrosRealesLambda == null) {
+            this.parametrosRealesLambda = new ArrayList<>();
+        }
+        this.parametrosRealesLambda.add(parameter);
+    }
+
 }
