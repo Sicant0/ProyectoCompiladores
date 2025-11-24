@@ -165,7 +165,12 @@ public class Symbol {
     }
 
     public void setReferenciaLambda(String referenciaLambda) {
-        this.referenciaLambda.add(referenciaLambda);
+        if (referenciaLambda == null){
+            this.referenciaLambda = new ArrayList<>();
+            this.referenciaLambda.add(referenciaLambda);
+        } else {
+            this.referenciaLambda.add(referenciaLambda);
+        }
     }
 
     public void setLexeme(String lexeme) {

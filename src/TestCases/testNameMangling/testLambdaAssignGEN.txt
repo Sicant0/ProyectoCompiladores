@@ -1,0 +1,8 @@
+PROGRAM {
+    int F1(lambda A){
+        A(22I);
+    }
+
+    int VAR1;
+    VAR1 := F1( (int B) { print(B); } -> A);
+}

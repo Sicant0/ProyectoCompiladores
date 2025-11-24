@@ -13,9 +13,15 @@ TEST {
 
     int VAR1, VAR2;
 
-    VAR2 := F1(22I - 240.5F * 30I -> A, VAR1 -> B) + F2(22I - 240.5F * 30I -> A, VAR1 -> B) - F2(22I - 240.5F * 30I -> A, VAR1 -> B);
+    @VAR2 := F1(22I - 240.5 * 30I -> A, VAR1 -> B) + F2(22I - 240.5 * 30I -> A, VAR1 -> B) - F2(22I - 240.5 * 30I -> A, VAR1 -> B);
 
-    VAR1 := 22I * 25I + 568I / 24.5; @EXPRESION EN ASIGNACION
+    VAR2 := F1(F1(22I - 240.5 * 30I -> A, VAR1 -> B) -> A, VAR1 -> B); @ESTO ANDA
+    VAR2 := F1(VAR2 -> A, VAR1 -> B); @ESTO ANDA
+
+    VAR2 := F1(VAR2 -> A, VAR1 -> B) + F1(VAR2 -> A, VAR1 -> B) @ESTO NO ANDA (retornos involucrados en expresiones)
+    VAR2 := F1(22I + F1(22I - 240.5 * 30I -> A, VAR1 -> B) -> A, VAR1 -> B); @ESTO NO ANDA (retornos involucrados en expresiones)
+
+    @VAR1 := 22I * 25I + 568I / 24.5; @EXPRESION EN ASIGNACION
 
     if (45I - 32I < 50I) { @EXPRESION en cond
         print (45I - 32I / 50I); @EXPRESION en print

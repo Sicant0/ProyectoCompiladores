@@ -31,7 +31,8 @@ public class CodeGenerator {
         this.headerSegment = new StringBuilder();
         headerSegment.append("include \\masm32\\include\\masm32rt.inc\n")
                 .append("includelib \\masm32\\lib\\kernel32.lib\n")
-                .append("includelib \\masm32\\lib\\masm32.lib\n");
+                .append("includelib \\masm32\\lib\\masm32.lib\n")
+                .append("printf PROTO C : VARARG\n");
         this.functionSegment = new StringBuilder();
         this.mainSegment = new StringBuilder();
         this.registerNames = new ArrayList<>(Arrays.asList("EAX", "ECX", "EDX", "EBX"));
@@ -56,7 +57,9 @@ public class CodeGenerator {
         //esto es SOLO DE TESTING
         System.out.println(""); //solo para separarlo de la polaca
         System.out.println(headerSegment.toString());
+        dataSegment.append("buffer DB 4 DUP(?)");
         System.out.println(dataSegment.toString());
+        mainSegment.append("invoke StdIn, addr buffer, 1\n");
         mainSegment.append("invoke ExitProcess, 0\n");
         codeSegment.append(mainSegment).append("\n");
         codeSegment.append(functionSegment.toString());
@@ -79,7 +82,13 @@ public class CodeGenerator {
                 Symbol symbol = st.getSymbol(key);
                 String stringValue = "\"" + symbol.getStringValue() + "\"";
                 dataSegment.append(key).append(" DB ").append(stringValue).append(", 0\n");
-            } else if (key.startsWith("@") || key.startsWith("_")){
+            } else if (key.equals("Aux_Print_Int") || key.equals("Aux_Print_Float")){
+                if (key.equals("Aux_Print_Int")){
+                    dataSegment.append("Aux_Print_Int").append(" DD ?").append("\n");
+                } else {
+                    dataSegment.append("Aux_Print_Float").append(" DQ ?").append("\n");
+                }
+            } else if (key.startsWith("_") || key.startsWith("AuxVar")){
                 //es variable auxiliar o variable de usuario
                 if (simbolo.getType() == null || simbolo.getType().equals("int")){
                     dataSegment.append(key).append(" DW ?").append("\n");
@@ -104,11 +113,20 @@ public class CodeGenerator {
                 String nombreFunc = symbol.getLexeme();
                 nameFuncMASM = nombreFunc.replace(":", "_");
                 currentSegment.append("CALL ").append(nameFuncMASM.toLowerCase()).append("\n");
-            } else { //es un llamado a funcion lambdaa
+            } else { //es un llamado a funcion lambda
                 //DEBEMOS INSERTAR ASIGNACION DE PARAM_REAL SOBRE FORMAL DE LAMBDA, PARA ESO, EN CHECK_FUNC_CALL DE GRAMMAR, DEBEMOS AGREGAR EN UNA LISTA DEL SIMBOLO DE LA LAMBDA, EL PARAM_REAL SE BUSCA EN LA TABLA DE RENOMBRADO Y LISTO, SE AGREGAN INSTRUCCIONES, Y SE TERMINA EL PROBLEMA.
-                String nombreFunc = symbol.getReferenciaLambda();
-                nameFuncMASM = nombreFunc.replace("@", "").replace(":", "_");
-                currentSegment.append("CALL ").append(nameFuncMASM).append("\n");
+                String nombreFuncLambda = symbol.getReferenciaLambda(); //obtengo el nombre original de la func_lamda de este llamado
+                String renamedFuncLambda = nombreFuncLambda.replace("@", "_").replace(":", "_"); //renombro para encontrar la func en la tabla de simbolos
+                //debo hacer la asignacion del parametro real al paramformallambda
+                String nombreParamRealFuncion = symbol.getParameterRealLambda(); //obtengo el nombre del parametro real del llamado
+                String renamedRealParamName = renameRealParam(nombreParamRealFuncion); //obtengo el parametro real renombradao
+                //AHORA VOY A BUSCAR EL PARAMETRO FORMAL DE LA FUNCION, PARA PODER OBTENER EL PARAM FORMAL DE LA LAMBDA
+                String paramFormalLambda = (st.getSymbol(renamedFuncLambda)).getParametersFunc().get(0); //tiene un unico parametro formal, puede o no estar en la polaca, si esta en la tabla de simbolos
+                //DEBO RENOMBRAR EL FORMAL PARAM DE LAMBDA E INCLUIRLO EN LA TABLA DE SIMBOLOS CON SU NOMBRE CAMBIADO, PARA DESPUES PODER HACER EL DUMP EN LA SECCION DE DATA
+                String renamedFormalParamLambda = renameFormalParamLambda(paramFormalLambda); //renombro el param formal lambda, para incluirlo tambien en el data.segment
+                assignmentOperation(renamedRealParamName, renamedFormalParamLambda, currentSegment); //hago la operacion de asignacion, esto me incluye el tema de la conversion a entero si es necesario
+                //LLAMO A LA FUNCION LAMBDA
+                currentSegment.append("CALL ").append(renamedFuncLambda).append(":\n");
             }
         } else if (parte.startsWith("l")){
             //hay que agregar un label que divide el codigo
@@ -122,7 +140,7 @@ public class CodeGenerator {
             generateFalseIfJump(currentSegment);
         } else if (parte.startsWith("print")){
             //es una instruccion de print, aun no se como se implementa.
-            printFunc();
+            printFunc(currentSegment);
         } else if (parte.matches("\\d+")) {
             //es un numero solo, debo apilarlo en los operandos, sirve para ser consumido por bf o bi.
             operandos.push(parte);
@@ -314,7 +332,7 @@ public class CodeGenerator {
     }
 
     private String getNewAuxVar(){
-        String auxVar = "@AUX" + counterAuxVariables;
+        String auxVar = "AuxVar" + counterAuxVariables;
         st.putSymbol(auxVar, new Symbol(auxVar)); //la agrega a la tabla de simbolos, como corresponde
         counterAuxVariables++;
         return auxVar;
@@ -381,19 +399,25 @@ public class CodeGenerator {
 
         //CARGAR LOWER_OPERAND EN AX
         //chequeo si debo agregar variable convertida o no
+        String op1;
         if (auxVarFloatLower != null){
-            currentSegment.append("MOV AX").append(", ").append(auxVarFloatLower).append("\n");
+            op1 = auxVarFloatLower;
         } else {
-            currentSegment.append("MOV AX").append(", ").append(lowerOperand).append("\n");
+            op1 = lowerOperand;
         }
 
-        //REALIZAR OPERACION CON AX Y UPPER_OPERAND
-        //chequeo si debo usar la variable convertida o no
+        currentSegment.append("MOV AX").append(", ").append(op1).append("\n");
+        //CARGAR UPPER OPERAND EN DX
+        String op2;
         if (auxVarFloatUpper != null){
-            currentSegment.append(MASMOperator).append(" AX").append(", ").append(auxVarFloatUpper).append("\n");
+            op2 = auxVarFloatUpper;
         } else {
-            currentSegment.append(MASMOperator).append(" AX").append(", ").append(upperOperand).append("\n");
+            op2 = upperOperand;
         }
+        currentSegment.append("MOV DX, ").append(op2).append("\n");
+
+        //hago operacion
+        currentSegment.append(MASMOperator).append(" AX, DX").append("\n");
 
         //GUARDAR RESULTADO EN VARIABLE AUXILIAR, Y CARGAR VARAUX EN PILA DE OPERANDOS
         String newVarAux =  getNewAuxVar();
@@ -496,21 +520,26 @@ public class CodeGenerator {
             currentSegment.append("INVOKE printf, ADDR ").append(contenidoImpresion).append("\n");
         } else if (contenidoImpresion.startsWith("fl_const")){
             //es una constante flotante, debo promocionarlo a 64bit y pasarle el nombre de la variable auxiliar que hace eso
-            if (!st.existSymbol("@AUX_PRINT_FLOAT")){
-                Symbol nuevoSymbol = new Symbol("@AUX_PRINT_FLOAT");
-                st.putSymbol("@AUX_PRINT_FLOAT", nuevoSymbol);
+            if (!st.existSymbol("Aux_Print_Float")){
+                Symbol nuevoSymbol = new Symbol("Aux_Print_Float");
+                st.putSymbol("Aux_Print_Float", nuevoSymbol);
             }
-
+            //debo hacer la conversion de fl de 32bit a 64bit
+            currentSegment.append("FLD ").append(contenidoImpresion).append("\n"); //agrego al tope de la pila la const_float
+            currentSegment.append("FSTP Aux_Print_Float").append("\n");
+            //ahora imprimo
+            currentSegment.append("INVOKE printf, cfm$(\"%f\\n\"), ").append(contenidoImpresion).append("\n"); //IMPRIMO RESULTADO CORRECTO
         } else {
             //es una constante entera o una variable de usuario
-            if (!st.existSymbol("@AUX_PRINT_INT")){
-                Symbol nuevoSymbol = new Symbol("@AUX_PRINT_INT");
-                st.putSymbol("@AUX_PRINT_INT", nuevoSymbol);
+            /*if (!st.existSymbol("Aux_Print_Int")){
+                Symbol nuevoSymbol = new Symbol("Aux_Print_Int");
+                st.putSymbol("Aux_Print_Int", nuevoSymbol);
             }
             currentSegment.append("MOV AX, ").append(contenidoImpresion).append("\n"); //MUEVE A AX EL CONTENIDO DE LA VAR O CONST
-            currentSegment.append("CWD"); //LO LLEVA A 32 BITS Y ESTA EN EAX
-            currentSegment.append("MOV @AUX_PRINT_INT, EAX"); //MUEVO ESE RESULTADO A @AUX_PRINT_INT
-            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), @AUX_PRINT_INT").append("\n"); //IMPRIMO RESULTADO CORRECTO
+            currentSegment.append("CWD").append("\n"); //LO LLEVA A 32 BITS Y ESTA EN EAX
+            currentSegment.append("MOV Aux_Print_Int, EAX").append("\n"); //MUEVO ESE RESULTADO A @AUX_PRINT_INT
+            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), Aux_Print_Int").append("\n"); //IMPRIMO RESULTADO CORRECTO*/
+            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), ").append(contenidoImpresion).append("\n"); //IMPRIMO RESULTADO CORRECTO*/
         }
     }
 
@@ -542,6 +571,33 @@ public class CodeGenerator {
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");
+    }
+
+    private String renameFormalParamLambda(String originalFormalParamLambda){
+        //debo copiar el simbolo, renombrarlo y ponerlo nuevamente en la tabla de simbolos
+        Symbol copySymbol = st.getSymbol(originalFormalParamLambda).getCopy();
+        String renamedFormalLambdaParam = originalFormalParamLambda.replace("@", "_").replace(":", "_");
+        copySymbol.setLexeme(renamedFormalLambdaParam);
+        //elimino el viejo simbolo
+        st.deleteSymbol(originalFormalParamLambda);
+        //agrego el nuevo simbolo
+        st.putSymbol(renamedFormalLambdaParam, copySymbol);
+        return renamedFormalLambdaParam;
+    }
+
+    private String renameRealParam(String originalNameRealParam){
+        String renamedRealParam = tablaRenombres.get(originalNameRealParam);
+        if (renamedRealParam != null){ //SI POR ALGUNA RAZON ESTA EN LA TABLA DE RENOMBRES, EN EL CASO DE QUE SE REPITA UNA CONSTANTE FL O CONSTANTE ENTERA.
+            return renamedRealParam;
+        } else {
+            if (originalNameRealParam.contains(":")) {
+                //es una variable de usuario
+                return getRenamedVariable(originalNameRealParam);
+            } else {
+                //es una constante flotante o constante entera
+                return getRenamedConstant(originalNameRealParam);
+            }
+        }
     }
 
     //FALTA CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS

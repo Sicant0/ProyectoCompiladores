@@ -30,11 +30,11 @@ public class Main {
             for(int i=0; i<polacaInversa.size(); i++){
                 System.out.println("Indice: " + i + ". Elemento: " + polacaInversa.get(i));
             }
-            /*if (amountErrors[0] == 0) {
+            if (amountErrors[0] == 0) {
                 //genero el código assembler
                 CodeGenerator codeGenerator = new CodeGenerator(symbolTable, polacaInversa);
                 codeGenerator.generacionCodigo();
-            }*/
+            }
         }
     }
 }

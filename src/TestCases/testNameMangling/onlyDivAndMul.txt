@@ -1,4 +1,13 @@
 MUL1 {
+    int F1(int A){
+        print(A);
+        return(A);
+    }
+
     int VAR1;
-    VAR1 := 12I / 123.4F-2;
+    @VAR1 := 12I / 123.4F-2;
+    @print(22.5F-2);
+    @print(VAR1);
+    print(22I);
+    @VAR1 := F1(VAR1 -> A);
 }

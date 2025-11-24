@@ -10,7 +10,7 @@ TEST {
     int VAR1;
     int VAR2;
     @VAR1 := F1(F2(VAR2 -> B) -> A) + F1(22I -> A); @un llamado a una funcion, con un param real que es otro llamado a una funcion, y despues tenes otro llamado a funcion donde el param-real es una expresion
-    @VAR1 := F1(22I -> A) + F1(22I -> A);
+    VAR1 := F1(22I -> A) + F1(22I -> A);
     @VAR1 := F1(F2(VAR2 -> B) -> A) + F1(VAR1 -> A);
-    VAR1 := F1(F2(VAR2 -> B) -> A) + F1(22I -> A); @el segundo llamado tiene null
+    @VAR1 := F1(F2(VAR2 -> B) -> A) + F1(22I -> A); @el segundo llamado tiene null
 }
