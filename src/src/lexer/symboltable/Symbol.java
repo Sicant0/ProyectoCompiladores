@@ -116,8 +116,12 @@ public class Symbol {
     public String getType() {return type;}
 
     public String getReferenciaLambda() {
-        if (!referenciaLambda.isEmpty()) {
-            return referenciaLambda.remove(0);
+        if (referenciaLambda != null) {
+            if (!referenciaLambda.isEmpty()) {
+                return referenciaLambda.remove(0);
+            } else {
+                return null;
+            }
         } else {
             return null;
         }

@@ -666,6 +666,7 @@ final static String yyrule[] = {
     public Stack<Integer> pilaBI = new Stack<>();
     public Stack<String> currentForVar = new Stack<>();
     public Stack<Boolean> incrementFlag = new Stack<>();
+    public Stack<List<String>> pilaExpresiones = new Stack<>();
     public List<Integer> filaExprParamReal = new ArrayList<>();
     public List<String> queueExpression = new ArrayList<>();
     public int currentLambdaCounter;
@@ -982,8 +983,9 @@ final static String yyrule[] = {
     void firstPartOfIf(){
         //agrego el operador de comparacion del if (la operacion lo precede, asi que la comparacion se daria correctamente)
         //AGREGADO NUEVO ESTO
-        while (!queueExpression.isEmpty()){
-            polacaInversa.add(queueExpression.remove(0));
+        List<String> filaActual = pilaExpresiones.pop();
+        while (!filaActual.isEmpty()){
+            polacaInversa.add(filaActual.remove(0));
         }
         //ACA TERMINA LO NUEVO AGREGADO
         polacaInversa.add(operadorComparacion);
@@ -1136,8 +1138,9 @@ final static String yyrule[] = {
                 }
                 StringBuilder retName = new StringBuilder("!RET_VALUE" + "_" + functionSymbol.getLexeme());
                 //polacaInversa.add(retName.toString());
-                queueExpression.add(retName.toString());
-                System.out.println("Esto es lo que esta al principio de la fila: " + queueExpression.get(0));
+                List<String> filaActual = pilaExpresiones.peek();
+                filaActual.add(retName.toString());
+                System.out.println("Esto es lo que esta al principio de la fila: " + filaActual.get(0));
                 //polacaInversa.add("!RET_VALUE"); //se agrega solo el nombre, porque puede ser usado en una asignacion o como parte de una expresion.
             }
             //aca se deberia agregar el reseteo de la lista de parametros
@@ -1157,8 +1160,9 @@ final static String yyrule[] = {
         Symbol retSymbol = new Symbol(retName.toString());
         st.putSymbol(retName.toString(), retSymbol);
         polacaInversa.add(retName.toString());
-        while(!queueExpression.isEmpty()){
-            polacaInversa.add(queueExpression.remove(0));
+        List<String> filaActual = pilaExpresiones.pop();
+        while(!filaActual.isEmpty()){
+            polacaInversa.add(filaActual.remove(0));
         }
         polacaInversa.add(":=");
     }
@@ -1203,11 +1207,12 @@ final static String yyrule[] = {
         }
         if (parameterReal == null || !parameterReal.getLexeme().startsWith("@")){
             //cualquiera menos lambda
+            List<String> filaActual = pilaExpresiones.pop();
             polacaInversa.add("");
             filaExprParamReal.add(polacaInversa.size()-1); //guardas en la pila, la posicion donde deberia agregar el nombre del parametro formal a asignar
             String expr;
-            while(!queueExpression.isEmpty()){
-                expr = queueExpression.remove(0);
+            while(!filaActual.isEmpty()){
+                expr = filaActual.remove(0);
                 polacaInversa.add(expr);
             }
             polacaInversa.add(":=");
@@ -1451,10 +1456,11 @@ final static String yyrule[] = {
 
     //agregar asignacion (:=), previo a esto debe chequearse que el ID este al alcance para hacer (ASSIGN_STMT)
     void addAssignmentOperation(Token variable){
+        List<String> filaActual = pilaExpresiones.pop();
         if (variable != null){
             polacaInversa.add(variable.getLexeme());
-            while(!queueExpression.isEmpty()){
-                polacaInversa.add(queueExpression.remove(0));
+            while(!filaActual.isEmpty()){
+                polacaInversa.add(filaActual.remove(0));
             }
             //polacaInversa.add(variable.getLexeme());
             //System.out.println("add lado izquierdo " + variable.getLexeme());
@@ -1462,7 +1468,6 @@ final static String yyrule[] = {
             System.out.println("Linea " + lexer.getLineNumber() + ": Error: la variable a asignar en la operacion de asignacion no ha sido declarada.");
             syntacticErrors[0]++;
             polacaInversa.add("null");
-            queueExpression.clear(); //se limpia
         }
         polacaInversa.add(":=");
     }
@@ -1527,15 +1532,22 @@ final static String yyrule[] = {
     void funcAddPrintToPolaca(String mString){
         //cualquier cosa que haya antes, excepto que sea un M_STRING, esta en la polaca
         //polacaInversa.add("print");
-        while(!queueExpression.isEmpty()){
-            polacaInversa.add(queueExpression.remove(0));
-        }
         if (mString != null){
             polacaInversa.add(mString);
+        } else {
+            List<String> filaActual = pilaExpresiones.pop();
+            while(!filaActual.isEmpty()){
+                polacaInversa.add(filaActual.remove(0));
+            }
         }
         polacaInversa.add("print");
     }
-//#line 1467 "Parser.java"
+
+    void addFilaExpresion(){
+        pilaExpresiones.push(queueExpression);
+        queueExpression = new ArrayList<>();
+    }
+//#line 1479 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -1775,7 +1787,7 @@ case 30:
 break;
 case 36:
 //#line 84 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return"); saveReturnValueOfFunction(val_peek(2).obj);}
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia return"); addFilaExpresion(); saveReturnValueOfFunction(val_peek(2).obj);}
 break;
 case 37:
 //#line 85 "grammar4.y"
@@ -1783,11 +1795,11 @@ case 37:
 break;
 case 45:
 //#line 99 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(3).obj).getNumberLine()  + ": sentencia de asignacion"); addAssignmentOperation( getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false) );}
+{System.out.println("Linea " + ((Token)val_peek(3).obj).getNumberLine()  + ": sentencia de asignacion"); addFilaExpresion(); addAssignmentOperation( getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false) );}
 break;
 case 46:
 //#line 100 "grammar4.y"
-{System.out.println("Linea " + ((Token)val_peek(3).obj).getNumberLine()  + ": sentencia de asignacion"); addAssignmentOperation( getVariable( ((Token)val_peek(3).obj).getLexeme(), true, false) );}
+{System.out.println("Linea " + ((Token)val_peek(3).obj).getNumberLine()  + ": sentencia de asignacion"); addFilaExpresion(); addAssignmentOperation( getVariable( ((Token)val_peek(3).obj).getLexeme(), true, false) );}
 break;
 case 47:
 //#line 101 "grammar4.y"
@@ -1859,7 +1871,7 @@ case 64:
 break;
 case 65:
 //#line 131 "grammar4.y"
-{firstPartOfIf();}
+{addFilaExpresion(); firstPartOfIf();}
 break;
 case 66:
 //#line 132 "grammar4.y"
@@ -1951,7 +1963,7 @@ case 87:
 break;
 case 90:
 //#line 167 "grammar4.y"
-{if (val_peek(2).obj != null) { System.out.println( "Esto es lo que se llega al $$ en real_param: " + ((Token)val_peek(2).obj).getLexeme() );} addParameterList((Token)val_peek(2).obj, (Token)val_peek(0).obj);}
+{if (val_peek(2).obj != null) { System.out.println( "Esto es lo que se llega al $$ en real_param: " + ((Token)val_peek(2).obj).getLexeme() );} addFilaExpresion(); addParameterList((Token)val_peek(2).obj, (Token)val_peek(0).obj);}
 break;
 case 91:
 //#line 168 "grammar4.y"
@@ -2023,7 +2035,7 @@ case 107:
 break;
 case 108:
 //#line 199 "grammar4.y"
-{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); funcAddPrintToPolaca(null);}
+{System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de PRINT"); addFilaExpresion(); funcAddPrintToPolaca(null);}
 break;
 case 109:
 //#line 200 "grammar4.y"
@@ -2197,7 +2209,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2124 "Parser.java"
+//#line 2136 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

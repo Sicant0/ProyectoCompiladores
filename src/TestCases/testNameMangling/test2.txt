@@ -1,8 +1,10 @@
 TEST {
     int A, B;
-    if (A < B){
-        A := 20I;
-    } else {
-        B := 220I;
-    } endif;
+
+    int F1(int A){
+        return(A);
+    }
+
+    A := 12I + 24.5F-22;
+    B := F1(2I -> A);
 }

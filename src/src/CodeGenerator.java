@@ -27,10 +27,14 @@ public class CodeGenerator {
         this.polacaInversa = polacaInversa;
         this.codeSegment = new StringBuilder();
         this.dataSegment = new StringBuilder();
+        this.functionSegment = new StringBuilder();
+        this.mainSegment = new StringBuilder();
         this.registerNames = new ArrayList<>(Arrays.asList("EAX", "ECX", "EDX", "EBX"));
         this.registerManager = new RegisterManager();
         this.counterAuxVariables = this.counterConstFloat = this.counterConstInt = 0;
         this.tablaRenombres = new HashMap<>();
+        this.stackFunc = new Stack<>();
+        this.funcRecord = new HashMap<>();
     }
 
     /*// codigo_label   codigo_polaca
@@ -50,15 +54,19 @@ public class CodeGenerator {
         //generarLabelErrorOverflow();
         //generarLabelDivisionCero();
         codeSegment.append(".CODE").append("\n");
+        codeSegment.append("start:").append("\n");
         for(String parte :  polacaInversa){
             determineOperation(parte);
         }
         dumpTablaSimboloContent();
         //esto es SOLO DE TESTING
         System.out.println(dataSegment.toString());
-        System.out.println(codeSegment.toString());
+        mainSegment.append("invoke ExitProcess, 0\n");
+        codeSegment.append(mainSegment).append("\n");
+        codeSegment.append(functionSegment.toString());
+        codeSegment.append("END start\n");
+        System.out.println(codeSegment);
     }
-
 
     public void dumpTablaSimboloContent() {
         dataSegment.append(".DATA").append("\n");
@@ -73,7 +81,9 @@ public class CodeGenerator {
                 dataSegment.append(key).append(" DD ").append(simbolo.getNumericValue()).append("\n");
             } else if (key.startsWith("@") || key.startsWith("_")){
                 //es variable auxiliar o variable de usuario
-                dataSegment.append(key).append(" DW ?").append("\n");
+                if (simbolo.getType() == null){
+                    dataSegment.append(key).append(" DW ?").append("\n");
+                }
             }
         }
     }
@@ -81,26 +91,10 @@ public class CodeGenerator {
     private void determineOperation(String parte){
         StringBuilder currentSegment = obtainCurrentSegment();
         if (parte.startsWith("begin")) {
-            //hay que insertar un TAG en el codigo indicando INICIO de funcion
-            String nameFunc = parte.substring(parte.indexOf(" ") + 1);
-            String nameFuncMASM;
-            if (nameFunc.contains("@")){
-                nameFuncMASM = nameFunc.replace("@", "").replace(":", "_");
-            } else {
-                nameFuncMASM = nameFunc.replace(":", "_");
-            }
-            StringBuilder codigoFuncion = new StringBuilder();
-            codigoFuncion.append(nameFuncMASM).append(":\n");
-            //ahora debo crear un par en el funcRecord, para luego ver en donde incorporar instrucciones
-            funcRecord.put(nameFuncMASM, codigoFuncion);
-            stackFunc.push(nameFuncMASM);
+            generateBeginOfFunc(parte);
         } else if (parte.startsWith("end")) {
             //hay que insertar una instruccion de tipo RET de assembler en el codigo de la funcion actual
-            String nameFuncMASM = stackFunc.pop();
-            StringBuilder codigoFuncionActual = funcRecord.get(nameFuncMASM);
-            codigoFuncionActual.append("RET\n");
-            //ahora que agrego el RET, debo incluir esta parte en el funcSegment
-            functionSegment.append(codigoFuncionActual).append("\n");
+            generateEndOfFunc();
         } else if (parte.startsWith("call")) {
             //hay que generar codigo de llamado de funcion
             String nameFunc = parte.substring(parte.indexOf(" ") + 1);
@@ -109,7 +103,7 @@ public class CodeGenerator {
             if (symbol.getReferenciaLambda() == null){ //es un llamado normal
                 String nombreFunc = symbol.getLexeme();
                 nameFuncMASM = nombreFunc.replace(":", "_");
-                currentSegment.append("CALL ").append(nameFuncMASM).append("\n");
+                currentSegment.append("CALL ").append(nameFuncMASM.toLowerCase()).append("\n");
             } else { //es un llamado a funcion lambdaa
                 //DEBEMOS INSERTAR ASIGNACION DE PARAM_REAL SOBRE FORMAL DE LAMBDA, PARA ESO, EN CHECK_FUNC_CALL DE GRAMMAR, DEBEMOS AGREGAR EN UNA LISTA DEL SIMBOLO DE LA LAMBDA, EL PARAM_REAL SE BUSCA EN LA TABLA DE RENOMBRADO Y LISTO, SE AGREGAN INSTRUCCIONES, Y SE TERMINA EL PROBLEMA.
                 String nombreFunc = symbol.getReferenciaLambda();
@@ -166,6 +160,44 @@ public class CodeGenerator {
                 assignmentOperation(upperOperand, lowerOperand, currentSegment);
             }
         }
+    }
+
+    private void generateBeginOfFunc(String funcCallLabel){
+        //hay que insertar un TAG en el codigo indicando INICIO de funcion
+        String nameFunc = funcCallLabel.substring(funcCallLabel.indexOf(" ") + 1); //nombre pelado de funcion
+        String nameFuncMASM;
+        //Aqui debajo normalizo el nombre de funcion; si tengo F1:F2:MAIN, quedaria f1_f2_,main
+        if (nameFunc.contains("@")){
+            nameFuncMASM = nameFunc.replace("@", "").replace(":", "_");
+        } else {
+            nameFuncMASM = nameFunc.replace(":", "_");
+        }
+        String nameFuncMASMLowercase = nameFuncMASM.toLowerCase();
+        StringBuilder codigoFuncion = new StringBuilder();
+        //AQUI CREO EL CODIGO DE LA FUNCION, CON LA ETIQUETA Y EL PROLOGO CORRECTO
+        codigoFuncion.append(nameFuncMASMLowercase).append(":\n");
+        codigoFuncion.append("PUSH EBP\n");
+        codigoFuncion.append("MOV EBP, ESP\n");
+        codigoFuncion.append("SUB ESP, 4\n");
+        codigoFuncion.append("PUSH EDI\n");
+        codigoFuncion.append("PUSH ESI\n");
+        //ahora debo crear un par en el funcRecord, para luego ver en donde incorporar instrucciones
+        funcRecord.put(nameFuncMASMLowercase, codigoFuncion);
+        stackFunc.push(nameFuncMASMLowercase);
+    }
+
+    private void generateEndOfFunc(){
+        String nameFuncMASM = stackFunc.pop(); //saco del stack la funcion que termino
+        StringBuilder codigoFuncionActual = funcRecord.get(nameFuncMASM); //obtengo el codigo pertenciente a la funcion actual
+        //ACA DEBO INSERTAR EL EPILOGUE PARA QUE SI HAYA PRINT, NO GENERE PROBLEMAS
+        codigoFuncionActual.append("POP ESI\n");
+        codigoFuncionActual.append("POP EDI\n");
+        codigoFuncionActual.append("MOV ESP, EBP\n");
+        codigoFuncionActual.append("POP EBP\n");
+        //ahora inserto el RET
+        codigoFuncionActual.append("RET\n");
+        //ahora que agrego el RET, debo incluir esta parte en el funcSegment
+        functionSegment.append(codigoFuncionActual).append("\n");
     }
 
     private String getInstruccionSalto(String comparador) {
@@ -289,7 +321,7 @@ public class CodeGenerator {
         currentSegment.append("FLD ST(0)").append("\n"); //agrega el float nuevamente a la pila [ST(0), ST(1)]
         currentSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
         currentSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
-        currentSegment.append("JNE error_perdida_info");
+        currentSegment.append("JNE error_perdida_info").append("\n");
         currentSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
         currentSegment.append("FSTP ST(0)").append("\n");
         return newAuxVar;
@@ -415,25 +447,6 @@ public class CodeGenerator {
 
         //HAGO LA OPERACION DE ASIGNACION SOBRE EL LOWEROPERAND
         currentSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
-    }
-
-    private void addComparisonOperation(String upperOperand, String lowerOperand,  StringBuilder currentSegment){
-        //debo chequear si debo hacer conversiones
-        String varFloatConvertedUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
-        String varFloatConvertedLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
-        String upper, lower;
-        if (varFloatConvertedUpper != null){
-            upper = varFloatConvertedUpper;
-        } else {
-            upper = upperOperand;
-        }
-        if (varFloatConvertedLower != null){
-            lower = varFloatConvertedLower;
-        } else {
-            lower = lowerOperand;
-        }
-
-        //AHORA SIMPLEMENTE DEBO HACER LA COMPARACION
     }
 
     //FALTA CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS
