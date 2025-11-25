@@ -2,9 +2,12 @@ TEST%FUNC%DECL {
     int VAR1, VAR2;
     @funcion definida correctamente, cvr
     int F3(cvr int B) {
+        print(B);
+        B := 20I;
         return (B);
     }
     VAR1 := 0I;
     VAR2 := -120I;
     VAR1 := F3(VAR2 -> B);
+    print(VAR1);
 }

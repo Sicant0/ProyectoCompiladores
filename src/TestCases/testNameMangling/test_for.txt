@@ -1,10 +1,15 @@
 P2 {
     int VAR1, VAR2;
+    VAR1 := 0I;
+    VAR2 := 0I;
     for (VAR3 from 20I to 2I){
         VAR1 := VAR1 + 1I;
         VAR2 := VAR2 + 1I;
         for (VAR4 from 0I to 20I){
             VAR1 := VAR1 + VAR4;
         }
+        print(VAR1);
     }
+    print(VAR1);
+    print(VAR2);
 }

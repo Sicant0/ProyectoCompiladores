@@ -59,8 +59,8 @@ public class CodeGenerator {
         System.out.println(headerSegment.toString());
         dataSegment.append("buffer DB 4 DUP(?)");
         System.out.println(dataSegment.toString());
-        mainSegment.append("invoke StdIn, addr buffer, 1\n");
-        mainSegment.append("invoke ExitProcess, 0\n");
+        mainSegment.append("INVOKE StdIn, addr buffer, 1\n");
+        mainSegment.append("INVOKE ExitProcess, 0\n");
         codeSegment.append(mainSegment).append("\n");
         codeSegment.append(functionSegment.toString());
         codeSegment.append("END start\n");
@@ -148,13 +148,14 @@ public class CodeGenerator {
             //es una constante o variable o variable auxiliar, incluyendo !RET_VALUE, apilar en la pila de operandos
             String nombreParte = tablaRenombres.get(parte);
             if (nombreParte == null) { //si esta en tabla de renombre, ignoro el nombre original y solo agrego a los operandos el nombre nuevo.
-                if(parte.contains(":") || (parte.contains("!"))){
+                if(parte.contains(":") || (parte.startsWith("!"))){
                     //es variable
                     parte = getRenamedVariable(parte);
-                } else if (parte.contains("&")) {
+                } else if (parte.startsWith("&")) {
                     //es una cadena de caracteres
+                    System.out.println("Entra por aca, " + parte + " es cadena de caracteres");
                     parte = getRenamedStringChar(parte);
-                }else {
+                } else {
                     parte = getRenamedConstant(parte);
                 }
             } else {
@@ -260,7 +261,8 @@ public class CodeGenerator {
         }
 
         //genero la instruccion de comparacion
-        currentSegment.append("CMP ").append(operando1).append(", ").append(operando2).append("\n");
+        currentSegment.append("MOV AX, ").append(operando1).append("\n");
+        currentSegment.append("CMP AX, ").append(operando2).append("\n");
         //genero la instruccion de salto a la etiqueta correspondiente
         currentSegment.append(instruccionSalto).append(" L").append(posicionSalto).append("\n");
     }
@@ -525,21 +527,24 @@ public class CodeGenerator {
                 st.putSymbol("Aux_Print_Float", nuevoSymbol);
             }
             //debo hacer la conversion de fl de 32bit a 64bit
+            currentSegment.append("SUB ESP, 8\n");
             currentSegment.append("FLD ").append(contenidoImpresion).append("\n"); //agrego al tope de la pila la const_float
-            currentSegment.append("FSTP Aux_Print_Float").append("\n");
+            currentSegment.append("FSTP qword ptr [esp]").append("\n");
+
             //ahora imprimo
-            currentSegment.append("INVOKE printf, cfm$(\"%f\\n\"), ").append(contenidoImpresion).append("\n"); //IMPRIMO RESULTADO CORRECTO
+            currentSegment.append("INVOKE printf, cfm$(\"%f\\n\")\n"); //IMPRIMO RESULTADO CORRECTO
+            currentSegment.append("ADD ESP, 8\n");
         } else {
             //es una constante entera o una variable de usuario
             /*if (!st.existSymbol("Aux_Print_Int")){
                 Symbol nuevoSymbol = new Symbol("Aux_Print_Int");
                 st.putSymbol("Aux_Print_Int", nuevoSymbol);
-            }
+            }*/
             currentSegment.append("MOV AX, ").append(contenidoImpresion).append("\n"); //MUEVE A AX EL CONTENIDO DE LA VAR O CONST
-            currentSegment.append("CWD").append("\n"); //LO LLEVA A 32 BITS Y ESTA EN EAX
-            currentSegment.append("MOV Aux_Print_Int, EAX").append("\n"); //MUEVO ESE RESULTADO A @AUX_PRINT_INT
-            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), Aux_Print_Int").append("\n"); //IMPRIMO RESULTADO CORRECTO*/
-            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), ").append(contenidoImpresion).append("\n"); //IMPRIMO RESULTADO CORRECTO*/
+            currentSegment.append("CWDE").append("\n"); //LO LLEVA A 32 BITS Y ESTA EN EAX
+            //currentSegment.append("MOV Aux_Print_Int, EAX").append("\n"); //MUEVO ESE RESULTADO A @AUX_PRINT_INT
+            //currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), Aux_Print_Int").append("\n"); //IMPRIMO RESULTADO CORRECTO*/
+            currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), EAX\n"); //imprimo el contenido de EAX
         }
     }
 
@@ -552,6 +557,7 @@ public class CodeGenerator {
     private void generateErrorDivZero(){
         functionSegment.append("error_div_cero:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_div_zero\n");
+        functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data segment el mensaje
         dataSegment.append("msg_div_zero DB \"Error: division por cero\", 0\n");
@@ -560,6 +566,7 @@ public class CodeGenerator {
     private void generateErrorMulOverflow(){
         functionSegment.append("error_overflow:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_overflow\n");
+        functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_overflow DB \"Error: overflow en operacion de multiplicacion\", 0\n");
@@ -568,6 +575,7 @@ public class CodeGenerator {
     private void generateFloatLostInfoError(){
         functionSegment.append("error_perdida_info:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_lost_info\n");
+        functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");
