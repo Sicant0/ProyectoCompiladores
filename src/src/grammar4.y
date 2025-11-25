@@ -187,9 +187,9 @@ lambda_cont     : '{' l_exec_sent '}' { deleteScopeFromStack(); }
 
 lamb_func_call  : ID '(' ID ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), (getVariable( ((Token)$3.obj).getLexeme(), false, false)).getLexeme() );}
                 | ID '(' prefix_var ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), ((Token)$3.obj).getLexeme() );}
-                | ID '(' int_const ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), null);}
-                | ID '(' neg_fl_const ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), null);}
-                | ID '(' FL_CONST ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), null);}
+                | ID '(' int_const ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), ((Token)$3.obj).getLexeme() );}
+                | ID '(' neg_fl_const ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), ((Token)$3.obj).getLexeme() );}
+                | ID '(' FL_CONST ')' { checkLambdaCall( (getVariable( ((Token)$1.obj).getLexeme(), false, false)).getLexeme(), ((Token)$3.obj).getLexeme() );}
                 ;
 
 lambda_stmt     : lamb_func_call ';' {System.out.println("Linea " + lexer.getLineNumber() + ": sentencia de llamado a funcion lambda");}
@@ -718,6 +718,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                                 //parametro real nombre de lambda y parametro formal lambda NO HAGO NINGUNA ASIGNACION EN LA POLACA (PREGUNTAR)
                                 System.out.println("Entro bien el parametro real lambda: " + realParameterSymbol.getLexeme() + " y entra con el parametro formal: " + formalParameterSymbol.getLexeme());
                                 formalParameterSymbol.setReferenciaLambda(realParameterSymbol.getLexeme()); //le asigno la referencia de la función lambda al parametro formal
+                                System.out.println("Este es el real param: " + realParameterSymbol.getLexeme() + " del llamado a la función checkFunction");
                             } else {
                                 //Si es variable prefijada o variable normal, tambien debe rellenar espacios.
                                 int posicionRellenar = filaExprParamReal.remove(0);
@@ -835,7 +836,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
             polacaInversa.add(":=");
         } else {
             Symbol formalParameterLambda = st.getSymbol(parametroFormal);
-            formalParameterLambda.addParameterRealLambda(parametroReal);
+            formalParameterLambda.setReferenciaLambda(parametroReal);
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
@@ -1133,8 +1134,11 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
                 polacaInversa.add(formalParamFromLambda);
                 polacaInversa.add(":=");*/
-                //en teoria, la asignacion de los parametros formalesdebe hacer por llamado obteniendo el nombre del lambda
-                polacaInversa.add("CALL " + formalParamName);
+                //agregar en alguna estructura del formalParamName (lambda A) tengo q agregar el unico parametro real (realParamName)
+                System.out.println("Esto es el real param del llamado checkLambda: " + realParamName);
+                symbolFormalParamLambda.addParameterRealLambda(realParamName);
+                //en teoria, la asignacion de los parametros formales debe hacer por llamado obteniendo el nombre del lambda
+                polacaInversa.add("call " + formalParamName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
                 syntacticErrors[0]++;

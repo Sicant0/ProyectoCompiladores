@@ -1,0 +1,41 @@
+TEST {
+    int F1(lambda A){
+        A(22I);
+        return (1I);
+    }
+
+    int F2(lambda A){
+        A(-22I);
+        return (1I);
+    }
+
+    int F3(lambda A){
+        A(22.5F);
+        return (1I);
+    }
+
+    int F4(lambda A){
+        A(-22.5F);
+        return (1I);
+    }
+
+    int F5(int B, lambda A){
+        A(B);
+        return (B);
+    }
+
+    int VAR1;
+
+    int F6(lambda A){
+        A(MAIN.VAR1);
+        return (1I);
+    }
+
+    VAR1 := F1( (int A) {print(A);} -> A);
+    VAR1 := F2( (int A) {print(A);} -> A);
+    VAR1 := F3( (int A) {print(A);} -> A);
+    VAR1 := F4( (int A) {print(A);} -> A);
+    VAR1 := F5( (int A) {print(A);} -> A, 22I -> B);
+    VAR1 := F6( (int A) {print(A);} -> A);
+
+}

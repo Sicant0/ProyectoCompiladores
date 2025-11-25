@@ -121,11 +121,14 @@ public class Symbol {
     public String getReferenciaLambda() {
         if (referenciaLambda != null) {
             if (!referenciaLambda.isEmpty()) {
-                return referenciaLambda.remove(0);
+                System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
+                return referenciaLambda.removeFirst();
             } else {
+                System.out.println("Esta vacio, no se porque");
                 return null;
             }
         } else {
+            System.out.println("Directamente es null la lista de referencias");
             return null;
         }
     }
@@ -133,11 +136,14 @@ public class Symbol {
     public String getParameterRealLambda() {
         if (parametrosRealesLambda != null) {
             if (!parametrosRealesLambda.isEmpty()) {
-                return parametrosRealesLambda.remove(0);
+                System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
+                return parametrosRealesLambda.removeFirst();
             } else {
+                System.out.println("Esta vacio, no se porque");
                 return null;
             }
         } else {
+            System.out.println("Directamente es null la lista referencias a los parametros reales de la lambda");
             return null;
         }
     }
@@ -165,7 +171,13 @@ public class Symbol {
     }
 
     public void setReferenciaLambda(String referenciaLambda) {
-        if (referenciaLambda == null){
+        if (referenciaLambda == null) {
+            System.out.println("Aca llega null aunque por fuera es distinto de null");
+        } else {
+            System.out.println("Aca llega distinto de null, es " + referenciaLambda);
+        }
+
+        if (this.referenciaLambda == null){
             this.referenciaLambda = new ArrayList<>();
             this.referenciaLambda.add(referenciaLambda);
         } else {
@@ -182,10 +194,12 @@ public class Symbol {
         this.parametrosFunc.add(parameter);
     }
 
+    //esto agrega un param real que debe darse a una funcion lambda, y se aloja en un parametro formal de tipo lambda
     public void addParameterRealLambda(String parameter) {
         if (this.parametrosRealesLambda == null) {
             this.parametrosRealesLambda = new ArrayList<>();
         }
+        System.out.println("Llega este parametro real que debe darse a lambda: " + parameter);
         this.parametrosRealesLambda.add(parameter);
     }
 

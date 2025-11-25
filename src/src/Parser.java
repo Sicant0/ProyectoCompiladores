@@ -1097,6 +1097,7 @@ final static String yyrule[] = {
                                 //parametro real nombre de lambda y parametro formal lambda NO HAGO NINGUNA ASIGNACION EN LA POLACA (PREGUNTAR)
                                 System.out.println("Entro bien el parametro real lambda: " + realParameterSymbol.getLexeme() + " y entra con el parametro formal: " + formalParameterSymbol.getLexeme());
                                 formalParameterSymbol.setReferenciaLambda(realParameterSymbol.getLexeme()); //le asigno la referencia de la función lambda al parametro formal
+                                System.out.println("Este es el real param: " + realParameterSymbol.getLexeme() + " del llamado a la función checkFunction");
                             } else {
                                 //Si es variable prefijada o variable normal, tambien debe rellenar espacios.
                                 int posicionRellenar = filaExprParamReal.remove(0);
@@ -1214,7 +1215,7 @@ final static String yyrule[] = {
             polacaInversa.add(":=");
         } else {
             Symbol formalParameterLambda = st.getSymbol(parametroFormal);
-            formalParameterLambda.addParameterRealLambda(parametroReal);
+            formalParameterLambda.setReferenciaLambda(parametroReal);
         }
         parameterList.append(parametroReal).append(".").append(parametroFormal).append(";");
     }
@@ -1512,8 +1513,11 @@ final static String yyrule[] = {
                 //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
                 polacaInversa.add(formalParamFromLambda);
                 polacaInversa.add(":=");*/
-                //en teoria, la asignacion de los parametros formalesdebe hacer por llamado obteniendo el nombre del lambda
-                polacaInversa.add("CALL " + formalParamName);
+                //agregar en alguna estructura del formalParamName (lambda A) tengo q agregar el unico parametro real (realParamName)
+                System.out.println("Esto es el real param del llamado checkLambda: " + realParamName);
+                symbolFormalParamLambda.addParameterRealLambda(realParamName);
+                //en teoria, la asignacion de los parametros formales debe hacer por llamado obteniendo el nombre del lambda
+                polacaInversa.add("call " + formalParamName);
             } else {
                 System.out.println("Linea " + lexer.getLineNumber() + ": Error: el parametro formal indicado no es de tipo lambda.");
                 syntacticErrors[0]++;
@@ -1533,7 +1537,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("print");
     }
-//#line 1465 "Parser.java"
+//#line 1469 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2001,15 +2005,15 @@ case 102:
 break;
 case 103:
 //#line 190 "grammar4.y"
-{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), null);}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), ((Token)val_peek(1).obj).getLexeme() );}
 break;
 case 104:
 //#line 191 "grammar4.y"
-{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), null);}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), ((Token)val_peek(1).obj).getLexeme() );}
 break;
 case 105:
 //#line 192 "grammar4.y"
-{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), null);}
+{ checkLambdaCall( (getVariable( ((Token)val_peek(3).obj).getLexeme(), false, false)).getLexeme(), ((Token)val_peek(1).obj).getLexeme() );}
 break;
 case 106:
 //#line 195 "grammar4.y"
@@ -2195,7 +2199,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2122 "Parser.java"
+//#line 2126 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

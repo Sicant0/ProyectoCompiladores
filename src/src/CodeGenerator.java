@@ -98,6 +98,7 @@ public class CodeGenerator {
     }
 
     private void determineOperation(String parte){
+        System.out.println("Este es el nombre de la parte: " + parte);
         StringBuilder currentSegment = obtainCurrentSegment();
         if (parte.startsWith("begin")) {
             generateBeginOfFunc(parte);
@@ -109,24 +110,30 @@ public class CodeGenerator {
             String nameFunc = parte.substring(parte.indexOf(" ") + 1);
             Symbol symbol = st.getSymbol(nameFunc);
             String nameFuncMASM;
-            if (symbol.getReferenciaLambda() == null){ //es un llamado normal
+            System.out.println("EL simbolo se llama " + symbol.getLexeme());
+            String nombreRefALambda = symbol.getReferenciaLambda();
+            System.out.println("La referecia a lambda es: " +  nombreRefALambda);
+            if ( nombreRefALambda == null){ //es un llamado normal
                 String nombreFunc = symbol.getLexeme();
                 nameFuncMASM = nombreFunc.replace(":", "_");
                 currentSegment.append("CALL ").append(nameFuncMASM.toLowerCase()).append("\n");
             } else { //es un llamado a funcion lambda
+                //DEBO RENOMBRAR EL PARAMETRO FORMAL (parte) PARA INCLUIRLO EN LA DECLARACION DE VARIABLES
+
                 //DEBEMOS INSERTAR ASIGNACION DE PARAM_REAL SOBRE FORMAL DE LAMBDA, PARA ESO, EN CHECK_FUNC_CALL DE GRAMMAR, DEBEMOS AGREGAR EN UNA LISTA DEL SIMBOLO DE LA LAMBDA, EL PARAM_REAL SE BUSCA EN LA TABLA DE RENOMBRADO Y LISTO, SE AGREGAN INSTRUCCIONES, Y SE TERMINA EL PROBLEMA.
-                String nombreFuncLambda = symbol.getReferenciaLambda(); //obtengo el nombre original de la func_lamda de este llamado
-                String renamedFuncLambda = nombreFuncLambda.replace("@", "_").replace(":", "_"); //renombro para encontrar la func en la tabla de simbolos
+                String renamedFuncLambda = nombreRefALambda.replace("@", "").replace(":", "_").toLowerCase(); //renombro para encontrar la func en la tabla de simbolos
                 //debo hacer la asignacion del parametro real al paramformallambda
                 String nombreParamRealFuncion = symbol.getParameterRealLambda(); //obtengo el nombre del parametro real del llamado
                 String renamedRealParamName = renameRealParam(nombreParamRealFuncion); //obtengo el parametro real renombradao
-                //AHORA VOY A BUSCAR EL PARAMETRO FORMAL DE LA FUNCION, PARA PODER OBTENER EL PARAM FORMAL DE LA LAMBDA
-                String paramFormalLambda = (st.getSymbol(renamedFuncLambda)).getParametersFunc().get(0); //tiene un unico parametro formal, puede o no estar en la polaca, si esta en la tabla de simbolos
-                //DEBO RENOMBRAR EL FORMAL PARAM DE LAMBDA E INCLUIRLO EN LA TABLA DE SIMBOLOS CON SU NOMBRE CAMBIADO, PARA DESPUES PODER HACER EL DUMP EN LA SECCION DE DATA
-                String renamedFormalParamLambda = renameFormalParamLambda(paramFormalLambda); //renombro el param formal lambda, para incluirlo tambien en el data.segment
-                assignmentOperation(renamedRealParamName, renamedFormalParamLambda, currentSegment); //hago la operacion de asignacion, esto me incluye el tema de la conversion a entero si es necesario
-                //LLAMO A LA FUNCION LAMBDA
-                currentSegment.append("CALL ").append(renamedFuncLambda).append(":\n");
+                //genero indireccion de lambda, se agrega como variable global que es un puntero al offset del nombre de la funcion
+                String indireccion_lambda = "_indireccion" + renamedFuncLambda;
+                dataSegment.append(indireccion_lambda).append(" DD OFFSET ").append(renamedFuncLambda).append("\n");
+                //ahora genero la instruccion para mover el param real a AX, y la funcion lambda se encarga de asociarlo a su parametro formal.
+                currentSegment.append("MOV AX, ").append(renamedRealParamName).append("\n");
+                //ahora hago los llamados a traves de la indireccion del puntero declarado en la seccion de variables
+                currentSegment.append("MOV EAX, ").append(indireccion_lambda).append("\n");
+                currentSegment.append("MOV EAX, [EAX]\n");
+                currentSegment.append("CALL EAX\n");
             }
         } else if (parte.startsWith("l")){
             //hay que agregar un label que divide el codigo
@@ -162,6 +169,7 @@ public class CodeGenerator {
                 parte = nombreParte;
             }
             //habiendo renombrado la parte o no, y habiendo convertido a float, o no, ya se agrega directamente a la pila de operandos.
+            System.out.println("Agrego este renombrado a la pila de operandos: ");
             operandos.push(parte);
         } else if (listaComparadores.contains(parte)) {
             operandos.add(parte);}
@@ -189,12 +197,14 @@ public class CodeGenerator {
         //hay que insertar un TAG en el codigo indicando INICIO de funcion
         String nameFunc = funcCallLabel.substring(funcCallLabel.indexOf(" ") + 1); //nombre pelado de funcion
         String nameFuncMASM;
-        //Aqui debajo normalizo el nombre de funcion; si tengo F1:F2:MAIN, quedaria f1_f2_,main
-        if (nameFunc.contains("@")){
-            nameFuncMASM = nameFunc.replace("@", "").replace(":", "_");
-        } else {
-            nameFuncMASM = nameFunc.replace(":", "_");
+        boolean esLambda = false;
+        Symbol funcionSymbol = st.getSymbol(nameFunc);
+        if (!funcionSymbol.getUse().equals("funcion")){
+            esLambda = true;
         }
+        //Aqui debajo normalizo el nombre de funcion; si tengo F1:F2:MAIN, quedaria f1_f2_,main
+        nameFuncMASM = nameFunc.replace(":", "_").replace("@", "");
+
         String nameFuncMASMLowercase = nameFuncMASM.toLowerCase();
         StringBuilder codigoFuncion = new StringBuilder();
         //AQUI CREO EL CODIGO DE LA FUNCION, CON LA ETIQUETA Y EL PROLOGO CORRECTO
@@ -204,6 +214,19 @@ public class CodeGenerator {
         codigoFuncion.append("SUB ESP, 4\n");
         codigoFuncion.append("PUSH EDI\n");
         codigoFuncion.append("PUSH ESI\n");
+        //antes, le inserto a lambda su instruccion de asignacion a parametro lambda
+        if (esLambda){
+            String paramFormalDeLambda = funcionSymbol.getParametersFunc().removeFirst();
+            String paramFormalDeLambdaRenombrado = tablaRenombres.get(paramFormalDeLambda);
+            if (paramFormalDeLambdaRenombrado != null){
+                paramFormalDeLambdaRenombrado = paramFormalDeLambda.replace(":", "_").replace("@", "_");
+                Symbol copiaFormalParamLambda = st.getSymbol(paramFormalDeLambda).getCopy();
+                copiaFormalParamLambda.setLexeme(paramFormalDeLambdaRenombrado);
+                st.deleteSymbol(paramFormalDeLambda);
+                st.putSymbol(copiaFormalParamLambda.getLexeme(), copiaFormalParamLambda);
+            }
+            codigoFuncion.append("MOV ").append(paramFormalDeLambdaRenombrado).append(", AX");
+        }
         //ahora debo crear un par en el funcRecord, para luego ver en donde incorporar instrucciones
         funcRecord.put(nameFuncMASMLowercase, codigoFuncion);
         stackFunc.push(nameFuncMASMLowercase);
