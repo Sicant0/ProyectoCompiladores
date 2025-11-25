@@ -63,6 +63,7 @@ public class Symbol {
         this.use = use;
         this.tipoDevuelto = "int";
         this.parametrosFunc = new ArrayList<>();
+        this.type = null;
     }
 
     private Symbol (String lexeme, Float numericValue, String stringValue, int numberOfInstances, String type, String use, String tipoDevuelto, String tipoPasaje, List<String>parametrosFunc, List<String>referenciaLambda, List<String>parametrosRealesLambda) {
@@ -116,7 +117,12 @@ public class Symbol {
         return tipoPasaje;
     }
 
-    public String getType() {return type;}
+    public String getType() {
+        if (type == null){
+            return null;
+        } else {
+        return type;
+    }}
 
     public String getReferenciaLambda() {
         if (referenciaLambda != null) {
@@ -202,5 +208,19 @@ public class Symbol {
         System.out.println("Llega este parametro real que debe darse a lambda: " + parameter);
         this.parametrosRealesLambda.add(parameter);
     }
+
+    public List<String> getListReferenciaLambda(){
+        if (referenciaLambda == null) {
+            System.out.println("Esta vacia la lista de referencias a lambda de este simbolo: " + this.lexeme);
+        } else {
+            System.out.println("No esta vacia, la devuelvo");
+        }
+        return new ArrayList<>(this.referenciaLambda);
+    }
+
+    public List<String> getListaRealParamsLambda(){
+        return new ArrayList<>(this.parametrosRealesLambda);
+    }
+
 
 }
