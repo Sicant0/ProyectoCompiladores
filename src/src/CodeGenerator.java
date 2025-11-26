@@ -105,7 +105,7 @@ public class CodeGenerator {
                 fw.write(programSB.toString());
             }
 
-            System.out.println("Archivo generado en: " + asmFile.getAbsolutePath());
+            System.out.println("Fin de compilacion. Archivo generado en: " + asmFile.getAbsolutePath());
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -138,7 +138,8 @@ public class CodeGenerator {
                 dataSegment.append(key).append(" DD ?").append("\n");
             } else if (key.endsWith("_data")){
                 //para data de funciones lambda
-                dataSegment.append(key).append(" DW ?").append("\n");
+                //dataSegment.append(key).append(" DW ?").append("\n");
+                dataSegment.append(key).append(" DD ?").append("\n");
             } else if (key.startsWith("_") || key.startsWith("AuxVar")){
                 //es variable auxiliar o variable de usuario
                 if (simbolo.getType() == null || simbolo.getType().equals("int")){
@@ -283,8 +284,9 @@ public class CodeGenerator {
                             } else {
                                 auxVar = tablaRenombres.get(nombreParamReal);
                             }
-                            currentSegment.append("MOV AX, ").append(auxVar).append("\n");
-                            currentSegment.append("MOV ").append(lambdaData).append(", AX").append("\n");
+                            /*currentSegment.append("MOV AX, ").append(auxVar).append("\n");
+                            currentSegment.append("MOV ").append(lambdaData).append(", AX").append("\n");*/
+                            currentSegment.append("MOV ").append(lambdaData).append(", OFFSET ").append(auxVar).append("\n");
                         }
                     }
                 }
@@ -350,10 +352,15 @@ public class CodeGenerator {
                 //ahora deberia tener la referencia a lambda correspondiente al primer llamado sobre este parametro formal lambda (es el nombre ya directo de la lambda)
                 //genero las instrucciones para cargar la data en el parametro formal de la lambda, desde el parametro formal de tipo lambda
                 String nombreDataLambda = nombreParametroLambdaRenamed + "_data";
-                currentSegment.append("MOV AX, ").append(nombreDataLambda).append("\n");
+                //currentSegment.append("MOV AX, ").append(nombreDataLambda).append("\n");
+                //esto es nuevo
+                currentSegment.append("MOV EAX, ").append(nombreDataLambda).append("\n");
+                currentSegment.append("MOV AX, [EAX]").append("\n");
+                //aca termina lo nuevo
                 //ahora necesito el nombre del parametro formal de la funcion lambda (a_lambda0, por ejemplo)
                 String nombreParamFormalDeLambda =  st.getSymbol(primerReferenciaLambda).getParametersFunc().getFirst();
                 String renamedFormalParamLambda = getRenamedVariable(nombreParamFormalDeLambda);
+                //currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
                 currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
                 //AHORA DEBO CARGAR EL POINTER DEL PARAMETRO TIPO LAMBDA EN EAX, Y LLAMAR EAX
                 String nombrePointerToLambda = nombreParametroLambdaRenamed + "_pointer";

@@ -36,6 +36,9 @@ TEST%COMPLETE {
 
     int VAR1;
 
-    @VAR1 := F1(VAR1 -> A, -220I -> B) + 22I * 100I;
-    VAR1 := F1(VAR1 -> A, -220I -> B) + F2(0I -> B);
+    VAR1 :=  F1(VAR1 -> A, -220I -> B);
+    print(VAR1);
+    VAR1 :=  F2(0I -> B);
+    print(VAR1);
+
 }

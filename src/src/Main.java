@@ -21,12 +21,14 @@ public class Main {
                 throw new RuntimeException(e);
             }
             lexer.setSymbolTable(symbolTable);
+            System.out.println("Proceso de analisis lexico finalizado, errores encontrados: " + amountErrors[0] + ".\n");
             Parser parser = new Parser (lexer, symbolTable, polacaInversa, amountErrors);
             parser.run();
             //controlar si hay errores.
-            System.out.println("Fin de compilacion");
+            //System.out.println("Fin de compilacion");
             symbolTable.printSymbolTable();
-            System.out.println("Polaca Inversa");
+            System.out.println("Proceso de analisis semantico finalizado, errores encontrados: " + amountErrors[0] + ".\n");
+            System.out.println("Contenido de representacion intermedia de tipo notacion polaca inversa: ");
             for(int i=0; i<polacaInversa.size(); i++){
                 System.out.println("Indice: " + i + ". Elemento: " + polacaInversa.get(i));
             }
@@ -34,6 +36,8 @@ public class Main {
                 //genero el código assembler
                 CodeGenerator codeGenerator = new CodeGenerator(symbolTable, polacaInversa);
                 codeGenerator.generacionCodigo();
+            } else {
+                System.out.println("Error: generacion de codigo abortada. Se han encontrado " + amountErrors[0] + " errores durante la compilacion.");
             }
         }
     }
