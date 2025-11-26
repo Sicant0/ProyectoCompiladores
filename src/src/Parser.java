@@ -1500,19 +1500,6 @@ final static String yyrule[] = {
         } else {
             //existe el param formal, hay que chequear que sea de tipo lambda
             if (symbolFormalParamLambda.getType().equals("lambda")) {
-                /*check para ver si tengo q agregar realParam o no, si es constante ya fue agregado y no debo hacer nada.
-                if (realParamName != null){
-                    polacaInversa.add(realParamName);
-                }
-                //codigo para encontrar la funcion lambda y obtener el nombre propio de ella
-                String lambdaName = symbolFormalParamLambda.getReferenciaLambda();
-                Symbol lambdaSymbol = st.getSymbol(lambdaName);
-                //obtengo el unico parametro formal de la func
-                List<String> lambdaParam = lambdaSymbol.getParametersFunc();
-                String formalParamFromLambda = lambdaParam.get(0);
-                //CODIGO COMUN TANTO SI ES EXPR O SI ES UNA VARIABLE
-                polacaInversa.add(formalParamFromLambda);
-                polacaInversa.add(":=");*/
                 //agregar en alguna estructura del formalParamName (lambda A) tengo q agregar el unico parametro real (realParamName)
                 //System.out.println("Esto es el real param del llamado checkLambda: " + realParamName);
                 symbolFormalParamLambda.addParameterRealLambda(realParamName);
@@ -1537,7 +1524,7 @@ final static String yyrule[] = {
         }
         polacaInversa.add("print");
     }
-//#line 1469 "Parser.java"
+//#line 1456 "Parser.java"
 //###############################################################
 // method: yylexdebug : check lexer state
 //###############################################################
@@ -2199,7 +2186,7 @@ case 154:
 //#line 275 "grammar4.y"
 { yyval.obj = null;}
 break;
-//#line 2126 "Parser.java"
+//#line 2113 "Parser.java"
 //########## END OF USER-SUPPLIED ACTIONS ##########
     }//switch
     //#### Now let's reduce... ####

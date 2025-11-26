@@ -125,7 +125,7 @@ public class Symbol {
         return type;
     }}
 
-    public String getReferenciaLambda() {
+    /*public String getReferenciaLambda() {
         if (referenciaLambda != null) {
             if (!referenciaLambda.isEmpty()) {
                 //System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
@@ -136,6 +136,29 @@ public class Symbol {
             }
         } else {
             //System.out.println("Directamente es null la lista de referencias");
+            return null;
+        }
+    }*/
+
+    public String getReferenciaLambda(){
+        if (referenciaLambda != null) {
+            if (!referenciaLambda.isEmpty()) {
+                //System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
+                return referenciaLambda.getFirst();
+            } else {
+                //System.out.println("Esta vacio, no se porque");
+                return null;
+            }
+        } else {
+            //System.out.println("Directamente es null la lista de referencias");
+            return null;
+        }
+    }
+    
+    public String removeReferenciaLambda(){
+        if (referenciaLambda != null) {
+            return referenciaLambda.removeFirst();
+        } else {
             return null;
         }
     }

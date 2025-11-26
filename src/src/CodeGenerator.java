@@ -13,13 +13,11 @@ public class CodeGenerator {
     public List<String> polacaInversa;
     public HashMap<String, String> tablaRenombres;
     public Stack<String> operandos;
-    public List<String> registerNames;
     public StringBuilder codeSegment;
     public StringBuilder dataSegment;
     public StringBuilder mainSegment;
     public StringBuilder functionSegment;
     public StringBuilder headerSegment;
-    public RegisterManager registerManager;
     public int counterAuxVariables;
     public int counterConstInt;
     public int counterConstFloat;
@@ -43,8 +41,6 @@ public class CodeGenerator {
                 .append("printf PROTO C : VARARG\n");
         this.functionSegment = new StringBuilder();
         this.mainSegment = new StringBuilder();
-        this.registerNames = new ArrayList<>(Arrays.asList("EAX", "ECX", "EDX", "EBX"));
-        this.registerManager = new RegisterManager();
         this.counterAuxVariables = this.counterConstFloat = this.counterConstInt = 0;
         this.tablaRenombres = new HashMap<>();
         this.stackFunc = new Stack<>();
@@ -190,14 +186,7 @@ public class CodeGenerator {
                                 st.putSymbol(lambdaPointer, newSymbolPointer);
                             }
 
-                            //System.out.println("ESTE ES EL NOMBRE POR EL QUE ACCEDO A LA ESTRUCTURA: " + nombreFunc);
-                            //System.out.println("ESTE ES EL NOMBRE POR EL QUE ACCEDO A LA ESTRUCTURA (param formal): " + simboloParametro.getLexeme());
-
-                            List<String> listaReferenciasLambda = lambdaExec.get(nombreFunc).get(simboloParametro.getLexeme());
-                            List<String> listaParametrosReales = lambdaRealParams.get(nombreFunc).get(simboloParametro.getLexeme());
-                            //ACA YA LOS DEBERIA CONSUMIR
-                            String proximoLlamadoALambda = listaReferenciasLambda.remove(0);
-                            String nombreParamReal = listaParametrosReales.remove(0);
+                            String proximoLlamadoALambda = simboloParametro.removeReferenciaLambda();
 
                             //ahora genero instrucciones
                             String llamadoLambdaRenombrado = proximoLlamadoALambda.replace("@", "").replace(":", "_").toLowerCase();
@@ -208,31 +197,6 @@ public class CodeGenerator {
                                 Symbol symbolLambdaData = new Symbol(lambdaData);
                                 st.putSymbol(lambdaData, symbolLambdaData);
                             }
-                            String auxVar;
-                            /*System.out.println("Este es el param_real que tengo que usar: " + nombreParamReal);
-                            for (Map.Entry<String, String> entry : tablaRenombres.entrySet()) {
-                                String key = entry.getKey();
-                                String value = entry.getValue();
-                                System.out.println(key + " → " + value);
-                            }*/
-                            if (tablaRenombres.get(nombreParamReal) == null) {
-                                //no se renombro todavia, en realidad si puede haber sido renombrada, porque puede o no haber aparecido en la polaca.
-                                if (nombreParamReal.contains(":") || nombreParamReal.endsWith("I")) {
-                                    if (nombreParamReal.contains(":")) {
-                                        auxVar = getRenamedVariable(nombreParamReal);
-                                    } else {
-                                        auxVar = getRenamedConstant(nombreParamReal);
-                                    }
-                                } else {
-                                    String float_const = getRenamedConstant(nombreParamReal);
-                                    auxVar = getConvertedFloat(float_const);
-                                }
-                            } else {
-                                auxVar = tablaRenombres.get(nombreParamReal);
-                            }
-                            /*currentSegment.append("MOV AX, ").append(auxVar).append("\n");
-                            currentSegment.append("MOV ").append(lambdaData).append(", AX").append("\n");*/
-                            currentSegment.append("MOV ").append(lambdaData).append(", OFFSET ").append(auxVar).append("\n");
                         }
                     }
                 }
@@ -245,50 +209,7 @@ public class CodeGenerator {
                 //System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA: " + nombreFunc);
                 //System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA (el param formal): " + nameFunc);
 
-
                 Symbol simboloParametro = st.getSymbol(nameFunc);
-
-                //ESTO GENERA ESTRUCTURAS PARA LA FUNCION
-                HashMap<String, List<String>> hashMapPorFuncion = lambdaExec.get(nombreFunc);
-                List<String> listaPorLambda;
-                if(hashMapPorFuncion == null){
-                    //System.out.println("No tiene entrada por funcion, entra aca por primera vez, y el nombre del parametro es: " + simboloParametro.getLexeme());
-                    //no hay entrada por funcion, debo hacer una entrada por funcion y darle una entrada por parametro formal a este
-                    listaPorLambda = simboloParametro.getListReferenciaLambda();
-                    HashMap<String, List<String>> hashMapPorParametroFormal = new HashMap<>();
-                    hashMapPorParametroFormal.put(simboloParametro.getLexeme(), listaPorLambda);
-                    lambdaExec.put(nombreFunc, hashMapPorParametroFormal);
-                } else {
-                    //System.out.println("Tiene entrada por funcion, entra por segunda o mas veces");
-                    //hay hashmapPorFuncion, debo chequear si tiene entrada por el parametro lambda, si no tiene, insertarla y consumir, si tiene, solo consumir
-                    listaPorLambda = hashMapPorFuncion.get(simboloParametro.getLexeme());
-                    if (listaPorLambda == null){
-                        //System.out.println("No tiene entrada por este parametro formal, entra aca por primera vez");
-                        //no existe el del paramLambda, debo crearlo y agregarlo al hashmap de la funcion
-                        listaPorLambda = simboloParametro.getListReferenciaLambda();
-                        hashMapPorFuncion.put(simboloParametro.getLexeme(), listaPorLambda);
-                    }
-                }
-
-                HashMap<String, List<String>> hashMapPorFuncionParamReal = lambdaRealParams.get(nombreFunc);
-                List<String> listaRealParamsPorLambda;
-                if(hashMapPorFuncionParamReal == null){
-                    //no hay entrada por funcion, debo hacer una entrada por funcion y darle una entrada por parametro formal a este
-                    listaRealParamsPorLambda = simboloParametro.getListaRealParamsLambda();
-                    HashMap<String, List<String>> hashMapPorParametrosReales = new HashMap<>();
-                    hashMapPorParametrosReales.put(simboloParametro.getLexeme(), listaRealParamsPorLambda);
-                    lambdaRealParams.put(nombreFunc, hashMapPorParametrosReales);
-                } else {
-                    //hay hashmapPorFuncion, debo chequear si tiene entrada por el parametro lambda, si no tiene, insertarla y consumir, si tiene, solo consumir
-                    listaRealParamsPorLambda = hashMapPorFuncionParamReal.get(simboloParametro.getLexeme());
-                    if (listaRealParamsPorLambda == null){
-                        //no existe el del paramLambda, debo crearlo y agregarlo al hashmap de la funcion
-                        listaRealParamsPorLambda = simboloParametro.getListaRealParamsLambda();
-                        hashMapPorFuncionParamReal.put(simboloParametro.getLexeme(), listaRealParamsPorLambda);
-                    }
-                }
-
-                //ESTO ES PROPIO DEL LLAMADO LAMBDA, ANTES, DEBO GENERAR ESTRUCTURAS PARA CUANDO LLAME A LA FUNCION.
 
                 // 1. pasar del param_formal_data a param_formal_lambda el dato 2. poner el pointer en EAX 3. llamar a funcion lambda
                 String nombreParametroLambdaRenamed = nameFunc.replace(":", "_").toLowerCase();
@@ -300,12 +221,31 @@ public class CodeGenerator {
                 String nombreDataLambda = nombreParametroLambdaRenamed + "_data";
                 //currentSegment.append("MOV AX, ").append(nombreDataLambda).append("\n");
                 //esto es nuevo
-                currentSegment.append("MOV EAX, ").append(nombreDataLambda).append("\n");
-                currentSegment.append("MOV AX, [EAX]").append("\n");
+                String nombreParametroReal = simboloParametro.getParameterRealLambda();
+                String nombreParamRealRenombrado = tablaRenombres.get(nombreParametroReal);
+                if( nombreParamRealRenombrado == null){
+                    //no ha sido renombrado
+                    if (nombreParametroReal.contains(":")){
+                        nombreParamRealRenombrado = getRenamedVariable(nombreParametroReal);
+                    } else {
+                        nombreParamRealRenombrado = getRenamedConstant(nombreParametroReal);
+                    }
+                }
+                String auxVar = getAuxVarConvertedIfFloatOperand(nombreParamRealRenombrado);
+                if (auxVar != null){
+                    nombreParamRealRenombrado = auxVar;
+                }
+                currentSegment.append("MOV AX, ").append(nombreParamRealRenombrado).append("\n");
+                /*currentSegment.append("MOV EAX, ").append(nombreDataLambda).append("\n");
+                currentSegment.append("MOV AX, [EAX]").append("\n");*/
                 //aca termina lo nuevo
                 //ahora necesito el nombre del parametro formal de la funcion lambda (a_lambda0, por ejemplo)
                 String nombreParamFormalDeLambda =  st.getSymbol(primerReferenciaLambda).getParametersFunc().getFirst();
-                String renamedFormalParamLambda = getRenamedVariable(nombreParamFormalDeLambda);
+                System.out.println("Este es el nombreParamFormalDeLambda: " + nombreParamFormalDeLambda);
+                String renamedFormalParamLambda = tablaRenombres.get(nombreParamFormalDeLambda);
+                if (renamedFormalParamLambda == null) {
+                    renamedFormalParamLambda = getRenamedVariable(nombreParamFormalDeLambda);
+                }
                 //currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
                 currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
                 //AHORA DEBO CARGAR EL POINTER DEL PARAMETRO TIPO LAMBDA EN EAX, Y LLAMAR EAX
@@ -765,168 +705,4 @@ public class CodeGenerator {
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");
     }
-
-    private String renameFormalParamLambda(String originalFormalParamLambda){
-        //debo copiar el simbolo, renombrarlo y ponerlo nuevamente en la tabla de simbolos
-        Symbol copySymbol = st.getSymbol(originalFormalParamLambda).getCopy();
-        String renamedFormalLambdaParam = originalFormalParamLambda.replace("@", "_").replace(":", "_");
-        copySymbol.setLexeme(renamedFormalLambdaParam);
-        //elimino el viejo simbolo
-        st.deleteSymbol(originalFormalParamLambda);
-        //agrego el nuevo simbolo
-        st.putSymbol(renamedFormalLambdaParam, copySymbol);
-        return renamedFormalLambdaParam;
-    }
-
-    private String renameRealParam(String originalNameRealParam){
-        String renamedRealParam = tablaRenombres.get(originalNameRealParam);
-        if (renamedRealParam != null){ //SI POR ALGUNA RAZON ESTA EN LA TABLA DE RENOMBRES, EN EL CASO DE QUE SE REPITA UNA CONSTANTE FL O CONSTANTE ENTERA.
-            return renamedRealParam;
-        } else {
-            if (originalNameRealParam.contains(":")) {
-                //es una variable de usuario
-                return getRenamedVariable(originalNameRealParam);
-            } else {
-                //es una constante flotante o constante entera
-                return getRenamedConstant(originalNameRealParam);
-            }
-        }
-    }
-
-    //FALTA CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS
-    /*private void addOperation(String upperOperand, String lowerOperand) {
-        int situation = determineSituationRegisters(lowerOperand, upperOperand, false);
-        if (situation == 1){
-            Symbol varUpper = st.getSymbol(upperOperand);
-            Symbol varLower = st.getSymbol(lowerOperand);
-            if (!varUpper.getType().equals("int")) {
-                if(!varLower.getType().equals("int")) {
-                    //debo convertir ambas a flotante
-                } else {
-                    //debo convertir solo la primera a flotante
-                }
-            } else {
-                if(!varLower.getType().equals("int")) {
-                    //debo convertir solo la segunda a flotante
-                } else {
-                    //no debo convertir ninguna a flotante
-                    String register = registerManager.getAvailableRegister();
-                    int intValue1 = 0; int intValue2 = 0;
-                    if (varUpper.getLexeme().contains("I")) {
-                        intValue1 = varUpper.getNumericValue().intValue();
-                        if (varLower.getLexeme().contains("I")){
-                            //ambas son constantes
-                            intValue2 =  varLower.getNumericValue().intValue();
-                        } else {
-                            //solo la primera es constante
-                        }
-                    } else {
-                        if (varLower.getLexeme().contains("I")){
-                            //solo la segunda es constante
-                            intValue2 =  varLower.getNumericValue().intValue();
-                        } else {
-                            //ninguna es constante
-                            //HAY QUE HACER UN IF PARA CHEQUER SI NO HAY REGISTROS DISPONIBLESSSSSSS
-                            codeSegment.append("MOV ").append(register).append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-                            codeSegment.append("ADD ").append(register).append(", _").append(upperOperand).append("\n");
-                        }
-                    }
-                }
-            }
-        } else if (situation == 2) {
-            Symbol var = st.getSymbol(upperOperand);
-            if (!var.getType().equals("int")){
-                //debo convertir la variable a entero
-            } else {
-                //tanto la variable como el registro son enteros, solo genero las operaciones
-                codeSegment.append("ADD ").append(lowerOperand).append(", _").append(upperOperand).append("\n");
-            }
-        } else if (situation == 3){
-            codeSegment.append("ADD ").append(lowerOperand).append(", _").append(upperOperand).append("\n");
-            registerManager.freeRegister(upperOperand); //libero el de arriba
-        } else {
-            //el upper es registro, el lower es variable
-            Symbol var = st.getSymbol(lowerOperand);
-            if (!var.getType().equals("int")) {
-                //debo hacer conversiones
-            } else {
-                codeSegment.append("ADD ").append(upperOperand).append(", _").append(lowerOperand).append("\n");
-            }
-        }
-    }
-
-    //FALTAN CHECKS DE CONSTANTES FLOTANTES A ENTERAS, CHECK DE OVERFLOW, Y CREO Q NADA MAS
-    private void substractOperation(String upperOperand, String lowerOperand) {
-        int situation = determineSituationRegisters(lowerOperand, upperOperand, true);
-        if (situation == 1){
-            Symbol var1 = st.getSymbol(upperOperand);
-            Symbol var2 = st.getSymbol(lowerOperand);
-            if (!var1.getType().equals("int")) {
-                if(!var2.getType().equals("int")) {
-                    //debo convertir ambas a flotante
-                } else {
-                    //debo convertir solo la primera a flotante
-                }
-            } else {
-                if(!var2.getType().equals("int")) {
-                    //debo convertir solo la segunda a flotante
-                } else {
-                    //no debo convertir ninguna a flotante, al lower se le resta el upper
-                    String register = registerManager.getAvailableRegister();
-                    //HAY QUE HACER UN IF PARA CHEQUER SI NO HAY REGISTROS DISPONIBLESSSSSSS
-                    codeSegment.append("MOV ").append(register).append(", _").append(lowerOperand).append("\n"); //en teoria, debo agregarle ese "_" adelante
-                    codeSegment.append("SUB ").append(register).append(", _").append(upperOperand).append("\n");
-                }
-            }
-        } else if (situation == 2) {
-            Symbol var = st.getSymbol(upperOperand);
-            if (!var.getType().equals("int")){
-                //debo convertir la variable a entero
-            } else {
-                //tanto la variable como el registro son enteros, solo genero las operaciones.
-                codeSegment.append("SUB ").append(lowerOperand).append(", _").append(upperOperand).append("\n");
-            }
-        } else if (situation == 3){
-            codeSegment.append("SUB ").append(lowerOperand).append(", _").append(upperOperand).append("\n");
-            registerManager.freeRegister(upperOperand); //libero el de arriba
-        } else {
-            //el upper es registro, el lower es variable
-            Symbol var = st.getSymbol(lowerOperand);
-            if (!var.getType().equals("int")) {
-                //debo hacer conversiones
-            } else {
-                codeSegment.append("SUB ").append(lowerOperand).append(", _").append(upperOperand).append("\n");
-            }
-        }
-    }
-
-    private boolean isRegister(String nameOperand){
-        return (registerNames.contains(nameOperand));
-    }
-
-    //1: ambos variables; 2: [var, registro]; 3: [registro, registro]; 4. [registro variable] y operacion es conmutativa; 5. [registro variable] y operacion no es conmutativa
-    private int determineSituationRegisters(String upperOperand,  String lowerOperand, boolean isCommutative){
-        if (st.existSymbol(upperOperand)) {
-            if (st.existSymbol(lowerOperand)) {
-                //ambas son variables, situacion 1
-                return 1;
-            } else {
-                //el de arriba es variable, el segundo es registro
-                return 2;
-            }
-        } else {
-            //el de arriba es registro
-            if (st.existSymbol(lowerOperand)) {
-                //el de abajo es variable
-                if (isCommutative){
-                    return 4;
-                } else {
-                    return 5;
-                }
-            } else {
-                //ambos son registros
-                return 3;
-            }
-        }
-    }*/
 }

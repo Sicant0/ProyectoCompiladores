@@ -1,0 +1,12 @@
+@MULTIPLES LLAMADOS A LAMBDA
+PROGRAM {
+    int F1(lambda A){
+        A(22I); @getReferencia()
+        A(240I); @error
+        return (1I);
+    }
+
+    int VAR1;
+    VAR1 := F1( (int A) {print(A);} -> A); @aca es donde tengo que hacer removeReferenciaLambda()
+    print(VAR1);
+}
