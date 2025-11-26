@@ -70,8 +70,8 @@ public class CodeGenerator {
         //aca el codeSegment tendria que contener todo, falta el header
         //System.out.println(codeSegment);
         //Relleno algunos aspectos de los segmentos (EL EXIT DEL MAIN Y LA VARIABLE QUE PERMITE QUE LA CONSOLA NO SE CIERRE)
-        dataSegment.append("buffer DB 4 DUP(?)");
-        mainSegment.append("INVOKE StdIn, addr buffer, 1\n");
+        //dataSegment.append("buffer DB 4 DUP(?)");
+        //mainSegment.append("INVOKE StdIn, addr buffer, 1\n");
         mainSegment.append("INVOKE ExitProcess, 0\n");
         codeSegment.append(mainSegment).append("\n");
         codeSegment.append(functionSegment.toString());
@@ -682,7 +682,7 @@ public class CodeGenerator {
     private void generateErrorDivZero(){
         functionSegment.append("error_div_cero:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_div_zero\n");
-        functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
+        //functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data segment el mensaje
         dataSegment.append("msg_div_zero DB \"Error: division por cero\", 0\n");
@@ -691,7 +691,7 @@ public class CodeGenerator {
     private void generateErrorMulOverflow(){
         functionSegment.append("error_overflow:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_overflow\n");
-        functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
+        //functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_overflow DB \"Error: overflow en operacion de multiplicacion\", 0\n");
@@ -700,7 +700,7 @@ public class CodeGenerator {
     private void generateFloatLostInfoError(){
         functionSegment.append("error_perdida_info:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_lost_info\n");
-        functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
+        //functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");
