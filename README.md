@@ -20,4 +20,4 @@ Dada la generacion de codigo assembler, este se ubica en */ProyectoCompiladores/
 1. Abrir CLI en la ubicacion indicada anteriormente
 2. Ejecutar el siguiente comando para generar el archivo .obj del programa: ***\masm32\bin\ml /c /Zd /coff program.asm***
 3. Ejecutar el siguiente comando para generar el archivo .exe del programa: ***\masm32\bin\link program.obj***
-4. Ejecutar el siguiente comando para ejecutar el archivo .exe: ***programa.exe***
+4. Ejecutar el siguiente comando para ejecutar el archivo .exe: ***program.exe***
