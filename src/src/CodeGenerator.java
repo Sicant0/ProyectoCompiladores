@@ -66,19 +66,20 @@ public class CodeGenerator {
         }
         dumpTablaSimboloContent();
         //esto es SOLO DE TESTING
-        System.out.println(""); //solo para separarlo de la polaca
-        System.out.println(headerSegment.toString());
-        dataSegment.append("buffer DB 4 DUP(?)");
-        System.out.println(dataSegment.toString());
-        mainSegment.append("INVOKE StdIn, addr buffer, 1\n");
-        mainSegment.append("INVOKE ExitProcess, 0\n");
+        //System.out.println(""); //solo para separarlo de la polaca
+        //System.out.println(headerSegment.toString());
+        //System.out.println(dataSegment.toString());
         //aca agrego cosas al codeSegment
         //codeSegment.append(headerSegment).append("\n");
+        //aca el codeSegment tendria que contener todo, falta el header
+        //System.out.println(codeSegment);
+        //Relleno algunos aspectos de los segmentos (EL EXIT DEL MAIN Y LA VARIABLE QUE PERMITE QUE LA CONSOLA NO SE CIERRE)
+        dataSegment.append("buffer DB 4 DUP(?)");
+        mainSegment.append("INVOKE StdIn, addr buffer, 1\n");
+        mainSegment.append("INVOKE ExitProcess, 0\n");
         codeSegment.append(mainSegment).append("\n");
         codeSegment.append(functionSegment.toString());
         codeSegment.append("END start\n");
-        //aca el codeSegment tendria que contener todo, falta el header
-        System.out.println(codeSegment);
         //generar el .asm
         generateASMFile();
     }
@@ -150,7 +151,7 @@ public class CodeGenerator {
     }
 
     private void determineOperation(String parte){
-        System.out.println("Este es el nombre de la parte: " + parte);
+        //System.out.println("Este es el nombre de la parte: " + parte);
         StringBuilder currentSegment = obtainCurrentSegment();
         if (parte.startsWith("begin")) {
             generateBeginOfFunc(parte);
@@ -162,13 +163,13 @@ public class CodeGenerator {
             String nameFunc = parte.substring(parte.indexOf(" ") + 1);
             Symbol symbol = st.getSymbol(nameFunc);
             String nameFuncMASM;
-            System.out.println("EL simbolo se llama " + symbol.getLexeme());
+            //System.out.println("EL simbolo se llama " + symbol.getLexeme());
             //String nombreRefALambda = symbol.getReferenciaLambda();
             //System.out.println("La referecia a lambda es: " +  nombreRefALambda);
             //aca puede llegar uno que sea parametro de tipo lambda
             if (symbol.getType() == null || !symbol.getType().equals("lambda")){ //es un llamado normal
 
-                System.out.println("ENTRO POR ACA PORQUE " + parte + "ES UN LLAMADO A FUNCION NORMAL");
+                //System.out.println("ENTRO POR ACA PORQUE " + parte + "ES UN LLAMADO A FUNCION NORMAL");
 
                 String nombreFunc = symbol.getLexeme();
                 nameFuncMASM = nombreFunc.replace(":", "_");
@@ -189,70 +190,15 @@ public class CodeGenerator {
                                 st.putSymbol(lambdaPointer, newSymbolPointer);
                             }
 
-                            System.out.println("ESTE ES EL NOMBRE POR EL QUE ACCEDO A LA ESTRUCTURA: " + nombreFunc);
-                            System.out.println("ESTE ES EL NOMBRE POR EL QUE ACCEDO A LA ESTRUCTURA (param formal): " + simboloParametro.getLexeme());
+                            //System.out.println("ESTE ES EL NOMBRE POR EL QUE ACCEDO A LA ESTRUCTURA: " + nombreFunc);
+                            //System.out.println("ESTE ES EL NOMBRE POR EL QUE ACCEDO A LA ESTRUCTURA (param formal): " + simboloParametro.getLexeme());
 
                             List<String> listaReferenciasLambda = lambdaExec.get(nombreFunc).get(simboloParametro.getLexeme());
                             List<String> listaParametrosReales = lambdaRealParams.get(nombreFunc).get(simboloParametro.getLexeme());
                             //ACA YA LOS DEBERIA CONSUMIR
                             String proximoLlamadoALambda = listaReferenciasLambda.remove(0);
                             String nombreParamReal = listaParametrosReales.remove(0);
-                        /*
-                        //ESTO ES SOLO PARA OBTENER LA LISTA DE LLAMADOS DE CADA FUNCION LAMBDA POR PARAMETRO LAMBDA
-                        HashMap<String, List<String>> hashMapPorFuncion = lambdaExec.get(nombreFunc);
-                        List<String> listaPorLambda;
-                        if(hashMapPorFuncion == null){
-                            System.out.println("No tiene entrada por funcion, entra aca por primera vez, y el nombre del parametro es: " + simboloParametro.getLexeme());
-                            //no hay entrada por funcion, debo hacer una entrada por funcion y darle una entrada por parametro formal a este
-                            listaPorLambda = simboloParametro.getListReferenciaLambda();
-                            HashMap<String, List<String>> hashMapPorParametroFormal = new HashMap<>();
-                            hashMapPorParametroFormal.put(simboloParametro.getLexeme(), listaPorLambda);
-                            lambdaExec.put(nombreFunc, hashMapPorParametroFormal);
-                        } else {
-                            System.out.println("Tiene entrada por funcion, entra por segunda o mas veces");
-                            //hay hashmapPorFuncion, debo chequear si tiene entrada por el parametro lambda, si no tiene, insertarla y consumir, si tiene, solo consumir
-                            listaPorLambda = hashMapPorFuncion.get(simboloParametro.getLexeme());
-                            if (listaPorLambda == null){
-                                System.out.println("No tiene entrada por este parametro formal, entra aca por primera vez");
-                                //no existe el del paramLambda, debo crearlo y agregarlo al hashmap de la funcion
-                                listaPorLambda = simboloParametro.getListReferenciaLambda();
-                                hashMapPorFuncion.put(simboloParametro.getLexeme(), listaPorLambda);
-                            }
-                        }
-                        //aca afuera, ya podria consumir del hashMap del parametro lambda, que es por copia, puedo consumir en orden en teoria
-                        //String proximoLlamadoALambda = listaPorLambda.remove(0);
 
-                        //LO QUE SIGUE ES SOLO PARA OBTENER LA LISTA DE PARAMETROS REALES POR PARAMETRO LAMBDA
-                        HashMap<String, List<String>> hashMapPorFuncionParamReal = lambdaRealParams.get(nombreFunc);
-                        List<String> listaRealParamsPorLambda;
-                        if(hashMapPorFuncionParamReal == null){
-                            //no hay entrada por funcion, debo hacer una entrada por funcion y darle una entrada por parametro formal a este
-                            listaRealParamsPorLambda = simboloParametro.getListaRealParamsLambda();
-                            HashMap<String, List<String>> hashMapPorParametrosReales = new HashMap<>();
-                            hashMapPorParametrosReales.put(simboloParametro.getLexeme(), listaRealParamsPorLambda);
-                            lambdaExec.put(nombreFunc, hashMapPorParametrosReales);
-                        } else {
-                            //hay hashmapPorFuncion, debo chequear si tiene entrada por el parametro lambda, si no tiene, insertarla y consumir, si tiene, solo consumir
-                            listaRealParamsPorLambda = hashMapPorFuncionParamReal.get(simboloParametro.getLexeme());
-                            if (listaRealParamsPorLambda == null){
-                                //no existe el del paramLambda, debo crearlo y agregarlo al hashmap de la funcion
-                                listaRealParamsPorLambda = simboloParametro.getListaRealParamsLambda();
-                                hashMapPorFuncionParamReal.put(simboloParametro.getLexeme(), listaRealParamsPorLambda);
-                            }
-                        } */
-                            //ahora deberia poder obtener cada real_param correctamente
-                            //String nombreParamReal = listaRealParamsPorLambda.remove(0);
-                        /*
-                        //ahora que guarde el pointer, debo generar las instrucciones, pero antes requiero del nombre de la lambda, renombrado
-                        String nombreLambda = simboloParametro.getReferenciaLambda().replace("@", "").replace(":", "_");
-                        if (hashmapLambda.get(nombreParametroRenamed) == null) {
-                            //no existe, lo creo
-                            List<String> listLambda = new ArrayList<>();
-                            listLambda.add(nombreLambda);
-                            hashmapLambda.put(nombreParametroRenamed, listLambda);
-                        } else {
-                            hashmapLambda.get(nombreParametroRenamed).add(nombreLambda);
-                        }*/
                             //ahora genero instrucciones
                             String llamadoLambdaRenombrado = proximoLlamadoALambda.replace("@", "").replace(":", "_").toLowerCase();
                             currentSegment.append("MOV ").append(lambdaPointer).append(", OFFSET ").append(llamadoLambdaRenombrado).append("\n");
@@ -293,11 +239,11 @@ public class CodeGenerator {
                 currentSegment.append("CALL ").append(nameFuncMASM.toLowerCase()).append("\n");
             } else { //es un llamado a funcion lambda
 
-                System.out.println("ENTRO POR ACA PORQUE " + parte + "ES UN LLAMADO A LAMBDA");
+                //System.out.println("ENTRO POR ACA PORQUE " + parte + "ES UN LLAMADO A LAMBDA");
 
                 String nombreFunc = nameFunc.substring(nameFunc.indexOf(":") + 1);
-                System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA: " + nombreFunc);
-                System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA (el param formal): " + nameFunc);
+                //System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA: " + nombreFunc);
+                //System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA (el param formal): " + nameFunc);
 
 
                 Symbol simboloParametro = st.getSymbol(nameFunc);
@@ -306,18 +252,18 @@ public class CodeGenerator {
                 HashMap<String, List<String>> hashMapPorFuncion = lambdaExec.get(nombreFunc);
                 List<String> listaPorLambda;
                 if(hashMapPorFuncion == null){
-                    System.out.println("No tiene entrada por funcion, entra aca por primera vez, y el nombre del parametro es: " + simboloParametro.getLexeme());
+                    //System.out.println("No tiene entrada por funcion, entra aca por primera vez, y el nombre del parametro es: " + simboloParametro.getLexeme());
                     //no hay entrada por funcion, debo hacer una entrada por funcion y darle una entrada por parametro formal a este
                     listaPorLambda = simboloParametro.getListReferenciaLambda();
                     HashMap<String, List<String>> hashMapPorParametroFormal = new HashMap<>();
                     hashMapPorParametroFormal.put(simboloParametro.getLexeme(), listaPorLambda);
                     lambdaExec.put(nombreFunc, hashMapPorParametroFormal);
                 } else {
-                    System.out.println("Tiene entrada por funcion, entra por segunda o mas veces");
+                    //System.out.println("Tiene entrada por funcion, entra por segunda o mas veces");
                     //hay hashmapPorFuncion, debo chequear si tiene entrada por el parametro lambda, si no tiene, insertarla y consumir, si tiene, solo consumir
                     listaPorLambda = hashMapPorFuncion.get(simboloParametro.getLexeme());
                     if (listaPorLambda == null){
-                        System.out.println("No tiene entrada por este parametro formal, entra aca por primera vez");
+                        //System.out.println("No tiene entrada por este parametro formal, entra aca por primera vez");
                         //no existe el del paramLambda, debo crearlo y agregarlo al hashmap de la funcion
                         listaPorLambda = simboloParametro.getListReferenciaLambda();
                         hashMapPorFuncion.put(simboloParametro.getLexeme(), listaPorLambda);
@@ -347,7 +293,7 @@ public class CodeGenerator {
                 // 1. pasar del param_formal_data a param_formal_lambda el dato 2. poner el pointer en EAX 3. llamar a funcion lambda
                 String nombreParametroLambdaRenamed = nameFunc.replace(":", "_").toLowerCase();
                 //tengo la referencia a lambda, osea, puedo
-                System.out.println("El nombreParametroLambdaRenamed es: "  + nombreParametroLambdaRenamed);
+                //System.out.println("El nombreParametroLambdaRenamed es: "  + nombreParametroLambdaRenamed);
                 String primerReferenciaLambda = symbol.getReferenciaLambda();
                 //ahora deberia tener la referencia a lambda correspondiente al primer llamado sobre este parametro formal lambda (es el nombre ya directo de la lambda)
                 //genero las instrucciones para cargar la data en el parametro formal de la lambda, desde el parametro formal de tipo lambda
@@ -392,7 +338,7 @@ public class CodeGenerator {
                     parte = getRenamedVariable(parte);
                 } else if (parte.startsWith("&")) {
                     //es una cadena de caracteres
-                    System.out.println("Entra por aca, " + parte + " es cadena de caracteres");
+                    //System.out.println("Entra por aca, " + parte + " es cadena de caracteres");
                     parte = getRenamedStringChar(parte);
                 } else {
                     parte = getRenamedConstant(parte);
@@ -401,7 +347,7 @@ public class CodeGenerator {
                 parte = nombreParte;
             }
             //habiendo renombrado la parte o no, y habiendo convertido a float, o no, ya se agrega directamente a la pila de operandos.
-            System.out.println("Agrego este renombrado a la pila de operandos: ");
+            //System.out.println("Agrego este renombrado a la pila de operandos: ");
             operandos.push(parte);
         } else if (listaComparadores.contains(parte)) {
             operandos.add(parte);}

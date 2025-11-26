@@ -36,6 +36,7 @@ TEST%COMPLETE {
     }
 
     int VAR1;
+    VAR1 := -221I;
 
     VAR1 :=  F1(VAR1 -> A, -220I -> B);
     print(VAR1);

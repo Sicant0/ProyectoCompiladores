@@ -1,0 +1,16 @@
+@TEST DONDE HAY LLAMADO A FUNCION EN PARAM_REAL DE LLAMADO A OTRA FUNCION, Y FUNCION EN EXPR.
+TEST {
+    int F1(int A, cvr int B){
+        A := B * 1I;
+        B := -22.F+2 + A;
+        return(B);
+    }
+
+    int VAR1;
+    int VAR2;
+
+    VAR2 := 0I;
+    VAR1 := F1(F1(22I -> A, VAR2 -> B) -> A, VAR2 -> B) + 200I;
+    print(VAR1);
+    print(VAR2);
+}

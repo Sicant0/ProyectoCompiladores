@@ -1248,7 +1248,7 @@ final static String yyrule[] = {
                 //System.out.println("Nombre variable: " + variableInCurrentScope);
                 //System.out.println("Nombre en token: " + variable.getLexeme());
             } else {
-                System.out.println("Error de re-declaración: la variable " + v + " ya ha sido declarada.");
+                System.out.println("Linea " + lexer.getLineNumber() + ": Error de re-declaración: la variable " + v + " ya ha sido declarada.");
                 syntacticErrors[0]++;
                 break;
             }
@@ -1296,7 +1296,7 @@ final static String yyrule[] = {
         //defino la cantidad máxima entre variables o constantes
         if (vars.length < consts.length){
             //mas elementos del lado derecho de la asignacion multiple
-            System.out.println("Error: la asignación múltiple posee más constantes a asignar que variables donde asignarlas.");
+            System.out.println("Linea " + lexer.getLineNumber() + ": Error: la asignación múltiple posee más constantes a asignar que variables donde asignarlas.");
             syntacticErrors[0]++;
         } else if (vars.length >= consts.length){
             max = vars.length;

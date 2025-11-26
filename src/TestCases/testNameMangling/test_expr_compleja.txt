@@ -1,3 +1,4 @@
+@TEST DE UNA EXPRESION COMPLEJA (CONTIENE LLAMADO A FUNCION, CONSTANTES ENTERAS Y CONSTANTES FLOTANTES)
 TEST {
     int F1(int A, int B) {
         A := 22I;
@@ -7,5 +8,6 @@ TEST {
 
     int VAR1, VAR2;
     VAR1, VAR2 = 0I, 22I;
-    VAR1 := F1(VAR1 -> B, VAR2 -> A) / 20I + 250I * 2I - 250.5F+22;
+    VAR1 := F1(VAR1 -> B, VAR2 -> A) / 20I + 250I * 2I - 250.5F+2;
+    print(VAR1);
 }

@@ -869,7 +869,7 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
                 //System.out.println("Nombre variable: " + variableInCurrentScope);
                 //System.out.println("Nombre en token: " + variable.getLexeme());
             } else {
-                System.out.println("Error de re-declaración: la variable " + v + " ya ha sido declarada.");
+                System.out.println("Linea " + lexer.getLineNumber() + ": Error de re-declaración: la variable " + v + " ya ha sido declarada.");
                 syntacticErrors[0]++;
                 break;
             }
@@ -917,14 +917,14 @@ factor_simple   : INT_CONST {check_integer_const_bounds_positive( ((Token)$1.obj
         //defino la cantidad máxima entre variables o constantes
         if (vars.length < consts.length){
             //mas elementos del lado derecho de la asignacion multiple
-            System.out.println("Error: la asignación múltiple posee más constantes a asignar que variables donde asignarlas.");
+            System.out.println("Linea " + lexer.getLineNumber() + ": Error: la asignación múltiple posee más constantes a asignar que variables donde asignarlas.");
             syntacticErrors[0]++;
         } else if (vars.length >= consts.length){
             max = vars.length;
             if (vars.length > consts.length){
                 //mas elementos del lado izquierdo de la asignacion multiple
                 int inicio = ctes.size();
-                System.out.println("Warning: la asignación múltiple posee más variables dónde asignar que constantes asignables, se asignará 0 a las variables para las que no haya constantes definidas.");
+                System.out.println("Linea " + lexer.getLineNumber() + ": Warning: la asignación múltiple posee más variables dónde asignar que constantes asignables, se asignará 0 a las variables para las que no haya constantes definidas.");
                 for (int j = inicio; j < max; j++) {
                     ctes.add("0I");
                     Symbol cero = st.getSymbol("0I");

@@ -1,0 +1,5 @@
+@TEST DE DIVISION POR CERO
+TEST {
+    int VAR1;
+    VAR1 := 220.F+2 / 0I;
+}
