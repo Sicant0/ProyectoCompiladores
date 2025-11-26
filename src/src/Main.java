@@ -21,14 +21,13 @@ public class Main {
                 throw new RuntimeException(e);
             }
             lexer.setSymbolTable(symbolTable);
-            System.out.println("Proceso de analisis lexico finalizado, errores encontrados: " + amountErrors[0] + ".\n");
             Parser parser = new Parser (lexer, symbolTable, polacaInversa, amountErrors);
             parser.run();
             //controlar si hay errores.
             //System.out.println("Fin de compilacion");
             symbolTable.cleanSymbolTable();
             symbolTable.printSymbolTable();
-            System.out.println("Proceso de analisis semantico finalizado, errores encontrados: " + amountErrors[0] + ".\n");
+            System.out.println("Proceso de analisis lexico y semantico finalizado, errores encontrados: " + amountErrors[0] + ".\n");
             System.out.println("Contenido de representacion intermedia de tipo notacion polaca inversa: ");
             for(int i=0; i<polacaInversa.size(); i++){
                 System.out.println("Indice: " + i + ". Elemento: " + polacaInversa.get(i));
