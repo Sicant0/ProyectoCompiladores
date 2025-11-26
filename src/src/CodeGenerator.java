@@ -180,7 +180,7 @@ public class CodeGenerator {
                         Symbol simboloParametro = st.getSymbol(parametro);
                         if (simboloParametro.getType() != null && simboloParametro.getType().equals("lambda")) {
                             //tiene un parametro lambda, debo generar las instrucciones para que el pointer del parametro lambda y el param real de lamba queden correctos
-                            String nombreParametroRenamed = simboloParametro.getLexeme().replace("@", "").replace(":", "_");
+                            String nombreParametroRenamed = simboloParametro.getLexeme().replace("@", "").replace(":", "_").toLowerCase();
                             String lambdaPointer = nombreParametroRenamed + "_pointer";
                             if (st.getSymbol(lambdaPointer) == null) {
                                 //no se declaro aun, creo simbolo, lo meto en la tabla de simbolos
@@ -253,29 +253,35 @@ public class CodeGenerator {
                             hashmapLambda.get(nombreParametroRenamed).add(nombreLambda);
                         }*/
                             //ahora genero instrucciones
-                            currentSegment.append("MOV ").append(lambdaPointer).append(", OFFSET ").append(proximoLlamadoALambda).append("\n");
+                            String llamadoLambdaRenombrado = proximoLlamadoALambda.replace("@", "").replace(":", "_").toLowerCase();
+                            currentSegment.append("MOV ").append(lambdaPointer).append(", OFFSET ").append(llamadoLambdaRenombrado).append("\n");
                             //me falta mover el parametro real para que lo pueda usar el llamado de lambda
                             String lambdaData = nombreParametroRenamed + "_data";
                             if (st.getSymbol(lambdaData) == null) {
                                 Symbol symbolLambdaData = new Symbol(lambdaData);
                                 st.putSymbol(lambdaData, symbolLambdaData);
                             }
-                            String nombreParamRealRenamed = nombreParamReal.replace("@", "").replace(":", "_");
                             String auxVar;
-                            System.out.println("Este es el param_real que tengo que usar: " + nombreParamRealRenamed);
-                            if (tablaRenombres.get(nombreParamRealRenamed) == null) {
-                                //no se renombro todavia
+                            System.out.println("Este es el param_real que tengo que usar: " + nombreParamReal);
+                            for (Map.Entry<String, String> entry : tablaRenombres.entrySet()) {
+                                String key = entry.getKey();
+                                String value = entry.getValue();
+                                System.out.println(key + " → " + value);
+                            }
+                            if (tablaRenombres.get(nombreParamReal) == null) {
+                                //no se renombro todavia, en realidad si puede haber sido renombrada, porque puede o no haber aparecido en la polaca.
                                 if (nombreParamReal.contains(":") || nombreParamReal.endsWith("I")) {
                                     if (nombreParamReal.contains(":")) {
-                                        auxVar = getRenamedVariable(nombreParamRealRenamed);
+                                        auxVar = getRenamedVariable(nombreParamReal);
                                     } else {
-                                        auxVar = getRenamedVariable(nombreParamRealRenamed);
+                                        auxVar = getRenamedConstant(nombreParamReal);
                                     }
                                 } else {
-                                    auxVar = getAuxVarConvertedIfFloatOperand(nombreParamRealRenamed);
+                                    String float_const = getRenamedConstant(nombreParamReal);
+                                    auxVar = getConvertedFloat(float_const);
                                 }
                             } else {
-                                auxVar = tablaRenombres.get(nombreParamRealRenamed);
+                                auxVar = tablaRenombres.get(nombreParamReal);
                             }
                             currentSegment.append("MOV AX, ").append(auxVar).append("\n");
                             currentSegment.append("MOV ").append(lambdaData).append(", AX").append("\n");
@@ -337,7 +343,7 @@ public class CodeGenerator {
                 //ESTO ES PROPIO DEL LLAMADO LAMBDA, ANTES, DEBO GENERAR ESTRUCTURAS PARA CUANDO LLAME A LA FUNCION.
 
                 // 1. pasar del param_formal_data a param_formal_lambda el dato 2. poner el pointer en EAX 3. llamar a funcion lambda
-                String nombreParametroLambdaRenamed = nameFunc.replace(":", "_");
+                String nombreParametroLambdaRenamed = nameFunc.replace(":", "_").toLowerCase();
                 //tengo la referencia a lambda, osea, puedo
                 System.out.println("El nombreParametroLambdaRenamed es: "  + nombreParametroLambdaRenamed);
                 String primerReferenciaLambda = symbol.getReferenciaLambda();
@@ -347,7 +353,8 @@ public class CodeGenerator {
                 currentSegment.append("MOV AX, ").append(nombreDataLambda).append("\n");
                 //ahora necesito el nombre del parametro formal de la funcion lambda (a_lambda0, por ejemplo)
                 String nombreParamFormalDeLambda =  st.getSymbol(primerReferenciaLambda).getParametersFunc().getFirst();
-                currentSegment.append("MOV ").append(nombreParamFormalDeLambda).append(", AX").append("\n");
+                String renamedFormalParamLambda = getRenamedVariable(nombreParamFormalDeLambda);
+                currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
                 //AHORA DEBO CARGAR EL POINTER DEL PARAMETRO TIPO LAMBDA EN EAX, Y LLAMAR EAX
                 String nombrePointerToLambda = nombreParametroLambdaRenamed + "_pointer";
                 currentSegment.append("MOV EAX, ").append(nombrePointerToLambda).append("\n");
