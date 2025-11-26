@@ -36,6 +36,7 @@ public class Symbol {
         this.stringValue = null;
         this.numberOfInstances = 1;
         this.type = "int";
+        this.use = "var";
     }
 
     // Constructor para cadenas multilinea y constantes
@@ -222,5 +223,7 @@ public class Symbol {
         return new ArrayList<>(this.parametrosRealesLambda);
     }
 
-
+    public String getTipoDevuelto() {
+        return tipoDevuelto;
+    }
 }

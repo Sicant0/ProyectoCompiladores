@@ -26,6 +26,7 @@ public class Main {
             parser.run();
             //controlar si hay errores.
             //System.out.println("Fin de compilacion");
+            symbolTable.cleanSymbolTable();
             symbolTable.printSymbolTable();
             System.out.println("Proceso de analisis semantico finalizado, errores encontrados: " + amountErrors[0] + ".\n");
             System.out.println("Contenido de representacion intermedia de tipo notacion polaca inversa: ");
@@ -36,6 +37,8 @@ public class Main {
                 //genero el código assembler
                 CodeGenerator codeGenerator = new CodeGenerator(symbolTable, polacaInversa);
                 codeGenerator.generacionCodigo();
+                System.out.println("\n");
+                symbolTable.printSymbolTable();
             } else {
                 System.out.println("Error: generacion de codigo abortada. Se han encontrado " + amountErrors[0] + " errores durante la compilacion.");
             }

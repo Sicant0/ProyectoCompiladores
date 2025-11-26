@@ -209,12 +209,12 @@ public class CodeGenerator {
                                 st.putSymbol(lambdaData, symbolLambdaData);
                             }
                             String auxVar;
-                            System.out.println("Este es el param_real que tengo que usar: " + nombreParamReal);
+                            /*System.out.println("Este es el param_real que tengo que usar: " + nombreParamReal);
                             for (Map.Entry<String, String> entry : tablaRenombres.entrySet()) {
                                 String key = entry.getKey();
                                 String value = entry.getValue();
                                 System.out.println(key + " → " + value);
-                            }
+                            }*/
                             if (tablaRenombres.get(nombreParamReal) == null) {
                                 //no se renombro todavia, en realidad si puede haber sido renombrada, porque puede o no haber aparecido en la polaca.
                                 if (nombreParamReal.contains(":") || nombreParamReal.endsWith("I")) {
@@ -375,11 +375,7 @@ public class CodeGenerator {
         //hay que insertar un TAG en el codigo indicando INICIO de funcion
         String nameFunc = funcCallLabel.substring(funcCallLabel.indexOf(" ") + 1); //nombre pelado de funcion
         String nameFuncMASM;
-        boolean esLambda = false;
-        Symbol funcionSymbol = st.getSymbol(nameFunc);
-        if (!funcionSymbol.getUse().equals("funcion")){
-            esLambda = true;
-        }
+
         //Aqui debajo normalizo el nombre de funcion; si tengo F1:F2:MAIN, quedaria f1_f2_main
         nameFuncMASM = nameFunc.replace(":", "_").replace("@", "");
 
@@ -392,19 +388,7 @@ public class CodeGenerator {
         codigoFuncion.append("SUB ESP, 4\n");
         codigoFuncion.append("PUSH EDI\n");
         codigoFuncion.append("PUSH ESI\n");
-        //antes, le inserto a lambda su instruccion de asignacion a parametro lambda
-        /*if (esLambda){
-            String paramFormalDeLambda = funcionSymbol.getParametersFunc().removeFirst();
-            String paramFormalDeLambdaRenombrado = tablaRenombres.get(paramFormalDeLambda);
-            if (paramFormalDeLambdaRenombrado != null){
-                paramFormalDeLambdaRenombrado = paramFormalDeLambda.replace(":", "_").replace("@", "_");
-                Symbol copiaFormalParamLambda = st.getSymbol(paramFormalDeLambda).getCopy();
-                copiaFormalParamLambda.setLexeme(paramFormalDeLambdaRenombrado);
-                st.deleteSymbol(paramFormalDeLambda);
-                st.putSymbol(copiaFormalParamLambda.getLexeme(), copiaFormalParamLambda);
-            }
-            codigoFuncion.append("MOV ").append(paramFormalDeLambdaRenombrado).append(", AX");
-        }*/
+
         //ahora debo crear un par en el funcRecord, para luego ver en donde incorporar instrucciones
         funcRecord.put(nameFuncMASMLowercase, codigoFuncion);
         stackFunc.push(nameFuncMASMLowercase);
