@@ -1,3 +1,4 @@
+@TEST SOBRE ERRORES EN EL USO DE VARIABLES PREFIJADAS
 TEST {
     int VAR1, VAR2;
 
@@ -16,5 +17,6 @@ TEST {
     @Error porque intenta utilizar una variable de un scope que NO existe.
     int F3(int D){
         D := F4.F; @no existe ni la funcion ni la variable.
+        return (D);
     }
 }

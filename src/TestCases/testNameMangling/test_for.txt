@@ -1,3 +1,4 @@
+@TEST DE UN FOR ANIDADO
 P2 {
     int VAR1, VAR2;
     VAR1 := 0I;

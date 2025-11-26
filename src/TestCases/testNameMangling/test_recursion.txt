@@ -1,10 +1,10 @@
-@operadores de comparacion <=, ==, =!, >= --> PROBARLOS
-
+@TEST DE RECURSION (TIENE CASO BASE OBVIAMENTE, SINO NO FUNCIONARIA COMO EN CUALQUIER LENGUAJE)
 TEST%RECURSION {
     int F1(int A){
         int B;
         B := A + 1I;
         if (B < 5I){
+            print(B);
             B := F1(B -> A);
         } endif;
         return (B);

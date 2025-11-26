@@ -1,3 +1,4 @@
+@ESTE ES SOLO UN TEST DE DECLARACION DE FUNCIONES, ANIDADAS O NO, NO GENERA CODIGO PORQUE TIENE UNA REDECLARACION DE FUNCION.
 TEST%FUNC%DECL {
     @funcion definida correctamente, con parámetros def
     int F1(int A, int B) {

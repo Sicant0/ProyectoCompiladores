@@ -1,3 +1,4 @@
+@TEST DE FUNCION CON PARAMETROS DEF
 TEST%FUNC%DECL {
     int VAR1, VAR2;
 
@@ -9,4 +10,5 @@ TEST%FUNC%DECL {
     }
 
     VAR1 := F1(VAR2 -> A, VAR2 -> B);
+    print(VAR1);
 }

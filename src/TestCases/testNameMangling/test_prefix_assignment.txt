@@ -1,7 +1,8 @@
+@SIMPLEMENTE TESTEA QUE FUNCIONE CORRECTAMENTE LA ASIGNACION DE UNA VARIABLE NO LOCAL PREFIJADA. GENERA CODIGO ASM PERO NO IMPRIME NADA POR NO TENER SENTENCIAS EJECUTABLES EN MAIN.
 TEST%FUNC%DECL {
     @funcion definida correctamente, con parámetros def
     int F1(int A, int B) {
-        int A, B;
+        @int A, B;
         int F2 (int A){
             A := F1.A;
             return (A);

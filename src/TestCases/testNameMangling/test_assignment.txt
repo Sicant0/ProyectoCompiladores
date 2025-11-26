@@ -1,3 +1,4 @@
+@TEST DE ASIGNACION
 P1 {
     int VAR1, VAR2;
     VAR1 := -12I;

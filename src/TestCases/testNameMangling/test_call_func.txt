@@ -1,3 +1,5 @@
+@TEST DE LLAMADOS A FUNCIONES, INCLUIDAS FUNCIONES ANIDADAS
+
 TEST%FUNC%DECL {
     @funcion definida correctamente, con parámetros def
     int F1(int A, int B) {

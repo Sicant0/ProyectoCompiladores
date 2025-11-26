@@ -1,19 +1,13 @@
+@TEST SOBRE LOS POSIBLES CASOS DE ASIGNACION MULTIPLE, CONSIDERANDO CASOS DONDE HAY MENOR CANTIDAD DE CONST QUE DE VARIABLES Y VICEVERSA.
 P1 {
     int VAR1, VAR2;
     @misma cantidad de cada lado
     VAR1, VAR2 = 12I, -121I;
     @menor cantidad de const que variables (warning)
     VAR1, VAR2 = -10I;
+
+    @SI QUIERE GENERAR CODIGO ASM, SIMPLEMENTE COMENTE LA LINEA INFERIOR.
+
     @menor cantidad de variables que constantes (error)
     VAR1 = -20I, 220I;
 }
-
-VAR1 := 220I + 240I * 2I;
-
-240I
-2I
-*
-220i
-+
-VAR1
-:=

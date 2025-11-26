@@ -1,3 +1,4 @@
+@TEST DE LLAMADO CVR DE FUNCION
 TEST%FUNC%DECL {
     int VAR1, VAR2;
     @funcion definida correctamente, cvr

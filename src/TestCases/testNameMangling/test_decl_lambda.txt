@@ -7,4 +7,5 @@ TEST%LAMBDA {
     }
     VAR1 := 20I;
     VAR1 := F3( (int D) {print(D);} -> A, VAR1 -> C);
+    print(VAR1);
 }
