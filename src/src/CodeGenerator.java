@@ -124,18 +124,10 @@ public class CodeGenerator {
                 Symbol symbol = st.getSymbol(key);
                 String stringValue = "\"" + symbol.getStringValue() + "\"";
                 dataSegment.append(key).append(" DB ").append(stringValue).append(", 0\n");
-            } else if (key.equals("Aux_Print_Int") || key.equals("Aux_Print_Float")){
-                if (key.equals("Aux_Print_Int")){
-                    dataSegment.append("Aux_Print_Int").append(" DD ?").append("\n");
-                } else {
+            } else if (key.equals("Aux_Print_Float")) {
                     dataSegment.append("Aux_Print_Float").append(" DQ ?").append("\n");
-                }
             } else if (key.endsWith("_pointer")) {
                 //para punteros a funciones lambda
-                dataSegment.append(key).append(" DD ?").append("\n");
-            } else if (key.endsWith("_data")){
-                //para data de funciones lambda
-                //dataSegment.append(key).append(" DW ?").append("\n");
                 dataSegment.append(key).append(" DD ?").append("\n");
             } else if (key.startsWith("_") || key.startsWith("AuxVar")){
                 //es variable auxiliar o variable de usuario
@@ -192,11 +184,11 @@ public class CodeGenerator {
                             String llamadoLambdaRenombrado = proximoLlamadoALambda.replace("@", "").replace(":", "_").toLowerCase();
                             currentSegment.append("MOV ").append(lambdaPointer).append(", OFFSET ").append(llamadoLambdaRenombrado).append("\n");
                             //me falta mover el parametro real para que lo pueda usar el llamado de lambda
-                            String lambdaData = nombreParametroRenamed + "_data";
+                            /*String lambdaData = nombreParametroRenamed + "_data";
                             if (st.getSymbol(lambdaData) == null) {
                                 Symbol symbolLambdaData = new Symbol(lambdaData);
                                 st.putSymbol(lambdaData, symbolLambdaData);
-                            }
+                            }*/
                         }
                     }
                 }
@@ -218,7 +210,7 @@ public class CodeGenerator {
                 String primerReferenciaLambda = symbol.getReferenciaLambda();
                 //ahora deberia tener la referencia a lambda correspondiente al primer llamado sobre este parametro formal lambda (es el nombre ya directo de la lambda)
                 //genero las instrucciones para cargar la data en el parametro formal de la lambda, desde el parametro formal de tipo lambda
-                String nombreDataLambda = nombreParametroLambdaRenamed + "_data";
+                //String nombreDataLambda = nombreParametroLambdaRenamed + "_data";
                 //currentSegment.append("MOV AX, ").append(nombreDataLambda).append("\n");
                 //esto es nuevo
                 String nombreParametroReal = simboloParametro.getParameterRealLambda();

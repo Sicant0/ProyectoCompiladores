@@ -26,6 +26,7 @@ public class SymbolTable {
             Symbol symbol = table.get(key);
             if (symbol.getStringValue() != null) {
                 //es una cadena de caracteres
+                System.out.println("Lexema: " + symbol.getLexeme() + " | StringValue: " + symbol.getStringValue() + " | Number of instances: " + symbol.getNumberOfInstances());
             } else if (symbol.getNumericValue() != null) {
                 //es una constante
                 System.out.println("Lexema: " + symbol.getLexeme() + " | NumericValue: " + symbol.getNumericValue() + " | Number of instances: " + symbol.getNumberOfInstances());

@@ -6,15 +6,8 @@
 2. Abrir CLI
 3. Ejecutar el siguiente comando: ***java -jar compilador_grupo12.jar /path/to/file.txt***
 
-## Utilizando los archivos compilados (.class):
-
-1. Luego de haber clonado el repositorio, acceder al directorio /build dentro del mismo (ProyectoCompiladores/build)
-2. Abrir CLI
-3. Ejecutar el siguiente comando: ***java Main /path/to/file.txt***
-
-
 # Pasos para ejecutar archivo assembler (.asm)
-Dada la generacion de codigo assembler, este se ubica en */ProyectoCompiladores/build/asmCode*
+Dada la generacion de codigo assembler, este se ubica en */ProyectoCompiladores/asmCode*
 <br>**Aclaracion**: Antes de poder ejecutar el codigo, asegurese de tener instalada la version de MASM brindada por la catedra
 <br>Ahora si, los pasos:
 1. Abrir CLI en la ubicacion indicada anteriormente
