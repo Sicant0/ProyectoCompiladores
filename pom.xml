@@ -4,31 +4,29 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.yourname</groupId>
-    <artifactId>your-project-name</artifactId>
+    <groupId>com.compiladores</groupId>
+    <artifactId>proyecto-compiladores</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         
         <sonar.sources>src/src</sonar.sources>
-        <sonar.java.binaries>target/classes</sonar.java.binaries>
+        <sonar.java.binaries>build</sonar.java.binaries>
+        <sonar.tests>src/TestCases</sonar.tests>
+        
+        <sonar.exclusions>
+            **/Parser.java,
+            **/ParserVal.java,
+            **/y.output,
+            **/*.iml,
+            **/*.jar
+        </sonar.exclusions>
     </properties>
 
     <build>
         <sourceDirectory>src/src</sourceDirectory>
-        
-        <plugins>
-            <plugin>
-                <groupId>org.sonarsource.scanner.maven</groupId>
-                <artifactId>sonar-maven-plugin</artifactId>
-                <version>4.0.0.4121</version>
-            </plugin>
-        </plugins>
     </build>
-
-    <dependencies>
-        </dependencies>
 </project>
