@@ -125,32 +125,14 @@ public class Symbol {
         return type;
     }}
 
-    /*public String getReferenciaLambda() {
-        if (referenciaLambda != null) {
-            if (!referenciaLambda.isEmpty()) {
-                //System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
-                return referenciaLambda.removeFirst();
-            } else {
-                //System.out.println("Esta vacio, no se porque");
-                return null;
-            }
-        } else {
-            //System.out.println("Directamente es null la lista de referencias");
-            return null;
-        }
-    }*/
-
     public String getReferenciaLambda(){
         if (referenciaLambda != null) {
             if (!referenciaLambda.isEmpty()) {
-                //System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
                 return referenciaLambda.getFirst();
             } else {
-                //System.out.println("Esta vacio, no se porque");
                 return null;
             }
         } else {
-            //System.out.println("Directamente es null la lista de referencias");
             return null;
         }
     }
@@ -166,14 +148,11 @@ public class Symbol {
     public String getParameterRealLambda() {
         if (parametrosRealesLambda != null) {
             if (!parametrosRealesLambda.isEmpty()) {
-                //System.out.println("No esta vacio, remuevo el nombre que deberia estar aca");
                 return parametrosRealesLambda.removeFirst();
             } else {
-                //System.out.println("Esta vacio, no se porque");
                 return null;
             }
         } else {
-            //System.out.println("Directamente es null la lista referencias a los parametros reales de la lambda");
             return null;
         }
     }
@@ -201,12 +180,6 @@ public class Symbol {
     }
 
     public void setReferenciaLambda(String referenciaLambda) {
-        /*if (referenciaLambda == null) {
-            System.out.println("Aca llega null aunque por fuera es distinto de null");
-        } else {
-            System.out.println("Aca llega distinto de null, es " + referenciaLambda);
-        }*/
-
         if (this.referenciaLambda == null){
             this.referenciaLambda = new ArrayList<>();
             this.referenciaLambda.add(referenciaLambda);
@@ -229,16 +202,10 @@ public class Symbol {
         if (this.parametrosRealesLambda == null) {
             this.parametrosRealesLambda = new ArrayList<>();
         }
-        //System.out.println("Llega este parametro real que debe darse a lambda: " + parameter);
         this.parametrosRealesLambda.add(parameter);
     }
 
     public List<String> getListReferenciaLambda(){
-        /*if (referenciaLambda == null) {
-            System.out.println("Esta vacia la lista de referencias a lambda de este simbolo: " + this.lexeme);
-        } else {
-            System.out.println("No esta vacia, la devuelvo");
-        }*/
         return new ArrayList<>(this.referenciaLambda);
     }
 

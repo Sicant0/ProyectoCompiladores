@@ -53,30 +53,15 @@ public class CodeGenerator {
 
     //esta funcion se encarga de generar el codigo final en el archivo .ASM
     public void generacionCodigo(){
-        //generarLabelErrorOverflow();
-        //generarLabelDivisionCero();
-        //agrego antes las rutinas de error que tratamos en el segmento de funciones
         generateErrorRoutines();
         for(String parte :  polacaInversa){
             determineOperation(parte);
         }
         dumpTablaSimboloContent();
-        //esto es SOLO DE TESTING
-        //System.out.println(""); //solo para separarlo de la polaca
-        //System.out.println(headerSegment.toString());
-        //System.out.println(dataSegment.toString());
-        //aca agrego cosas al codeSegment
-        //codeSegment.append(headerSegment).append("\n");
-        //aca el codeSegment tendria que contener todo, falta el header
-        //System.out.println(codeSegment);
-        //Relleno algunos aspectos de los segmentos (EL EXIT DEL MAIN Y LA VARIABLE QUE PERMITE QUE LA CONSOLA NO SE CIERRE)
-        //dataSegment.append("buffer DB 4 DUP(?)");
-        //mainSegment.append("INVOKE StdIn, addr buffer, 1\n");
         mainSegment.append("INVOKE ExitProcess, 0\n");
         codeSegment.append(mainSegment).append("\n");
         codeSegment.append(functionSegment.toString());
         codeSegment.append("END start\n");
-        //generar el .asm
         generateASMFile();
     }
 
@@ -151,17 +136,9 @@ public class CodeGenerator {
             String nameFunc = parte.substring(parte.indexOf(" ") + 1);
             Symbol symbol = st.getSymbol(nameFunc);
             String nameFuncMASM;
-            //System.out.println("EL simbolo se llama " + symbol.getLexeme());
-            //String nombreRefALambda = symbol.getReferenciaLambda();
-            //System.out.println("La referecia a lambda es: " +  nombreRefALambda);
-            //aca puede llegar uno que sea parametro de tipo lambda
             if (symbol.getType() == null || !symbol.getType().equals("lambda")){ //es un llamado normal
-
-                //System.out.println("ENTRO POR ACA PORQUE " + parte + "ES UN LLAMADO A FUNCION NORMAL");
-
                 String nombreFunc = symbol.getLexeme();
                 nameFuncMASM = nombreFunc.replace(":", "_");
-                //ACA DEBO AGREGAR LO NUEVO
                 List<String> listParametrosFuncionNoLambda = symbol.getParametersFunc();
                 for (String parametro : listParametrosFuncionNoLambda) {
                     if (tablaRenombres.get(parametro) != null){
@@ -179,40 +156,17 @@ public class CodeGenerator {
                             }
 
                             String proximoLlamadoALambda = simboloParametro.removeReferenciaLambda();
-
-                            //ahora genero instrucciones
                             String llamadoLambdaRenombrado = proximoLlamadoALambda.replace("@", "").replace(":", "_").toLowerCase();
                             currentSegment.append("MOV ").append(lambdaPointer).append(", OFFSET ").append(llamadoLambdaRenombrado).append("\n");
-                            //me falta mover el parametro real para que lo pueda usar el llamado de lambda
-                            /*String lambdaData = nombreParametroRenamed + "_data";
-                            if (st.getSymbol(lambdaData) == null) {
-                                Symbol symbolLambdaData = new Symbol(lambdaData);
-                                st.putSymbol(lambdaData, symbolLambdaData);
-                            }*/
                         }
                     }
                 }
                 currentSegment.append("CALL ").append(nameFuncMASM.toLowerCase()).append("\n");
             } else { //es un llamado a funcion lambda
-
-                //System.out.println("ENTRO POR ACA PORQUE " + parte + "ES UN LLAMADO A LAMBDA");
-
                 String nombreFunc = nameFunc.substring(nameFunc.indexOf(":") + 1);
-                //System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA: " + nombreFunc);
-                //System.out.println("ESTE ES EL NOMBRE QUE FORME PARA LA ESTRUCTURA (el param formal): " + nameFunc);
-
                 Symbol simboloParametro = st.getSymbol(nameFunc);
-
-                // 1. pasar del param_formal_data a param_formal_lambda el dato 2. poner el pointer en EAX 3. llamar a funcion lambda
                 String nombreParametroLambdaRenamed = nameFunc.replace(":", "_").toLowerCase();
-                //tengo la referencia a lambda, osea, puedo
-                //System.out.println("El nombreParametroLambdaRenamed es: "  + nombreParametroLambdaRenamed);
                 String primerReferenciaLambda = symbol.getReferenciaLambda();
-                //ahora deberia tener la referencia a lambda correspondiente al primer llamado sobre este parametro formal lambda (es el nombre ya directo de la lambda)
-                //genero las instrucciones para cargar la data en el parametro formal de la lambda, desde el parametro formal de tipo lambda
-                //String nombreDataLambda = nombreParametroLambdaRenamed + "_data";
-                //currentSegment.append("MOV AX, ").append(nombreDataLambda).append("\n");
-                //esto es nuevo
                 String nombreParametroReal = simboloParametro.getParameterRealLambda();
                 String nombreParamRealRenombrado = tablaRenombres.get(nombreParametroReal);
                 if( nombreParamRealRenombrado == null){
@@ -228,19 +182,13 @@ public class CodeGenerator {
                     nombreParamRealRenombrado = auxVar;
                 }
                 currentSegment.append("MOV AX, ").append(nombreParamRealRenombrado).append("\n");
-                /*currentSegment.append("MOV EAX, ").append(nombreDataLambda).append("\n");
-                currentSegment.append("MOV AX, [EAX]").append("\n");*/
-                //aca termina lo nuevo
-                //ahora necesito el nombre del parametro formal de la funcion lambda (a_lambda0, por ejemplo)
                 String nombreParamFormalDeLambda =  st.getSymbol(primerReferenciaLambda).getParametersFunc().getFirst();
                 System.out.println("Este es el nombreParamFormalDeLambda: " + nombreParamFormalDeLambda);
                 String renamedFormalParamLambda = tablaRenombres.get(nombreParamFormalDeLambda);
                 if (renamedFormalParamLambda == null) {
                     renamedFormalParamLambda = getRenamedVariable(nombreParamFormalDeLambda);
                 }
-                //currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
                 currentSegment.append("MOV ").append(renamedFormalParamLambda).append(", AX").append("\n");
-                //AHORA DEBO CARGAR EL POINTER DEL PARAMETRO TIPO LAMBDA EN EAX, Y LLAMAR EAX
                 String nombrePointerToLambda = nombreParametroLambdaRenamed + "_pointer";
                 currentSegment.append("MOV EAX, ").append(nombrePointerToLambda).append("\n");
                 currentSegment.append("CALL EAX\n");
@@ -270,7 +218,6 @@ public class CodeGenerator {
                     parte = getRenamedVariable(parte);
                 } else if (parte.startsWith("&")) {
                     //es una cadena de caracteres
-                    //System.out.println("Entra por aca, " + parte + " es cadena de caracteres");
                     parte = getRenamedStringChar(parte);
                 } else {
                     parte = getRenamedConstant(parte);
@@ -279,7 +226,6 @@ public class CodeGenerator {
                 parte = nombreParte;
             }
             //habiendo renombrado la parte o no, y habiendo convertido a float, o no, ya se agrega directamente a la pila de operandos.
-            //System.out.println("Agrego este renombrado a la pila de operandos: ");
             operandos.push(parte);
         } else if (listaComparadores.contains(parte)) {
             operandos.add(parte);}
@@ -320,7 +266,6 @@ public class CodeGenerator {
         codigoFuncion.append("SUB ESP, 4\n");
         codigoFuncion.append("PUSH EDI\n");
         codigoFuncion.append("PUSH ESI\n");
-
         //ahora debo crear un par en el funcRecord, para luego ver en donde incorporar instrucciones
         funcRecord.put(nameFuncMASMLowercase, codigoFuncion);
         stackFunc.push(nameFuncMASMLowercase);
@@ -329,7 +274,6 @@ public class CodeGenerator {
     private void generateEndOfFunc(){
         String nameFuncMASM = stackFunc.pop(); //saco del stack la funcion que termino
         StringBuilder codigoFuncionActual = funcRecord.get(nameFuncMASM); //obtengo el codigo pertenciente a la funcion actual
-        //ACA DEBO INSERTAR EL EPILOGUE PARA QUE SI HAYA PRINT, NO GENERE PROBLEMAS
         codigoFuncionActual.append("POP ESI\n");
         codigoFuncionActual.append("POP EDI\n");
         codigoFuncionActual.append("MOV ESP, EBP\n");
@@ -384,10 +328,7 @@ public class CodeGenerator {
         currentSegment.append(instruccionSalto).append(" L").append(posicionSalto).append("\n");
     }
 
-    //LUEGO EN EL IF GRANDE, tengo q hacer doble condicion de si esta en la tabla de simbolos o en la tabla de renombre, y distinguir entre los dos.
     private String getRenamedVariable(String originalName){
-        //PRIMERO DISTINGO ENTRE !RET_VALUE:F1, y VAR1:F1:ETC
-        //LUEGO OBTENGO COPIA DE ESTE, CONFORMO NUEVO NOMBRE, OBTENGO COPIA DEL ORIGINAL, CAMBIO LEXEMA DE LA COPIA, AGREGO COPIA, ELIMINO ORIGINAL, Y AGREGO PAR <ORIGINAL, COPIA> en la tablaRenombre
         String renamedVariable;
         StringBuilder renamedVariableBuilder = new StringBuilder();
         Symbol copyOfOriginalSymbol = (st.getSymbol(originalName)).getCopy();
@@ -414,8 +355,6 @@ public class CodeGenerator {
     }
 
     private String getRenamedConstant(String originalName){
-        //PRIMERO DISTINGO ENTRE CONST_INT, y FLOAT_CONST
-        //LUEGO OBTENGO COPIA DE ESTE, CONFORMO NUEVO NOMBRE, OBTENGO COPIA DEL ORIGINAL, CAMBIO LEXEMA DE LA COPIA, AGREGO COPIA, ELIMINO ORIGINAL, Y AGREGO PAR <ORIGINAL, COPIA> en la tablaRenombre
         String renamedConstant;
         Symbol copyOfOriginalSymbol = (st.getSymbol(originalName)).getCopy();
         if(originalName.contains("I")){
@@ -492,15 +431,6 @@ public class CodeGenerator {
         currentSegment.append("FSTP ST(0)").append("\n");
         //retorno la variable
         return newAuxVar;
-        /*
-        currentSegment.append("FRNDINT").append("\n"); //redondea el float original (ST(0))
-        //currentSegment.append("FCOMIP ST(0), ST(1)").append("\n"); //compara el float redondeado con el original
-        currentSegment.append("FCOMI ST(1)").append("\n");                // compara ST0 con ST1
-        currentSegment.append("FSTP ST(0)").append("\n");
-        currentSegment.append("JNE error_perdida_info").append("\n");
-        currentSegment.append("FISTP ").append(newAuxVar).append("\n"); //conversion real de float a entero
-        currentSegment.append("FSTP ST(0)").append("\n");
-        return newAuxVar;*/
     }
 
     String getAuxVarConvertedIfFloatOperand(String operand){
@@ -515,7 +445,6 @@ public class CodeGenerator {
     private void addOrSubOperation(String upperOperand, String lowerOperand, String MASMOperator, StringBuilder currentSegment) {
         String auxVarFloatUpper = getAuxVarConvertedIfFloatOperand(upperOperand);
         String auxVarFloatLower = getAuxVarConvertedIfFloatOperand(lowerOperand);
-
         //CARGAR LOWER_OPERAND EN AX
         //chequeo si debo agregar variable convertida o no
         String op1;
@@ -623,10 +552,8 @@ public class CodeGenerator {
             //es una int_const, variable auxiliar o variable de usuario
             value = upperOperand;
         }
-
         //MUEVO EL VALOR DEL OPERANDO A AX
         currentSegment.append("MOV AX, ").append(value).append("\n");
-
         //HAGO LA OPERACION DE ASIGNACION SOBRE EL LOWEROPERAND
         currentSegment.append("MOV ").append(lowerOperand).append(", AX").append("\n");
     }
@@ -652,15 +579,8 @@ public class CodeGenerator {
             currentSegment.append("INVOKE printf, cfm$(\"%f\\n\")\n"); //IMPRIMO RESULTADO CORRECTO
             currentSegment.append("ADD ESP, 8\n");
         } else {
-            //es una constante entera o una variable de usuario
-            /*if (!st.existSymbol("Aux_Print_Int")){
-                Symbol nuevoSymbol = new Symbol("Aux_Print_Int");
-                st.putSymbol("Aux_Print_Int", nuevoSymbol);
-            }*/
             currentSegment.append("MOV AX, ").append(contenidoImpresion).append("\n"); //MUEVE A AX EL CONTENIDO DE LA VAR O CONST
             currentSegment.append("CWDE").append("\n"); //LO LLEVA A 32 BITS Y ESTA EN EAX
-            //currentSegment.append("MOV Aux_Print_Int, EAX").append("\n"); //MUEVO ESE RESULTADO A @AUX_PRINT_INT
-            //currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), Aux_Print_Int").append("\n"); //IMPRIMO RESULTADO CORRECTO*/
             currentSegment.append("INVOKE printf, cfm$(\"%d\", 10), EAX\n"); //imprimo el contenido de EAX
         }
     }
@@ -674,7 +594,6 @@ public class CodeGenerator {
     private void generateErrorDivZero(){
         functionSegment.append("error_div_cero:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_div_zero\n");
-        //functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data segment el mensaje
         dataSegment.append("msg_div_zero DB \"Error: division por cero\", 0\n");
@@ -683,7 +602,6 @@ public class CodeGenerator {
     private void generateErrorMulOverflow(){
         functionSegment.append("error_overflow:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_overflow\n");
-        //functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_overflow DB \"Error: overflow en operacion de multiplicacion\", 0\n");
@@ -692,7 +610,6 @@ public class CodeGenerator {
     private void generateFloatLostInfoError(){
         functionSegment.append("error_perdida_info:\n");
         functionSegment.append("INVOKE StdOut, ADDR msg_lost_info\n");
-        //functionSegment.append("INVOKE StdIn, addr buffer, 1\n");
         functionSegment.append("INVOKE ExitProcess, 1\n\n");
         //agregar en el data_segment el mensaje
         dataSegment.append("msg_lost_info DB \"Error: ha habido perdida de informacion en la conversion de una constante flotante a una constante entera\", 0\n");

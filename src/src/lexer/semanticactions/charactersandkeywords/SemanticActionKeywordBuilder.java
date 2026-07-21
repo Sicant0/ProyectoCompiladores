@@ -55,7 +55,6 @@ public class SemanticActionKeywordBuilder implements SemanticAction {
     @Override
     public Token applyAction(StringBuilder currentLexeme, Character lastChar, int[] currentIndex, int[] currentLine, SymbolTable symbolTable) {
         currentLexeme.append(lastChar);
-        //System.out.println(currentLexeme.toString());
         int lexemeContent = isLexemeContent(currentLexeme.toString());
         if (lexemeContent == -1) {
             System.out.println("Linea " + currentLine[0] + ": Error: el lexema actual '"+currentLexeme.toString()+"' no se corresponde con ninguna palabra reservada. Los caracteres leidos seran descartados.");

@@ -42,7 +42,6 @@ public class SymbolTable {
                     System.out.println("Lexema: " + symbol.getLexeme() + " | Tipo: " + symbol.getType() + " | Uso: " + symbol.getUse());
                 }
             }
-            //System.out.println("Lexema: " + symbol.getLexeme() + ". Stringvalue: " + symbol.getStringValue() + ". NumericValue: " + symbol.getNumericValue() + ". Number of instances: " + symbol.getNumberOfInstances());
         }
     }
 

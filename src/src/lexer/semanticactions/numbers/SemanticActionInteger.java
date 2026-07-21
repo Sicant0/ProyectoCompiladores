@@ -26,17 +26,8 @@ public class SemanticActionInteger implements SemanticAction {
             int intNum = Integer.parseInt(currentLexeme.toString());
             if (intNum > upperBound) {
                 System.out.println("Linea " + currentLine[0] + ". Warning: la constante entera se encontraba por fuera del rango de valores válidos. Sera acotada al valor válido más cercano");
-                //intNum = (int) upperBound;
-                //currentLexeme = new StringBuilder(""+ intNum);
             }
             currentLexeme.append('I'); //agrego la 'I' siempre, sea porque llego por input o agrego por error de input
-            /*//como el lexema puede haber cambiado, chequeo nuevamente
-            existingSymbol = symbolTable.getSymbol(currentLexeme.toString());
-            if (existingSymbol != null){
-                existingSymbol.incrementNumberOfInstances();
-            } else {
-                symbolTable.putSymbol(currentLexeme.toString(), new Symbol(currentLexeme.toString(), null, (float)intNum));
-            }*/
             symbolTable.putSymbol(currentLexeme.toString(), new Symbol(currentLexeme.toString(), null, (float)intNum));
             return new Token(274, currentLexeme.toString(), true, currentLine[0]); 
         }

@@ -24,7 +24,6 @@ public class Main {
             Parser parser = new Parser (lexer, symbolTable, polacaInversa, amountErrors);
             parser.run();
             //controlar si hay errores.
-            //System.out.println("Fin de compilacion");
             symbolTable.cleanSymbolTable();
             symbolTable.printSymbolTable();
             System.out.println("Proceso de analisis lexico y semantico finalizado, errores encontrados: " + amountErrors[0] + ".\n");

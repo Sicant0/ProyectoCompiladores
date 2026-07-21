@@ -251,12 +251,7 @@ public class LexicalAnalyzer {
         file = contenido.replace("\r\n", "\n")
                 .replace("\r", "\n") + '$';
 
-        //System.out.print(file);
     }
-
-    /*public LexicalAnalyzer getInstance(){
-        return instance;
-    }*/
 
     public Token getToken(){
         int state = 0;
@@ -267,7 +262,6 @@ public class LexicalAnalyzer {
         while (indexRead[0] < file.length()) { //aca deberiamos controlar solo que el indice este dentro de los bounds del file nada mas
             lastChar = file.charAt(indexRead[0]);
             columnIndex = EntryMapper.getColumIndexFromChar(lastChar);
-            //System.out.println(lastChar + " " + columnIndex);
             token = semanticActionMatrix[state][columnIndex].applyAction(currentString, lastChar , indexRead, lineCounter, symbolTable);
             state = stateTransitionMatrix[state][columnIndex];
             indexRead[0]++;
@@ -313,7 +307,6 @@ public class LexicalAnalyzer {
             mapa.put('\n', 23);
             mapa.put('\t', 24);
             mapa.put(' ', 25);
-            //mapa.put('$',27); ver si lo dejamos, yo lo sacaria ya que nunca llega a esto
             return mapa;
         }
 
